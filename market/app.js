@@ -429,7 +429,7 @@ function renderWrite(){
   const keep={title:($('wt')||{}).value,body:($('wb')||{}).value,cat:($('wc')||{}).value};
   if(S.pre){keep.title=S.pre.title;keep.body=S.pre.body;S.pre=null;}
   f.textContent='';
-  f.append(el('h2',null,S.wtype==='need'?'견적 받아요':S.wtype==='team'?'같이 입찰해요':'물건 팔아요'));
+  f.append(el('h2','dupT',S.wtype==='need'?'견적 받아요':S.wtype==='team'?'같이 입찰해요':'물건 팔아요'));
   const pl=el('div');pl.append(el('label',null,'사진 (선택, 최대 '+MAXP+'장)'));
   const ph=el('div','photos');
   const add=btn('','ph add',()=>inp.click());add.append(el('b',null,'+'),el('span',null,S.photos.length+'/'+MAXP));add.setAttribute('aria-label','사진 추가');

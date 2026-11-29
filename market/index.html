@@ -338,7 +338,7 @@ body>.appbar{display:none}body[data-tool] >.appbar{display:block}
 /* 입력 화면은 목록 위에 떠 있는 팝업(드래그 이동, 뒤 목록 그대로) */
 .view.mkpop{position:fixed;z-index:9000;top:96px;left:50%;transform:translateX(-50%);width:min(760px,94vw);max-height:calc(100vh - 116px);overflow:auto;margin:0!important;padding:0 0 18px!important;background:#fbf8f1;border-radius:16px;box-shadow:0 24px 70px rgba(8,28,23,.38),0 0 0 1px rgba(18,99,82,.25);overscroll-behavior:contain}
 .view.mkpop>.vback{display:none!important}
-.view.mkpop #wform>h2:first-child,.view.mkpop .form>h2:first-child{display:none}
+.view.mkpop .dupT{display:none}
 .view.mkpop>.card,.view.mkpop>section{margin-left:16px;margin-right:16px}
 .mkpH{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 14px 14px 22px;margin-bottom:14px;background:radial-gradient(120% 140% at 50% -20%,#3fae94 0,#1a7762 36%,#0e4f40 70%,#082f27 100%);color:#fff;border-radius:16px 16px 0 0;cursor:move;user-select:none;touch-action:none}
 .mkpH .mkpT{font-size:19px;font-weight:800;letter-spacing:-.02em}
@@ -432,6 +432,6 @@ body>.appbar{display:none}body[data-tool] >.appbar{display:block}
 <div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-label="사진 크게 보기"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script type="module" src="app.js?v=20261130c"></script>
+<script type="module" src="app.js?v=20261130d"></script>
 <script src="/cs.js?v=9zG" defer></script><script src="/ga.js" defer></script><script src="/submenu.js?v=11" defer></script><script src="/acc.js?v=2" defer></script><script src="/tabbar.js?v=8" defer></script></body>
 </html>
