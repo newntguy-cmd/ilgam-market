@@ -22,9 +22,11 @@ const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className
 const btn=(text,cls,fn)=>{const b=el('button',cls,text);b.type='button';if(fn)b.addEventListener('click',fn);return b;};
 const CATS=['자재','장비·공구','가설·임대','공사·서비스','기타'];
 const TYPE={need:'견적 요청',sell:'팝니다',team:'같이 입찰'};
+const REGS=['전국','서울','경기','인천','강원','충북','충남','대전·세종','전북','광주·전남','경북','대구','경남','부산','울산','제주'];
+const DONE=p=>p&&p.type==='team'?'협정 완료':'거래완료';
 const TCATS=['지역 업체 구해요','실적 업체 구해요','함께 입찰해요'];
 function dleft(d){if(!d)return '';const t=new Date(d+'T23:59:59+09:00').getTime()-Date.now();if(t<0)return '마감';const dd=Math.floor(t/864e5);return dd>0?dd+'일 남음':Math.max(1,Math.floor(t/36e5))+'시간 남음';}
-const S={user:null,profile:null,blocks:new Map(),posts:[],limit:40,more:false,type:'all',cat:'',q:'',closed:false,view:'feed',attach:null,loading:true,loadErr:false,signingUp:false,authMode:'login',wtype:'need',photos:[]};
+const S={cc:{},region:'',user:null,profile:null,blocks:new Map(),posts:[],limit:40,more:false,type:'all',cat:'',q:'',closed:false,view:'feed',attach:null,loading:true,loadErr:false,signingUp:false,authMode:'login',wtype:'need',photos:[]};
 
 /* ---------- 공통 ---------- */
 let toastT;
@@ -126,24 +128,29 @@ async function loadFeed(){
     S.posts=snap.docs.map(d=>Object.assign({id:d.id},d.data()));
     S.more=snap.docs.length>=S.limit;
   }catch(e){S.loadErr=true;}
-  S.loading=false;renderFeed();
+  S.loading=false;renderFeed();loadTeamCounts();
+}
+async function loadTeamCounts(){
+  const ids=S.posts.filter(p=>p.type==='team'&&p.status!=='closed').slice(0,30).map(p=>p.id);
+  if(!ids.length)return;
+  try{const sn=await getDocs(query(collection(db,'comments'),where('postId','in',ids)));const m={};sn.docs.forEach(d=>{const k=d.data().postId;m[k]=(m[k]||0)+1;});S.cc=m;renderFeed();}catch(e){}
 }
 function visible(){
   const q=S.q.toLowerCase();
-  return S.posts.filter(p=>!S.blocks.has(p.authorId)&&(S.type==='all'||p.type===S.type)&&(!S.cat||p.cat===S.cat)&&(S.closed||p.status!=='closed')&&(!q||((p.title||'')+' '+(p.body||'')).toLowerCase().includes(q)));
+  return S.posts.filter(p=>!S.blocks.has(p.authorId)&&(S.type==='all'||p.type===S.type)&&(!S.cat||p.cat===S.cat)&&(!S.region||S.type!=='team'||p.region===S.region||p.region==='전국')&&(S.closed||p.status!=='closed')&&(!q||((p.title||'')+' '+(p.body||'')).toLowerCase().includes(q)));
 }
 function postCard(p){
   const b=el('button','post'+(p.status==='closed'?' done':''));b.type='button';
   const tx=el('div','tx');
   const r=el('div','row');r.append(el('span','tag '+p.type,TYPE[p.type]||''));
   if(p.cat)r.append(el('span','tag cat',p.cat));
-  if(p.type==='team'&&p.deadline)r.append(el('span','tag end',dleft(p.deadline)));
-  if(p.status==='closed')r.append(el('span','tag end','거래완료'));
+  if(p.type==='team'){if(p.region)r.append(el('span','tag cat',p.region));if(p.share)r.append(el('span','tag cat','지분 '+p.share+'%'));if(p.deadline)r.append(el('span','tag end',dleft(p.deadline)));}
+  if(p.status==='closed')r.append(el('span','tag end',DONE(p)));
   r.append(el('span','tm',ago(p.createdAt)));
   tx.append(r,el('h3',null,p.title||''));
   if(p.body)tx.append(el('p',null,p.body));
   const n=(p.items||[]).length;
-  tx.append(el('div','by',(p.authorName||'')+(n?' · 품목 '+n+'개':'')+(p.pc>1?' · 사진 '+p.pc+'장':'')));
+  tx.append(el('div','by',(p.authorName||'')+(p.type==='team'?' · '+(S.cc&&S.cc[p.id]?'함께하고 싶어요 '+S.cc[p.id]+'명':'아직 문의가 없어요'):'')+(n?' · 품목 '+n+'개':'')+(p.pc>1?' · 사진 '+p.pc+'장':'')));
   b.append(tx);
   if(p.thumb){const im=el('img');im.src=p.thumb;im.alt='';im.loading='lazy';b.append(im);}
   b.addEventListener('click',()=>openPost(p.id));
@@ -156,12 +163,13 @@ function renderFeed(){
   $('fq').placeholder=S.type==='team'?'공고명·지역·업종으로 찾기':'찾는 물건을 검색하세요';
   const t=$('ftype');t.textContent='';
   [['sell','내 물건 팔기'],['need','필요한 물품 견적받기'],['team','같이 입찰할 업체 찾기']].forEach(([k,l])=>{
-    const b=btn(l,null,()=>{S.corner=k;S.type=k;S.wtype=k;S.cat='';try{history.replaceState(null,'','?c='+k)}catch(e){}renderFeed();});b.setAttribute('aria-pressed',String(S.corner===k));t.append(b);});
+    const b=btn(l,null,()=>{S.corner=k;S.type=k;S.wtype=k;S.cat='';S.region='';try{history.replaceState(null,'','?c='+k)}catch(e){}renderFeed();});b.setAttribute('aria-pressed',String(S.corner===k));t.append(b);});
   const c=$('fcat');c.textContent='';
   ['',...(S.type==='team'?TCATS:CATS)].forEach(k=>{const b=btn(k||'모든 분류',null,()=>{S.cat=k;renderFeed();});b.setAttribute('aria-pressed',String(S.cat===k));c.append(b);});
+  if(S.type==='team'){const rs=el('select','regsel');rs.setAttribute('aria-label','지역');const o0=el('option',null,'모든 지역');o0.value='';rs.append(o0);REGS.forEach(r=>{const o=el('option',null,r);o.value=r;rs.append(o);});rs.value=S.region||'';rs.addEventListener('change',()=>{S.region=rs.value;renderFeed();});c.prepend(rs);}
   const ls=$('flist');ls.textContent='';
   if(S.loading){for(let i=0;i<4;i++)ls.append(el('div','skel'));$('fcnt').textContent='불러오는 중…';$('fmore').hidden=true;$('fdone').hidden=true;return;}
-  $('fdone').hidden=false;$('fdone').textContent=S.closed?'거래완료 글 숨기기':'거래완료 글도 보기';
+  $('fdone').hidden=false;$('fdone').textContent=S.type==='team'?(S.closed?'협정 완료 글 숨기기':'협정 완료 글도 보기'):(S.closed?'거래완료 글 숨기기':'거래완료 글도 보기');
   if(S.loadErr){
     const e=el('div','empty card');e.append(el('div',null,'글을 불러오지 못했습니다.'),el('br'),btn('다시 시도','primary',loadFeed));
     ls.append(e);$('fcnt').textContent='';$('fmore').hidden=true;return;
@@ -199,7 +207,8 @@ function renderDetail(){
   if(p.pc){const g=el('div','gal');g.id='gal';b.append(g);}
   const r=el('div','row');r.append(el('span','tag '+p.type,TYPE[p.type]||''));
   if(p.cat)r.append(el('span','tag cat',p.cat));
-  if(p.status==='closed')r.append(el('span','tag end','거래완료'));
+  if(p.type==='team'){if(p.region)r.append(el('span','tag cat',p.region));if(p.share)r.append(el('span','tag cat','지분 '+p.share+'%'));if(p.deadline)r.append(el('span','tag end',dleft(p.deadline)));}
+  if(p.status==='closed')r.append(el('span','tag end',DONE(p)));
   b.append(r,el('h2','dtitle',p.title||''),el('div','dby',(p.type==='need'?'찾는 분 ':p.type==='team'?'올린 분 ':'파는 분 ')+(p.authorName||'')+(mine?' (나)':'')+' · '+ago(p.createdAt)));
   if(p.body)b.append(el('div','dbody',p.body));
   if(p.items&&p.items.length){
@@ -234,7 +243,7 @@ function renderDetail(){
   b.append(hw);
   if(mine){
     const a=el('div','own');
-    a.append(el('span',null,'내가 올린 글'),btn(p.status==='closed'?'다시 열기':'거래완료로 바꾸기',null,toggleClosed),btn('삭제','danger',delPost));
+    a.append(el('span',null,'내가 올린 글'),btn(p.status==='closed'?'다시 열기':(p.type==='team'?'협정 완료로 바꾸기':'거래완료로 바꾸기'),null,toggleClosed),btn('삭제','danger',delPost));
     b.append(a);
   }else{
     const s=el('div','sub');
@@ -426,8 +435,10 @@ function renderWrite(){
   const bo=el('textarea');bo.id='wb';bo.maxLength=3000;bo.placeholder=S.wtype==='need'?'수량, 지역, 필요한 시기를 적어 주세요.':S.wtype==='team'?'공고명, 찾는 지역·업종, 내 지분(예: 51%), 하고 싶은 일을 적어 주세요.':'상태, 수량, 가격, 지역을 적어 주세요.';bo.value=keep.body||'';g3.append(bo);
   const g4=el('div');g4.append(el('label',null,'연락받을 곳 (휴대폰 번호 또는 이메일)'));
   const co=el('input');co.id='wk';co.maxLength=60;co.placeholder='예) 010-1234-5678 또는 abc@naver.com';co.autocomplete='off';co.value=keep.contact||'';g4.append(co);
-  let wd=null;if(S.wtype==='team'){const g5=el('div');g5.append(el('label',null,'협정 마감일 (선택)'));wd=el('input');wd.type='date';wd.id='wd';g5.append(wd);f.append(g5);}
-  f.append(g1,g2,g3,g4,el('div','tip','연락받을 곳은 로그인한 회원에게만 보입니다. 문의는 댓글로도 받을 수 있습니다.'),el('div','tip legal','올리는 글은 올린 사람의 책임입니다. 일감마켓은 이용자끼리 거래할 수 있게 연결해 주는 곳입니다. 거래의 당사자가 아니며, 물건의 품질·대금·배송 등 거래와 관련한 분쟁과 책임은 거래 당사자에게 있습니다.'));
+  let wd=null,wr=null,ws=null;const tx=[];if(S.wtype==='team'){const g6=el('div');g6.append(el('label',null,'찾는 지역'));wr=el('select');wr.id='wr';REGS.forEach(r=>{const o=el('option',null,r);o.value=r;wr.append(o);});g6.append(wr);tx.push(g6);
+    const g7=el('div');g7.append(el('label',null,'내 지분 (선택)'));ws=el('input');ws.type='number';ws.id='ws';ws.min='1';ws.max='99';ws.inputMode='numeric';ws.placeholder='예) 51';g7.append(ws);tx.push(g7);
+    const g5=el('div');g5.append(el('label',null,'협정 마감일 (선택)'));wd=el('input');wd.type='date';wd.id='wd';g5.append(wd);tx.push(g5);}
+  f.append(g1,g2,g3,...tx,g4,el('div','tip','연락받을 곳은 로그인한 회원에게만 보입니다. 문의는 댓글로도 받을 수 있습니다.'),el('div','tip legal','올리는 글은 올린 사람의 책임입니다. 일감마켓은 이용자끼리 거래할 수 있게 연결해 주는 곳입니다. 거래의 당사자가 아니며, 물건의 품질·대금·배송 등 거래와 관련한 분쟁과 책임은 거래 당사자에게 있습니다.'));
   const err=el('div','err');err.id='werr';
   const sub=btn('올리기','primary big',async()=>{
     const title=ti.value.trim(),body=bo.value.trim();
@@ -438,7 +449,7 @@ function renderWrite(){
     if(!/^[0-9][0-9\- ]{8,}$/.test(contact)&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)){err.textContent='연락받을 휴대폰 번호나 이메일을 정확히 적어 주세요.';co.focus();return;}
     sub.disabled=true;sub.textContent='올리는 중…';
     try{
-      const data={type:S.wtype,title,body,contact,cat:sel.value,...(wd&&wd.value?{deadline:wd.value}:{}),authorId:S.user.uid,authorName:S.profile.nick,status:'open',createdAt:serverTimestamp()};
+      const data={type:S.wtype,title,body,contact,cat:sel.value,...(wd&&wd.value?{deadline:wd.value}:{}),...(wr?{region:wr.value}:{}),...(ws&&ws.value&&+ws.value>0&&+ws.value<100?{share:Math.round(+ws.value)}:{}),authorId:S.user.uid,authorName:S.profile.nick,status:'open',createdAt:serverTimestamp()};
       if(S.attach&&S.attach.rows.length)data.items=S.attach.rows.slice(0,300);
       const pics=S.photos.slice();
       if(pics.length){data.thumb=pics[0].thumb;data.pc=pics.length;}
