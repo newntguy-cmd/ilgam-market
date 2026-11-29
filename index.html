@@ -615,7 +615,7 @@ body.ph .hero,body.ph #res{display:none}body:not(.ph) #home{display:none}
 @media (max-width:860px){.ab-hero .ab-ask{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;width:100%;box-sizing:border-box;justify-content:space-between;padding:8px 8px 8px 22px;gap:12px!important}.ab-hero .ab-ask b{font-size:18px!important}.ab-hero .ab-ask .go{width:auto!important;flex:0 0 auto;height:46px;padding:0 12px 0 16px!important;font-size:16px!important}}
 @media (max-width:640px){.ab-nums{grid-template-columns:minmax(0,1fr)!important;gap:10px}.ab-nums>div{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px!important}.ab-nums b{font-size:30px!important;line-height:1.1}.ab-nums span{margin:0!important;font-size:16px!important}}
 .srcln{margin-top:4px;font-size:14px;font-weight:600;color:#42464b}.srcln::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#2a8a74;margin-right:7px;vertical-align:1px}</style>
-<link rel="preload" as="image" href="/img/hero.jpg?v=2" fetchpriority="high"><link rel="stylesheet" href="/btn3d.css?v=206"><style>#home{scroll-margin-top:240px}</style></head>
+<link rel="preload" as="image" href="/img/hero.jpg?v=2" fetchpriority="high"><link rel="stylesheet" href="/btn3d.css?v=207"><style>#home{scroll-margin-top:240px}</style></head>
 <body>
 <script>(function(){try{if(localStorage.getItem("ig_me"))document.documentElement.classList.add("ig-in")}catch(e){}try{if(sessionStorage.getItem("ig_intro"))document.documentElement.classList.add("ig-seen");else setTimeout(function(){if(document.body.classList.contains("ph"))try{sessionStorage.setItem("ig_intro","1")}catch(e){}},3500)}catch(e){}var h=(location.hash||"").slice(1);if(!h||h==="home"||h==="join"||h==="login")document.body.classList.add("ph");window.igKnown=function(){return !!(window.IGAUTH&&window.IGAUTH.ready)||!!window.__igT};setTimeout(function(){if(!window.igKnown()){window.__igT=1;try{window.dispatchEvent(new CustomEvent("ig-known"))}catch(e){}}},2500)})()</script>
 <header class="top"><div class="wrap">
@@ -647,8 +647,8 @@ body.ph .hero,body.ph #res{display:none}body:not(.ph) #home{display:none}
 </div></div></div>
 <div class="ab-dots" id="abDots" role="tablist" aria-label="소개 화면"><button type="button" class="ar" data-d="-1" aria-label="이전 화면">&#8249;</button><button type="button" class="d" role="tab" aria-selected="true" aria-label="첫 번째 화면"></button><button type="button" class="d" role="tab" aria-selected="false" aria-label="두 번째 화면"></button><button type="button" class="ar" data-d="1" aria-label="다음 화면">&#8250;</button></div></section>
 
-<section class="ab-data" aria-label="일감마켓이 모은 낙찰 데이터"><div class="wrap">
-<p class="ab-dh">따끈한 최신 일감이 모여 있어요</p><span id="dRange" hidden></span>
+<script>window.igRg=function(){try{return localStorage.getItem("ig_rg")||""}catch(e){return ""}};window.igSetRg=function(r){if(r===window.igRg())return;try{r?localStorage.setItem("ig_rg",r):localStorage.removeItem("ig_rg")}catch(e){}window.dispatchEvent(new CustomEvent("ig-rg",{detail:r}))};</script><section class="ab-data" aria-label="일감마켓이 모은 낙찰 데이터"><div class="wrap">
+<div class="ab-dhr"><p class="ab-dh">따끈한 최신 일감이 모여 있어요</p><label class="myrg"><span>내 지역</span><select id="myRg"><option value="">전국</option><option>서울</option><option>경기</option><option>인천</option><option>강원</option><option>충북</option><option>충남</option><option>대전</option><option>세종</option><option>전북</option><option>광주·전남</option><option>경북</option><option>대구</option><option>경남</option><option>부산</option><option>울산</option><option>제주</option></select></label></div><span id="dRange" hidden></span>
 <div class="ab-nums">
 <div><b id="dN" data-fmt="n">–</b><span>낙찰 현장</span></div>
 <div><b id="dC" data-fmt="n">–</b><span>낙찰 업체</span></div>
@@ -656,7 +656,7 @@ body.ph .hero,body.ph #res{display:none}body:not(.ph) #home{display:none}
 </div>
 
 </div>
-<div class="td" id="td" hidden aria-label="오늘 바뀐 숫자"><div class="tdc"><b id="tdA">–</b><span id="tdAl">오늘 마감하는 입찰</span></div><div class="tdc"><b id="tdB">–</b><span id="tdBl">최근 낙찰</span></div><div class="tdc tdk"><span>내 지역 낙찰만, 아침 7:30에 메일로</span><button type="button" data-act="join">받아보기</button></div></div>
+<div class="td" id="td" hidden aria-label="오늘 바뀐 숫자"><div class="tdc"><b id="tdA">–</b><span id="tdAl">오늘 마감하는 입찰</span></div><div class="tdc"><b id="tdB">–</b><span id="tdBl">최근 낙찰</span></div><div class="tdc tdk"><span id="tdK">내 지역 낙찰만, 아침 7:30에 메일로</span><button type="button" data-act="join">받아보기</button></div></div>
 <div class="ab-belt" aria-label="방금 낙찰된 현장"><div class="ab-track" id="dTrack"></div></div>
 </section>
 
@@ -711,17 +711,19 @@ fetch('data/recent.json',{cache:'no-cache'}).then(function(r){return r.json()}).
   b.style.gridColumn=POS[k][0]+1;b.style.gridRow=POS[k][1]+1;b.style.setProperty('--d',(i*0.045)+'s');
   var c=t<.22?'#f5f1eb':t<.5?'#5a6068':t<.8?'#3c4045':'#2d3134';if(t>=.8)b.style.boxShadow='0 0 0 2px #c9a45c inset,0 6px 14px rgba(45,49,52,.25)';b.style.setProperty('--c',c);
   var nm=document.createElement('b');nm.textContent=k;var ct=document.createElement('span');ct.textContent=n.toLocaleString('ko-KR')+'건';b.appendChild(nm);b.appendChild(ct);
-  b.addEventListener('click',function(){if(sel)sel.setAttribute('aria-pressed','false');sel=b;b.setAttribute('aria-pressed','true');show(k)});map.appendChild(b)});
+  b.addEventListener('click',function(ev){if(sel)sel.setAttribute('aria-pressed','false');sel=b;b.setAttribute('aria-pressed','true');show(k);if(ev&&ev.isTrusted)window.igSetRg(k)});map.appendChild(b)});
+ window.__recent=d.items||[];if(window.__belt)window.__belt();
+ window.addEventListener('ig-rg',function(e){var r=e.detail;if(!r)return;var tb=map.children;for(var i=0;i<tb.length;i++){if(tb[i].firstChild.textContent===r&&tb[i]!==sel){tb[i].click();break}}});
  function show(k){var L=(by[k]||[]).slice().sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:b.amt-a.amt});var tot=L.reduce(function(s,x){return s+(x.amt||0)},0);
   var kc={};L.forEach(function(x){var q=x.kind||'';if(q)kc[q]=(kc[q]||0)+1});var ks=Object.keys(kc).sort(function(a,b){return kc[b]-kc[a]}).slice(0,3);
   pn.textContent='';var h=document.createElement('h3');h.appendChild(document.createTextNode(k+' 이번 주 낙찰 '));var em=document.createElement('em');em.textContent=L.length.toLocaleString('ko-KR')+'건';h.appendChild(em);h.appendChild(document.createTextNode(' · '+won(tot)));pn.appendChild(h);
   if(ks.length){var w=document.createElement('div');w.className='rks';ks.forEach(function(q){var sp=document.createElement('span');sp.textContent=q.replace(/공사업$/,'').replace(/\./g,'·')+' '+kc[q]+'건';w.appendChild(sp)});pn.appendChild(w)}
   var ul=document.createElement('ul');ul.className='rls';L.slice(0,4).forEach(function(x){var li=document.createElement('li');var a=document.createElement('span');a.textContent=x.nm.length>34?x.nm.slice(0,33)+'…':x.nm;var m=document.createElement('i');m.textContent=won(x.amt||0);li.appendChild(a);li.appendChild(m);ul.appendChild(li)});pn.appendChild(ul);
   var g=document.createElement('button');g.type='button';g.className='go rgo';g.setAttribute('data-act','join');g.textContent=k+' 낙찰, 아침마다 받기';pn.appendChild(g)}
- var top=order.slice().sort(function(a,b){return (by[b]||[]).length-(by[a]||[]).length})[0];var tb=map.children;for(var i=0;i<tb.length;i++){if(tb[i].firstChild.textContent===top){tb[i].click();break}}
+ var top=order.slice().sort(function(a,b){return (by[b]||[]).length-(by[a]||[]).length})[0];var pf=window.igRg();if(pf&&POS[pf])top=pf;var tb=map.children;for(var i=0;i<tb.length;i++){if(tb[i].firstChild.textContent===top){tb[i].click();break}}
 }).catch(function(){var r=document.getElementById('rdr');if(r)r.hidden=true});
 })();</script>
-<section class="ab-sec ab-bd" id="bdsec" hidden><div class="wrap"><h2>놓치면 안 될 공고, 뭐가 있지?</h2>
+<section class="ab-sec ab-bd" id="bdsec" hidden><div class="wrap"><h2 id="bdh">놓치면 안 될 공고, 뭐가 있지?</h2>
 <p class="ab-bds" id="bdsub"></p>
 <div class="ab-bdg" id="bdg"></div>
 <a class="ab-bdm" href="/b/">입찰공고 전체 보기</a>
@@ -891,8 +893,8 @@ fetch('/data/about.json').then(function(r){return r.json()}).then(function(a){
   count(document.getElementById('dN'),a.n,function(v){return fmtN(Math.round(v))+'건'},1400);
   count(document.getElementById('dC'),a.cos,function(v){return fmtN(Math.round(v))+'곳'},1400);
   count(document.getElementById('dA'),a.amt,function(v){return fmtJo(v)},1400);
-  window.__hc=a.cards[0];if(window.__phc)window.__phc();var hn=document.getElementById('hN');if(hn&&a.week)hn.textContent=fmtN(a.week.n);hn.className='ok';var cards=a.cards.map(function(c){return '<div class="ab-card" role="button" tabindex="0" data-b="'+esc(c.b||'')+'" data-c="'+esc(c.co)+'"><small>'+esc(c.rg)+' · '+esc(c.d.slice(5).replace('-','월 '))+'일 낙찰</small><b>'+esc(c.nm)+'</b><span>'+esc(c.co)+'<u>'+eok(c.amt)+'</u></span></div>'}).join('');
-  document.getElementById('dTrack').innerHTML=cards+cards;
+  window.__hc=a.cards[0];if(window.__phc)window.__phc();var hn=document.getElementById('hN');if(hn&&a.week)hn.textContent=fmtN(a.week.n);hn.className='ok';window.__cards=a.cards;window.__belt=function(){var src=window.__cards||[],rg=window.igRg();if(rg&&window.__recent){var L=window.__recent.filter(function(x){return x.s==='낙찰'&&x.rg===rg&&x.amt&&x.co}).sort(function(x,y){return x.d<y.d?1:x.d>y.d?-1:y.amt-x.amt});if(L.length>=6)src=L.slice(0,18)}var cards=src.map(function(c){return '<div class="ab-card" role="button" tabindex="0" data-b="'+esc(c.b||'')+'" data-c="'+esc(c.co)+'"><small>'+esc(c.rg)+' · '+esc(c.d.slice(5).replace('-','월 '))+'일 낙찰</small><b>'+esc(c.nm)+'</b><span>'+esc(c.co)+'<u>'+eok(c.amt)+'</u></span></div>'}).join('');
+  document.getElementById('dTrack').innerHTML=cards+cards;};window.__belt();
 }).catch(function(){var s=document.querySelector('.ab-data');if(s)s.style.display='none'});
 })();
 </script>
@@ -924,11 +926,12 @@ var x0=null;hero.addEventListener('touchstart',function(e){x0=e.touches[0].clien
 function chk(){if(!window.igKnown||!window.igKnown())return;var u=window.IGAUTH&&window.IGAUTH.user;var jb=s2.querySelector('.ab-bt');if(jb)jb.style.display=u?'none':'';s2.style.display='';ds.style.display='';auto()}
 window.addEventListener('ig-auth',chk);window.addEventListener('ig-known',chk);chk();go(0)})();</script>
 <script src="/promo.js?v=7" defer></script><script src="/cs.js?v=9zG" defer></script><script src="/ga.js" defer></script><script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("#fgo a[data-m]");if(!a)return;e.preventDefault();var n=document.getElementById("gnb");var m=+a.getAttribute("data-m");if(m===0){var br=document.querySelector(".brand");if(br)br.click();return}var t=n&&n.children[m-1];if(t)t.click()});</script>
-<script src="/submenu.js?v=9" defer></script><script src="/tabbar.js?v=7" defer></script><script>(function(){function W(n){return n>=1e8?(Math.round(n/1e7)/10).toLocaleString('ko-KR',{maximumFractionDigits:1})+'억':Math.round(n/1e4).toLocaleString('ko-KR')+'만'}
+<script src="/submenu.js?v=10" defer></script><script src="/tabbar.js?v=7" defer></script><script>(function(){function W(n){return n>=1e8?(Math.round(n/1e7)/10).toLocaleString('ko-KR',{maximumFractionDigits:1})+'억':Math.round(n/1e4).toLocaleString('ko-KR')+'만'}
 fetch('data/bids.json?v='+Date.now().toString().slice(0,8)).then(function(r){return r.json()}).then(function(d){var now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
 var a=(d.items||[]).filter(function(x){return x.cl&&x.pr}).map(function(x){var c=new Date(x.cl.replace(' ','T'));x._d=Math.round((new Date(c.getFullYear(),c.getMonth(),c.getDate())-t0)/864e5);x._c=c;return x}).filter(function(x){return x._c-now>18e5&&x._d<=7&&!/취소/.test(x.nm)});
-a.sort(function(x,y){return x._d-y._d||(x._d===0&&x._c-y._c||y.pr-x.pr)});var sn={};a=a.filter(function(x){var k=x.nm.replace(/\(.*?\)/g,'').replace(/\s+/g,'');if(sn[k])return false;sn[k]=1;return true}).slice(0,4);if(a.length<2)return;var g=document.getElementById('bdg');
+a.sort(function(x,y){return x._d-y._d||(x._d===0&&x._c-y._c||y.pr-x.pr)});var sn={};a=a.filter(function(x){var k=x.nm.replace(/\(.*?\)/g,'').replace(/\s+/g,'');if(sn[k])return false;sn[k]=1;return true});var ALL=a;function draw(){var rg=window.igRg(),a=ALL,mine=rg?ALL.filter(function(x){return x.rg===rg}):[];if(mine.length>=2)a=mine;else rg='';a=a.slice(0,4);if(a.length<2)return;var g=document.getElementById('bdg');
 g.innerHTML=a.map(function(x){var h=x._d<=2;var ms=x._c-now,hh=Math.floor(ms/36e5),mm=Math.floor(ms%36e5/6e4),lb=x._d===0?(hh>0?hh+'시간 '+(mm?mm+'분 ':'')+'남음':Math.max(mm,1)+'분 남음'):'D-'+x._d;return '<a class="ab-bdc" href="/b/"><span class="dd'+(h?' hot':'')+'">'+lb+'</span><b>'+x.nm.replace(/</g,'&lt;')+'</b><small>'+(x.dm||x.og||'')+' · '+(x.rg||'전국')+'</small><em>'+W(x.pr)+'</em></a>'}).join('');
-document.getElementById('bdsub').textContent='마감이 가까운 공사 입찰공고예요. 금액이 큰 순서로 보여 드려요.';document.getElementById('bdsec').hidden=false}).catch(function(){})})()</script>
+document.getElementById('bdh').textContent=rg?rg+'에서 놓치면 안 될 공고':'놓치면 안 될 공고, 뭐가 있지?';document.getElementById('bdsub').textContent=rg?rg+' 입찰공고 중 마감이 가까운 순서예요.':'마감이 가까운 공사 입찰공고예요.';document.getElementById('bdsec').hidden=false}draw();window.addEventListener('ig-rg',draw)}).catch(function(){})})()</script>
+<script>(function(){var s=document.getElementById("myRg");if(!s)return;s.value=window.igRg();s.addEventListener("change",function(){window.igSetRg(s.value)});window.addEventListener("ig-rg",function(e){if(s.value!==(e.detail||""))s.value=e.detail||""});window.addEventListener("ig-rg",function(){if(window.__belt)window.__belt()});function tk(){var k=document.getElementById("tdK"),r=window.igRg();if(k)k.textContent=(r?r+" 낙찰만":"내 지역 낙찰만")+", 아침 7:30에 메일로"}tk();window.addEventListener("ig-rg",tk)})()</script>
 <script src="today.js?v=4" defer></script></body>
 </html>

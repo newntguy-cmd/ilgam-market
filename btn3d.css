@@ -917,3 +917,9 @@ html table tr:has(>td.dt)>td:not(.dt):not(.amt):not(.co) b{font-size:17.5px;line
 html table tr:has(>td.dt)>td.co{grid-area:co}
 html table tr:has(>td.dt)>td.co:empty{display:none!important}
 }
+/* v207 홈: 내 지역 선택 */
+.ab-dhr{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ab-dhr .ab-dh{margin:0!important}
+.myrg{display:inline-flex;align-items:center;gap:10px;font-size:16px;font-weight:700;color:#2d3134}
+.myrg select{height:46px;padding:0 40px 0 16px;border:1.5px solid #c9a45c;border-radius:12px;background:#fffdf7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a6a28' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center/18px;-webkit-appearance:none;appearance:none;font:inherit;font-size:17px;font-weight:800;color:#0b4237;cursor:pointer;box-shadow:0 2px 0 #e2d9c6}
+.myrg select:focus-visible{outline:3px solid #2a8a74;outline-offset:2px}

@@ -5,6 +5,12 @@ const BASE='http://127.0.0.1:8077';
 const URLS=['/','/#win','/#wl','/market/','/help.html','/buy.html','/pro.html','/b/','/b/경기/','/o/','/a/','/receipt.html','/pay-result.html','/market/policy.html'];
 const W=[1890,1494,1272,1100,820,390];
 let bad=0;const fail=m=>{bad++;console.log('  ✗',m)};
+// 공통 파일 버전 일치: 모든 페이지가 같은 버전의 공통 CSS·JS를 불러야 함 (예전 파일이 캐시로 남아 화면이 페이지마다 달라지는 것 방지)
+{const fs=require('fs'),path=require('path');const ROOT=path.join(__dirname,'..','..');const files=[];
+(function walk(d,dep){for(const n of fs.readdirSync(d)){if(n.startsWith('.')||n==='node_modules'||n==='tools')continue;const f=path.join(d,n);const st=fs.statSync(f);if(st.isDirectory()){if(dep<3)walk(f,dep+1)}else if(n.endsWith('.html'))files.push(f)}})(ROOT,0);
+const seen={};for(const f of files){const t=fs.readFileSync(f,'utf8');for(const m of t.matchAll(/(?:src|href)="([^"?]+\.(?:css|js))\?v=([0-9a-z]+)"/g)){const k=m[1].startsWith('/')?m[1]:'/'+path.relative(ROOT,path.join(path.dirname(f),m[1])).split(path.sep).join('/');(seen[k]=seen[k]||{})[m[2]]=((seen[k]||{})[m[2]]||0)+1}}
+let vb=0;for(const k of Object.keys(seen)){const v=Object.keys(seen[k]);if(v.length>1){vb++;fail('공통 파일 버전 섞임: '+k+' '+v.map(x=>'v='+x+'('+seen[k][x]+')').join(', '))}}
+if(!vb)console.log('  ✓ 공통 파일 버전 일치 ('+files.length+'개 페이지)');}
 (async()=>{const b=await chromium.launch({ignoreDefaultArgs:['--hide-scrollbars']});
 for(const w of W){const c=await b.newContext({viewport:{width:w,height:700}});const p=await c.newPage();
 await p.addInitScript(()=>{try{localStorage.setItem('ig_bn_until',String(Date.now()+9e9));localStorage.setItem('ig_me',JSON.stringify({tier:'free'}))}catch(e){}});
