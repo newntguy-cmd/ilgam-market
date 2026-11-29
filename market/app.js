@@ -61,8 +61,11 @@ const stack=[];
 let gResolve=null,gResult=false;
 function pushO(n){stack.push(n);history.pushState({o:n},'');}
 function back(){history.back();}
+let skipPop=0;
 addEventListener('popstate',()=>{
+  if(skipPop>0){skipPop--;return;}
   const n=stack.pop();
+  if(n&&n.indexOf('p:')===0){go(n.slice(2),true);return;}
   if(n==='g')hideG();else if(n==='d')hideDetail();else if(n==='v')$('viewer').hidden=true;
 });
 function hideG(){
@@ -96,14 +99,18 @@ function ensureBack(v){const sec=$('v-'+v);let b=sec.querySelector(':scope>.vbac
 const POPV=['write','tool','me'];
 function popHead(v,title){
   const sec=$('v-'+v);let h=sec.querySelector(':scope>.mkpH');
-  if(!h){h=el('div','mkpH');const t=el('b','mkpT');const x=el('button','mkpX','×');x.type='button';x.setAttribute('aria-label','닫기');x.addEventListener('click',()=>go('feed'));h.append(t,x);sec.prepend(h);
+  if(!h){h=el('div','mkpH');const t=el('b','mkpT');const x=el('button','mkpX','×');x.type='button';x.setAttribute('aria-label','닫기');x.addEventListener('click',closePop);h.append(t,x);sec.prepend(h);
     let sx=0,sy=0,ox=0,oy=0,on=false;
     h.addEventListener('pointerdown',e=>{if(e.target.closest('button')||innerWidth<=640)return;on=true;const r=sec.getBoundingClientRect();ox=r.left;oy=r.top;sx=e.clientX;sy=e.clientY;h.setPointerCapture(e.pointerId);});
     h.addEventListener('pointermove',e=>{if(!on)return;const nx=Math.max(8,Math.min(innerWidth-120,ox+e.clientX-sx)),ny=Math.max(8,Math.min(innerHeight-60,oy+e.clientY-sy));sec.style.left=nx+'px';sec.style.top=ny+'px';sec.style.transform='none';});
     h.addEventListener('pointerup',()=>{on=false;});}
   h.querySelector('.mkpT').textContent=title;
 }
-function go(v){
+function go(v,fromPop){
+  if(!fromPop){
+    if(POPV.includes(v)&&v!==S.view)pushO('p:'+S.view);
+    else if(!POPV.includes(v)){let k=0;while(stack.length&&String(stack[stack.length-1]).indexOf('p:')===0){stack.pop();k++;}if(k){skipPop+=k;history.go(-k);}}
+  }
   if(v!==S.view)S.prevView=S.view;
   S.view=v;
   const pop=POPV.includes(v);
@@ -122,7 +129,8 @@ function go(v){
   if(v==='write'||v==='me')ensureBack(v);
   if(v==='tool')document.body.dataset.tool='1';else delete document.body.dataset.tool;
 }
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&POPV.includes(S.view))go('feed');});
+function closePop(){if(stack.length&&String(stack[stack.length-1]).indexOf('p:')===0)back();else go('feed');}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&POPV.includes(S.view)&&$('gsheet').hidden&&$('detail').hidden)closePop();});
 document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.v)));
 $('tback').addEventListener('click',()=>go('write'));
 function needLogin(){
