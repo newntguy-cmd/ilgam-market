@@ -177,7 +177,9 @@ function renderFeed(){
   const v=visible();$('fcnt').textContent=v.length?v.length+'개의 글':'';
   if(!v.length){
     const e=el('div','empty card');
-    e.append(el('div',null,S.q||S.cat?'조건에 맞는 글이 없습니다.':'아직 올라온 글이 없습니다.'));
+    if(S.q||S.cat||S.region){e.append(el('div',null,'조건에 맞는 글이 없어요. 조건을 바꿔 보세요.'));}
+    else{const EM={sell:['아직 올라온 판매 글이 없어요','남는 자재·장비, 사진 한 장이면 첫 글이 돼요.','팔아볼게요'],need:['아직 올라온 견적 요청이 없어요','필요한 물품을 적어 두면 판매자가 먼저 견적을 보내요.','견적 받아볼게요'],team:['아직 올라온 공고가 없어요','첫 공고를 올리면 지역·실적이 맞는 업체가 가장 먼저 봐요.','업체 찾아요']}[S.type]||['아직 올라온 글이 없어요','',''];
+      e.append(el('b','et',EM[0]));if(EM[1])e.append(el('p','ep',EM[1]));if(EM[2])e.append(btn(EM[2],'eg',()=>{S.wtype=S.type;go('write');}));}
     ls.append(e);
   }
   v.forEach(p=>ls.append(postCard(p)));
