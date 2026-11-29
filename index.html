@@ -472,7 +472,7 @@ footer{margin-top:0}
 
 #home .hm{padding-top:40px}#home .ab-hero .ab-bt{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}#home .ab-hero .ab-g{height:48px;padding:0 22px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.06);color:#fff;border-radius:3px;font:700 15px inherit;font-family:inherit;cursor:pointer}#home .ab-hero .ab-g:hover{border-color:#c9a45c;color:#e6c883}#home .ab-cta button{font-family:inherit;cursor:pointer}
 body.ph .hero,body.ph #res{display:none}body:not(.ph) #home{display:none}
-.pl{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}.pc{padding:26px 24px 24px;border:1px solid #ebe3d9;border-radius:6px;background:#fff;box-shadow:0 4px 14px rgba(45,49,52,.06)}.pc.hot{background:linear-gradient(160deg,#464b51,#3b3f44);border-color:#c9a45c;color:#fff;box-shadow:0 10px 26px rgba(45,49,52,.28)}
+.pl{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:22px}.pc{padding:26px 24px 24px;border:1px solid #ebe3d9;border-radius:6px;background:#fff;box-shadow:0 4px 14px rgba(45,49,52,.06)}.pc.hot{background:linear-gradient(160deg,#464b51,#3b3f44);border-color:#c9a45c;color:#fff;box-shadow:0 10px 26px rgba(45,49,52,.28)}
 .pc .pt1{font-size:13px;font-weight:700;color:#8a6a24}.pc.hot .pt1{color:#e6c883}.pc h3{margin:8px 0 6px;font-size:24px;letter-spacing:-.03em;color:#2d3134}.pc.hot h3{color:#fff}.pc .pb{margin:0 0 14px;font-size:16px;color:#383c40}.pc.hot .pb{color:#efe8df}.pc .pb b{color:#2d3134;font-size:18px}.pc.hot .pb b{color:#e6c883}
 .pc ul{list-style:none;margin:0;padding:14px 0 0;border-top:1px solid rgba(97,104,112,.3)}.pc li{position:relative;padding:5px 0 5px 16px;font-size:14.5px;line-height:1.55;word-break:keep-all;color:#43474d}.pc.hot li{color:#e7ddd0}.pc li::before{content:"";position:absolute;left:0;top:13px;width:6px;height:6px;background:#c9a45c}
 .pn1{margin:18px 0 0;font-size:13.5px;color:#596067}@media(max-width:860px){.pl{grid-template-columns:1fr}}
@@ -615,7 +615,7 @@ body.ph .hero,body.ph #res{display:none}body:not(.ph) #home{display:none}
 @media (max-width:860px){.ab-hero .ab-ask{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;width:100%;box-sizing:border-box;justify-content:space-between;padding:8px 8px 8px 22px;gap:12px!important}.ab-hero .ab-ask b{font-size:18px!important}.ab-hero .ab-ask .go{width:auto!important;flex:0 0 auto;height:46px;padding:0 12px 0 16px!important;font-size:16px!important}}
 @media (max-width:640px){.ab-nums{grid-template-columns:minmax(0,1fr)!important;gap:10px}.ab-nums>div{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px!important}.ab-nums b{font-size:30px!important;line-height:1.1}.ab-nums span{margin:0!important;font-size:16px!important}}
 .srcln{margin-top:4px;font-size:14px;font-weight:600;color:#42464b}.srcln::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#2a8a74;margin-right:7px;vertical-align:1px}</style>
-<link rel="preload" as="image" href="/img/hero.jpg?v=2" fetchpriority="high"><link rel="stylesheet" href="/btn3d.css?v=205"><style>#home{scroll-margin-top:240px}</style></head>
+<link rel="preload" as="image" href="/img/hero.jpg?v=2" fetchpriority="high"><link rel="stylesheet" href="/btn3d.css?v=206"><style>#home{scroll-margin-top:240px}</style></head>
 <body>
 <script>(function(){try{if(localStorage.getItem("ig_me"))document.documentElement.classList.add("ig-in")}catch(e){}try{if(sessionStorage.getItem("ig_intro"))document.documentElement.classList.add("ig-seen");else setTimeout(function(){if(document.body.classList.contains("ph"))try{sessionStorage.setItem("ig_intro","1")}catch(e){}},3500)}catch(e){}var h=(location.hash||"").slice(1);if(!h||h==="home"||h==="join"||h==="login")document.body.classList.add("ph");window.igKnown=function(){return !!(window.IGAUTH&&window.IGAUTH.ready)||!!window.__igT};setTimeout(function(){if(!window.igKnown()){window.__igT=1;try{window.dispatchEvent(new CustomEvent("ig-known"))}catch(e){}}},2500)})()</script>
 <header class="top"><div class="wrap">
@@ -697,7 +697,7 @@ body.ph .hero,body.ph #res{display:none}body:not(.ph) #home{display:none}
 <script>(function(){
 var POS={'서울':[1,0],'강원':[3,0],'인천':[0,1],'경기':[1,1],'충북':[2,1],'충남':[1,2],'세종':[2,2],'경북':[3,2],'전북':[1,3],'대전':[2,3],'대구':[3,3],'울산':[4,3],'광주·전남':[1,4],'경남':[2,4],'부산':[3,4],'제주':[1,5]};
 var map=document.getElementById('rMap'),pn=document.getElementById('rPn');if(!map||!pn)return;
-function won(n){return n>=1e8?(n/1e8).toFixed(1).replace(/\.0$/,'')+'억':Math.round(n/1e4).toLocaleString('ko-KR')+'만'}
+function won(n){return n>=1e8?Number((n/1e8).toFixed(1)).toLocaleString('ko-KR',{maximumFractionDigits:1})+'억':Math.round(n/1e4).toLocaleString('ko-KR')+'만'}
 fetch('data/recent.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(d){
  var it=(d.items||[]).filter(function(x){return x.s==='낙찰'&&x.rg&&POS[x.rg]});if(!it.length)return;
  var mx=it.reduce(function(m,x){return x.d>m?x.d:m},'');var dt=new Date(mx);dt.setDate(dt.getDate()-6);var lo=dt.toISOString().slice(0,10);
@@ -715,7 +715,7 @@ fetch('data/recent.json',{cache:'no-cache'}).then(function(r){return r.json()}).
  function show(k){var L=(by[k]||[]).slice().sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:b.amt-a.amt});var tot=L.reduce(function(s,x){return s+(x.amt||0)},0);
   var kc={};L.forEach(function(x){var q=x.kind||'';if(q)kc[q]=(kc[q]||0)+1});var ks=Object.keys(kc).sort(function(a,b){return kc[b]-kc[a]}).slice(0,3);
   pn.textContent='';var h=document.createElement('h3');h.appendChild(document.createTextNode(k+' 이번 주 낙찰 '));var em=document.createElement('em');em.textContent=L.length.toLocaleString('ko-KR')+'건';h.appendChild(em);h.appendChild(document.createTextNode(' · '+won(tot)));pn.appendChild(h);
-  if(ks.length){var w=document.createElement('div');w.className='rks';ks.forEach(function(q){var sp=document.createElement('span');sp.textContent=q.replace(/공사업$/,'')+' '+kc[q]+'건';w.appendChild(sp)});pn.appendChild(w)}
+  if(ks.length){var w=document.createElement('div');w.className='rks';ks.forEach(function(q){var sp=document.createElement('span');sp.textContent=q.replace(/공사업$/,'').replace(/\./g,'·')+' '+kc[q]+'건';w.appendChild(sp)});pn.appendChild(w)}
   var ul=document.createElement('ul');ul.className='rls';L.slice(0,4).forEach(function(x){var li=document.createElement('li');var a=document.createElement('span');a.textContent=x.nm.length>34?x.nm.slice(0,33)+'…':x.nm;var m=document.createElement('i');m.textContent=won(x.amt||0);li.appendChild(a);li.appendChild(m);ul.appendChild(li)});pn.appendChild(ul);
   var g=document.createElement('button');g.type='button';g.className='go rgo';g.setAttribute('data-act','join');g.textContent=k+' 낙찰, 아침마다 받기';pn.appendChild(g)}
  var top=order.slice().sort(function(a,b){return (by[b]||[]).length-(by[a]||[]).length})[0];var tb=map.children;for(var i=0;i<tb.length;i++){if(tb[i].firstChild.textContent===top){tb[i].click();break}}
@@ -757,8 +757,7 @@ fetch('data/recent.json',{cache:'no-cache'}).then(function(r){return r.json()}).
 <ol class="fl"><li><i>1</i><b>가입하세요</b><p>바로 낙찰 현장을 둘러볼 수 있어요</p></li><li><i>2</i><b>내 지역을 고르세요</b><p>일하는 지역 한 곳만 정하면 돼요</p></li><li><i>3</i><b>아침 7:30에 받아보세요</b><p>그 지역 새 낙찰이 메일로 와요</p></li></ol></div></section>
 <section class="ab-sec"><h2>얼마나 쓸 수 있나요?</h2>
 <div class="pl">
-<div class="pc"><span class="pt1">가입하면</span><h3>낙찰 현황</h3><p class="pb">현장⁠·⁠업체⁠·⁠금액 <b>확인</b></p><ul><li>낙찰 현장별 업체와 금액</li><li>내 지역 새 낙찰 메일, 매일 아침 7:30</li><li>지역 알림 1곳</li><li>직거래장터 글 올리기와 보기</li></ul></div>
-<div class="pc"><span class="pt1">가입 후 화면</span><h3>전화⁠·⁠주소</h3><p class="pb">결제 전에는 <b>•••</b></p><ul><li>대표 전화 031-•••-•••• 형태로 표시돼요</li><li>주소 ••• ••••• ••• •••• 형태로 표시돼요</li><li>일감 마스터 결제 즉시 확인</li></ul></div>
+<div class="pc"><span class="pt1">가입하면</span><h3>낙찰 현황</h3><p class="pb">현장⁠·⁠업체⁠·⁠금액 <b>확인</b></p><ul><li>낙찰 현장별 업체와 금액</li><li>내 지역 새 낙찰 메일, 매일 아침 7:30</li><li>직거래장터 글 올리기와 보기</li></ul></div>
 <div class="pc hot"><span class="pt1">더 필요하시면</span><h3>일감 마스터</h3><p class="pb">영업 리스트와 <b>알림까지</b></p><ul><li>대표 전화⁠·⁠주소 조회</li><li>영업 리스트 엑셀</li><li>여러 지역 알림</li><li>30일 49,900원(부가세 포함), 한 번 결제하며 자동으로 다시 결제되지 않아요</li></ul></div>
 </div>
 <p class="pn1">물건 거래는 이용자끼리 직접 하며, 일감마켓은 거래 당사자가 아닙니다.</p></section>

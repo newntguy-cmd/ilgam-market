@@ -905,3 +905,15 @@ html .brow input{flex:0 0 auto!important;width:100%;box-sizing:border-box;min-he
 html header.top .tcta[hidden],html.ig-in header.top .tcta{display:none!important}
 /* 선택된 메뉴 밑줄: 모든 화면에서 같은 얇기 */
 html header.top nav>*[aria-current=true],html header.top nav>*[aria-current=page],html .gnb>*[aria-current=true]{border-bottom-width:2px!important;box-shadow:none!important}
+/* v206 폰: 낙찰·입찰 목록(날짜|제목|업체|금액 표)을 한 줄 요약 + 제목 전체폭으로 */
+@media (max-width:640px){
+html table tr:has(>td.dt){display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"dt amt" "ti ti" "co co";column-gap:12px;row-gap:6px;padding:16px 0!important;border-bottom:1px solid #ebe3d3}
+html table tr:has(>td.dt)>td{display:block!important;padding:0!important;border:0!important;width:auto!important;min-width:0!important;text-align:left!important}
+html table tr:has(>td.dt)>td.dt{grid-area:dt;display:flex!important;align-items:center;gap:8px;white-space:nowrap}
+html table tr:has(>td.dt)>td.dt small{margin:0!important;display:inline!important}
+html table tr:has(>td.dt)>td.amt{grid-area:amt;align-self:center;text-align:right!important;white-space:nowrap;font-size:18px}
+html table tr:has(>td.dt)>td:not(.dt):not(.amt):not(.co){grid-area:ti}
+html table tr:has(>td.dt)>td:not(.dt):not(.amt):not(.co) b{font-size:17.5px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+html table tr:has(>td.dt)>td.co{grid-area:co}
+html table tr:has(>td.dt)>td.co:empty{display:none!important}
+}
