@@ -9,7 +9,7 @@
       { t: '지역별 낙찰', cols: 4, l: REG.map(function (r) { return [r.replace('-', '·'), '/a/' + r + '/']; }) }
     ],
     '직거래장터': [
-      { t: '직거래장터', l: [['팔고 싶은 물건 올리기', '/market/?c=sell', '사진 한 장으로 등록'], ['필요한 물품 적어 올리기', '/market/?c=need', '판매자가 견적을 보내요'], ['장터 전체 보기', '/market/']] }
+      { t: '직거래장터', l: [['팔고 싶은 물건 올리기', '/market/?c=sell', '사진 한 장으로 등록'], ['필요한 물품 적어 올리기', '/market/?c=need', '판매자가 견적을 보내요'], ['같이 입찰할 업체 찾기', '/market/?c=team', '공고 하나, 함께 들어갈 업체'], ['올라온 글 둘러보기', '/market/']] }
     ],
     '고객센터': [
       { t: '고객센터', l: [['자주 묻는 질문', '/help.html'], ['일감 마스터 이용권', '/pro.html', '30일·90일 요금과 영수증'], ['약관·환불규정', '/market/policy.html'], ['이메일 문의', 'mailto:help@ilgammarket.co.kr']] }
@@ -18,7 +18,7 @@
   var box, cur, tm;
   function css() {
     var s = document.createElement('style');
-    s.textContent = '#igsub{position:fixed;border-radius:0 0 10px 10px;border:1px solid #e2d9c6;border-top:3px solid #c0392b;z-index:2147482000;display:none;background:#fffdf7;box-shadow:0 18px 34px rgba(29,31,33,.28)}'
+    s.textContent = '#igsub{position:fixed;border-radius:0 0 10px 10px;border:1px solid #e2d9c6;border-top:2px solid #c9a45c;z-index:2147482000;display:none;background:#fffdf7;box-shadow:0 18px 34px rgba(29,31,33,.28)}'
       + '#igsub .in{padding:22px 28px 26px;display:flex;gap:44px;width:max-content;max-width:calc(100vw - 32px)}#igsub .c h4{margin:0 0 10px;font-size:15px;font-weight:800;color:#8a6a28;letter-spacing:-.01em}'
       + '#igsub .c ul{margin:0;padding:0;list-style:none}#igsub .g ul{display:grid;grid-auto-flow:column;grid-template-rows:repeat(4,auto);grid-template-columns:repeat(4,104px);column-gap:14px}'
       + '#igsub a{display:block;padding:7px 0;color:#25272a;font-size:17px;font-weight:600;text-decoration:none;white-space:nowrap}#igsub a small{display:block;margin-top:2px;font-size:13.5px;font-weight:500;color:#5b5f64}'
