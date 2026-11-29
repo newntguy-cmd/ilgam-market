@@ -90,6 +90,9 @@
     var x = el('button', 'rgx', '나중에'); x.type = 'button'; x.addEventListener('click', function () { d.close(); }); d.appendChild(x);
     d.addEventListener('close', function () { d.remove(); });
     document.body.appendChild(d); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+    // 홈에서 '내 지역'을 이미 골라 두셨으면 다시 묻지 않고 그 지역으로 바로 켭니다.
+    var pre = ''; try { pre = localStorage.getItem('ig_rg') || ''; } catch (e) {}
+    if (pre) Array.prototype.forEach.call(o.children, function (bt) { if (bt.textContent === pre) bt.click(); });
   }
   function bizOf(name) { for (var i = 0; i < S.items.length; i++) if (S.items[i].co === name && S.items[i].b) return S.items[i].b; return ''; }
   var joinShown = false;
