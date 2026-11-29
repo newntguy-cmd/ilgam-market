@@ -93,20 +93,36 @@ function openPolicy(){
 
 /* ---------- 화면 전환 ---------- */
 function ensureBack(v){const sec=$('v-'+v);let b=sec.querySelector(':scope>.vback');if(!b)b=btn('← 돌아가기','vback',()=>go(v==='write'?'feed':(S.prevView&&S.prevView!=='me'?S.prevView:'feed')));sec.prepend(b);}
+const POPV=['write','tool','me'];
+function popHead(v,title){
+  const sec=$('v-'+v);let h=sec.querySelector(':scope>.mkpH');
+  if(!h){h=el('div','mkpH');const t=el('b','mkpT');const x=el('button','mkpX','×');x.type='button';x.setAttribute('aria-label','닫기');x.addEventListener('click',()=>go('feed'));h.append(t,x);sec.prepend(h);
+    let sx=0,sy=0,ox=0,oy=0,on=false;
+    h.addEventListener('pointerdown',e=>{if(e.target.closest('button')||innerWidth<=640)return;on=true;const r=sec.getBoundingClientRect();ox=r.left;oy=r.top;sx=e.clientX;sy=e.clientY;h.setPointerCapture(e.pointerId);});
+    h.addEventListener('pointermove',e=>{if(!on)return;const nx=Math.max(8,Math.min(innerWidth-120,ox+e.clientX-sx)),ny=Math.max(8,Math.min(innerHeight-60,oy+e.clientY-sy));sec.style.left=nx+'px';sec.style.top=ny+'px';sec.style.transform='none';});
+    h.addEventListener('pointerup',()=>{on=false;});}
+  h.querySelector('.mkpT').textContent=title;
+}
 function go(v){
   if(v!==S.view)S.prevView=S.view;
   S.view=v;
-  ['feed','write','tool','me'].forEach(k=>{$('v-'+k).hidden=k!==v;});
+  const pop=POPV.includes(v);
+  ['feed','write','tool','me'].forEach(k=>{$('v-'+k).hidden=!(k===v||(k==='feed'&&pop));$('v-'+k).classList.toggle('mkpop',k===v&&pop);});
+  if(!pop)['write','tool','me'].forEach(k=>{const e=$('v-'+k);e.style.left='';e.style.top='';e.style.transform='';});
+  document.body.classList.toggle('mkpopen',pop);
   document.querySelectorAll('#nav button').forEach(b=>{if(b.dataset.v===(v==='tool'?'write':v))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
-  $('tback').hidden=v!=='tool';
-  $('ttl').textContent=v==='tool'?'공내역서에서 품목 불러오기':(v==='write'?(S.wtype==='need'?'견적 받아요':S.wtype==='team'?'같이 입찰해요':'물건 팔아요'):v==='me'?'내 정보':'직거래장터');
+  $('tback').hidden=true;
+  const title=v==='tool'?'공내역서에서 품목 불러오기':(v==='write'?(S.wtype==='need'?'견적 받아요':S.wtype==='team'?'같이 입찰해요':'물건 팔아요'):v==='me'?'내 정보':'직거래장터');
+  $('ttl').textContent='직거래장터';
+  if(pop)popHead(v,title);
   $('who').hidden=v==='tool';
-  scrollTo(0,0);
+  if(!pop)scrollTo(0,0);else $('v-'+v).scrollTop=0;
   if(v==='write')renderWrite();
   if(v==='me')renderMe();
   if(v==='write'||v==='me')ensureBack(v);
   if(v==='tool')document.body.dataset.tool='1';else delete document.body.dataset.tool;
 }
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&POPV.includes(S.view))go('feed');});
 document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.v)));
 $('tback').addEventListener('click',()=>go('write'));
 function needLogin(){

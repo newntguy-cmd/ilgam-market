@@ -334,6 +334,17 @@ body>.appbar{display:none}body[data-tool] >.appbar{display:block}
 #fcat .regsel{height:44px;padding:0 12px;border:1px solid #d9d1c0;border-radius:10px;background:#fff;font-size:16px;font-weight:700;color:#2d3134;font-family:inherit}
 #ftype button+button{border-left:1px solid #d9d1c0}
 @media (max-width:560px){#ftype button{font-size:14.5px;min-height:62px}}
+
+/* 입력 화면은 목록 위에 떠 있는 팝업(드래그 이동, 뒤 목록 그대로) */
+.view.mkpop{position:fixed;z-index:9000;top:96px;left:50%;transform:translateX(-50%);width:min(760px,94vw);max-height:calc(100vh - 116px);overflow:auto;margin:0!important;padding:0 0 18px!important;background:#fbf8f1;border-radius:16px;box-shadow:0 24px 70px rgba(8,28,23,.38),0 0 0 1px rgba(18,99,82,.25);overscroll-behavior:contain}
+.view.mkpop>.vback{display:none!important}
+.view.mkpop #wform>h2:first-child,.view.mkpop .form>h2:first-child{display:none}
+.view.mkpop>.card,.view.mkpop>section{margin-left:16px;margin-right:16px}
+.mkpH{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 14px 14px 22px;margin-bottom:14px;background:radial-gradient(120% 140% at 50% -20%,#3fae94 0,#1a7762 36%,#0e4f40 70%,#082f27 100%);color:#fff;border-radius:16px 16px 0 0;cursor:move;user-select:none;touch-action:none}
+.mkpH .mkpT{font-size:19px;font-weight:800;letter-spacing:-.02em}
+.mkpH .mkpX{width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:22px;line-height:1;cursor:pointer}
+.mkpH .mkpX:hover{background:rgba(255,255,255,.28)}
+@media (max-width:640px){.view.mkpop{top:0!important;left:0!important;transform:none!important;width:100vw;max-height:none;height:100%;border-radius:0}.mkpH{border-radius:0;cursor:default}}
 </style>
 <link rel="stylesheet" href="../btn3d.css?v=209"><link rel="preload" href="/fonts/NotoSansKR-sub.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/font.css?v=1"><style>#nav{display:none!important}body{padding-bottom:24px!important}.bar{bottom:0!important}.mknote{margin:22px 24px 28px;padding:14px 18px;border:1px solid #e8ded2;border-radius:12px;background:#f8f2e7;color:#35393d;font-size:15px;line-height:1.65}.mknote b{display:block;margin-bottom:4px;color:#2d3134;font-size:16px}.mknote p{margin:4px 0;word-break:keep-all}</style></head>
 <body>
@@ -421,6 +432,6 @@ body>.appbar{display:none}body[data-tool] >.appbar{display:block}
 <div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-label="사진 크게 보기"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script type="module" src="app.js?v=20261130a"></script>
+<script type="module" src="app.js?v=20261130b"></script>
 <script src="/cs.js?v=9zG" defer></script><script src="/ga.js" defer></script><script src="/submenu.js?v=11" defer></script><script src="/acc.js?v=2" defer></script><script src="/tabbar.js?v=8" defer></script></body>
 </html>
