@@ -24,7 +24,7 @@ const CATS=['자재','장비·공구','가설·임대','공사·서비스','기�
 const TYPE={need:'견적 요청',sell:'팝니다',team:'같이 입찰'};
 const REGS=['전국','서울','경기','인천','강원','충북','충남','대전·세종','전북','광주·전남','경북','대구','경남','부산','울산','제주'];
 const DONE=p=>p&&p.type==='team'?'협정 완료':'거래완료';
-const TCATS=['지역 업체 구해요','실적 업체 구해요','함께 입찰해요'];
+const TCATS=['지역 업체 구해요','실적 업체 구해요','지역·실적 모두 구해요'];
 function dleft(d){if(!d)return '';const t=new Date(d+'T23:59:59+09:00').getTime()-Date.now();if(t<0)return '마감';const dd=Math.floor(t/864e5);return dd>0?dd+'일 남음':Math.max(1,Math.floor(t/36e5))+'시간 남음';}
 const S={cc:{},region:'',user:null,profile:null,blocks:new Map(),posts:[],limit:40,more:false,type:'all',cat:'',q:'',closed:false,view:'feed',attach:null,loading:true,loadErr:false,signingUp:false,authMode:'login',wtype:'need',photos:[]};
 
@@ -99,7 +99,7 @@ function go(v){
   ['feed','write','tool','me'].forEach(k=>{$('v-'+k).hidden=k!==v;});
   document.querySelectorAll('#nav button').forEach(b=>{if(b.dataset.v===(v==='tool'?'write':v))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   $('tback').hidden=v!=='tool';
-  $('ttl').textContent=v==='tool'?'공내역서에서 품목 불러오기':(v==='write'?(S.wtype==='need'?'필요한 물품 견적받기':S.wtype==='team'?'같이 입찰할 업체 찾기':'내 물건 팔기'):v==='me'?'내 정보':'직거래장터');
+  $('ttl').textContent=v==='tool'?'공내역서에서 품목 불러오기':(v==='write'?(S.wtype==='need'?'견적 받아요':S.wtype==='team'?'같이 입찰해요':'물건 팔아요'):v==='me'?'내 정보':'직거래장터');
   $('who').hidden=v==='tool';
   scrollTo(0,0);
   if(v==='write')renderWrite();
@@ -162,7 +162,7 @@ function renderFeed(){
   renderCorner();
   $('fq').placeholder=S.type==='team'?'공고명·지역·업종으로 찾기':'찾는 물건을 검색하세요';
   const t=$('ftype');t.textContent='';
-  [['sell','내 물건 팔기'],['need','필요한 물품 견적받기'],['team','같이 입찰할 업체 찾기']].forEach(([k,l])=>{
+  [['sell','물건 팔아요'],['need','견적 받아요'],['team','같이 입찰해요']].forEach(([k,l])=>{
     const b=btn(l,null,()=>{S.corner=k;S.type=k;S.wtype=k;S.cat='';S.region='';try{history.replaceState(null,'','?c='+k)}catch(e){}renderFeed();});b.setAttribute('aria-pressed',String(S.corner===k));t.append(b);});
   const c=$('fcat');c.textContent='';
   ['',...(S.type==='team'?TCATS:CATS)].forEach(k=>{const b=btn(k||'모든 분류',null,()=>{S.cat=k;renderFeed();});b.setAttribute('aria-pressed',String(S.cat===k));c.append(b);});
@@ -403,7 +403,7 @@ function renderWrite(){
   const keep={title:($('wt')||{}).value,body:($('wb')||{}).value,cat:($('wc')||{}).value};
   if(S.pre){keep.title=S.pre.title;keep.body=S.pre.body;S.pre=null;}
   f.textContent='';
-  f.append(el('h2',null,S.wtype==='need'?'필요한 물품 견적받기':S.wtype==='team'?'같이 입찰할 업체 찾기':'내 물건 팔기'));
+  f.append(el('h2',null,S.wtype==='need'?'견적 받아요':S.wtype==='team'?'같이 입찰해요':'물건 팔아요'));
   const pl=el('div');pl.append(el('label',null,'사진 (선택, 최대 '+MAXP+'장)'));
   const ph=el('div','photos');
   const add=btn('','ph add',()=>inp.click());add.append(el('b',null,'+'),el('span',null,S.photos.length+'/'+MAXP));add.setAttribute('aria-label','사진 추가');

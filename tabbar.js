@@ -81,7 +81,7 @@
     + '<h4>입찰공고</h4><div class="ls"><a href="/b/">입찰 중인 공사 공고<small>마감이 가까운 순, 지역별로 모았어요</small></a></div>'
     + '<h4>분야별 낙찰</h4><div class="rg">' + CATS.map(function (c) { return '<a href="/a/전국/' + c[1] + '/">' + c[0] + '</a>'; }).join('') + '</div>'
     + '<h4>발주처별 낙찰</h4><div class="ls"><a href="/o/">발주처 이름으로 찾기<small>공사를 낸 곳의 최근 낙찰 현장과 업체</small></a></div>'
-    + '<h4>직거래장터</h4><div class="ls"><a href="/market/?c=sell">팔고 싶은 물건 올리기<small>사진 한 장으로 등록해요</small></a><a href="/market/?c=need">필요한 물품 적어 올리기<small>판매자가 견적을 보내요</small></a></div>'
+    + '<h4>직거래장터</h4><div class="ls"><a href="/market/?c=sell">물건 팔아요<small>사진 한 장으로 올려요</small></a><a href="/market/?c=need">견적 받아요<small>필요한 물품을 적으면 판매자가 견적을 보내요</small></a><a href="/market/?c=team">같이 입찰해요<small>공고 하나, 함께 들어갈 업체를 찾아요</small></a></div>'
     + '<h4>더 보기</h4><div class="ls"><a href="/#home" data-go="회사소개">회사소개</a><a href="/help.html">자주 묻는 질문</a><a href="/market/policy.html">약관·환불규정</a><a href="mailto:help@ilgammarket.co.kr">이메일 문의</a></div></div>'
     + '<div class="ft">' + (logged ? '<a class="p" href="/pro.html#buy">일감 마스터 결제하기</a>' : '<a href="/#login" data-login="1">로그인</a><a class="p" href="/#join" data-join="1">가입하기</a>') + '</div>';
   function close() { sheet.classList.remove('on'); document.documentElement.style.overflow = ''; }

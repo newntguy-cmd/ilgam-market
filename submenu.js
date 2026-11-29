@@ -9,7 +9,7 @@
       { t: '지역별 낙찰', cols: 4, l: REG.map(function (r) { return [r.replace('-', '·'), '/a/' + r + '/']; }) }
     ],
     '직거래장터': [
-      { t: '직거래장터', l: [['팔고 싶은 물건 올리기', '/market/?c=sell', '사진 한 장으로 등록'], ['필요한 물품 적어 올리기', '/market/?c=need', '판매자가 견적을 보내요'], ['같이 입찰할 업체 찾기', '/market/?c=team', '공고 하나, 함께 들어갈 업체'], ['올라온 글 둘러보기', '/market/']] }
+      { t: '직거래장터', l: [['물건 팔아요', '/market/?c=sell', '사진 한 장으로 올려요'], ['견적 받아요', '/market/?c=need', '필요한 물품을 적으면 판매자가 견적을 보내요'], ['같이 입찰해요', '/market/?c=team', '공고 하나, 함께 들어갈 업체를 찾아요']] }
     ],
     '고객센터': [
       { t: '고객센터', l: [['자주 묻는 질문', '/help.html'], ['일감 마스터 이용권', '/pro.html', '30일·90일 요금과 영수증'], ['약관·환불규정', '/market/policy.html'], ['이메일 문의', 'mailto:help@ilgammarket.co.kr']] }
@@ -40,6 +40,7 @@
   function label(el) { return (el.textContent || '').replace(/\d+$/, '').trim(); }
   function show(el) {
     var k = label(el), d = SUB[k]; if (!d) { hideNow(); return; }
+    if (el.title) el.removeAttribute('title');
     clearTimeout(tm); if (!box) build();
     if (cur === k) return; cur = k;
     var h = document.querySelector('header.top'); box.style.top = Math.round(h.getBoundingClientRect().bottom) + 'px';
