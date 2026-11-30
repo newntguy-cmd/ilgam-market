@@ -119,7 +119,7 @@ function go(v,fromPop){
   document.body.classList.toggle('mkpopen',pop);
   document.querySelectorAll('#nav button').forEach(b=>{if(b.dataset.v===(v==='tool'?'write':v))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   $('tback').hidden=true;
-  const title=v==='tool'?'공내역서에서 품목 불러오기':(v==='write'?(S.wtype==='need'?'견적 받아요':S.wtype==='team'?'같이 입찰해요':'물건 팔아요'):v==='me'?'내 정보':'직거래장터');
+  const title=v==='tool'?'공내역서에서 품목 불러오기':(v==='write'?(S.wtype==='need'?'견적 받아요':S.wtype==='team'?'같이 입찰해요':'물건 팔아요'):v==='me'?'내 계정':'직거래장터');
   $('ttl').textContent='직거래장터';
   if(pop)popHead(v,title);
   $('who').hidden=v==='tool';

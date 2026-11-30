@@ -129,16 +129,16 @@ def build(out, site=SITE):
           "fetch('/data/recent.json').then(function(r){return r.json()}).then(function(j){var it=j.items||[],mx='';it.forEach(function(x){if(x.d>mx)mx=x.d});"
           "var t=it.filter(function(x){return x.d===mx&&x.amt&&x.co}).sort(function(a,b){return b.amt-a.amt}).slice(0,3),o=document.getElementById('sd');if(!o||!t.length)return;"
           "function E(s){return String(s).replace(/[&<>\"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]})}"
-          "o.innerHTML=t.map(function(x){return '<li><b>'+E(x.nm)+'</b><a href=\"/c/'+E(x.b)+'/\">'+E(x.co)+'</a><span>'+(x.amt/1e8).toFixed(1)+'억 · '+E(x.rg||'')+'</span></li>'}).join('');"
+          "o.innerHTML=t.map(function(x){return '<li><b>'+E(x.nm)+'</b>'+(x.b?'<a href=\"/c/'+E(x.b)+'/\">'+E(x.co)+'</a>':'<span class=\"co\">'+E(x.co)+'</span>')+'<span>'+(x.amt/1e8).toFixed(1)+'억 · '+E(x.rg||'')+'</span></li>'}).join('');"
           "document.getElementById('sdd').textContent=Number(mx.slice(5,7))+'월 '+Number(mx.slice(8,10))+'일 낙찰 중 금액이 큰 현장'}).catch(function(){})})()</script>")
-    body = f'''<main class="wrap"><p class="crumb"><a href="/">일감마켓</a></p>
-<h1>건설 뉴스</h1>
+    body = f'''<main class="wrap"><p class="crumb"><a href="/">홈</a> › 건설뉴스</p>
+<h1>건설뉴스</h1>
 <p class="sum">국토교통부가 올린 보도자료와 입찰안내 중 건설과 관련된 소식 · {upd} 기준</p>
 <div class="nt"><div><b>{ntd}건</b><span>{ntl}</span></div><div><b>{nb}건</b><span>입찰안내</span></div><div><b>{npr}건</b><span>보도자료</span></div></div>
 <div class="nw"><section class="card"><div class="nf" role="group" aria-label="종류"><button type="button" data-k="전체" aria-pressed="true">전체</button><button type="button" data-k="입찰안내" aria-pressed="false">입찰안내</button><button type="button" data-k="보도자료" aria-pressed="false">보도자료</button></div>{rows}</section>
 <aside class="side"><h2>오늘의 큰 낙찰</h2><p class="s" id="sdd">금액이 큰 낙찰 현장</p><ol id="sd"><li><b>불러오는 중이에요</b></li></ol><a class="go" href="/#win">낙찰 현장 전체 보기</a></aside></div>
 <p class="note">※ 국토교통부가 공개한 보도자료·입찰안내의 제목과 원문 링크입니다. 내용과 저작권은 해당 기관에 있으며, 일감마켓은 내용을 수정하거나 보증하지 않는 정보서비스입니다. 링크를 누르면 새 창에서 원문이 열립니다.</p>{js}</main>'''
-    title = "건설 뉴스 · 국토교통부 보도자료·입찰안내 | 일감마켓"
+    title = "건설뉴스 · 국토교통부 보도자료·입찰안내 | 일감마켓"
     desc = "국토교통부가 올린 보도자료와 입찰안내 중 건설·주택·인프라 관련 소식을 매일 모아 보여 드립니다. 제목을 누르면 원문이 열려요."
     url = f"{site}/news/"
     page = f'''<!doctype html>

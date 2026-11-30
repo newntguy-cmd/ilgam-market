@@ -65,7 +65,7 @@ def build(d, out, site, linked):
             tg = f'<span class="tg">{e(c[0])}</span>' if c else ""
             trs += (f'<tr><td class="dt">{md(r["d"])}</td><td><b>{e(r["nm"])}</b><small>{e(r.get("rg") or "")} {tg}</small></td>'
                     f'<td class="co">{co}</td><td class="amt">{money(r["amt"])}</td></tr>')
-        crumb = '<a href="/">일감마켓</a>' + (f' › <a href="/a/{quote(re.sub(r"[·ㆍ\s/]+", "-", rg))}/">{e(rg)} 낙찰</a>' if rg else "")
+        crumb = '<a href="/">홈</a>' + (f' › <a href="/a/{quote(re.sub(r"[·ㆍ\s/]+", "-", rg))}/">{e(rg)} 낙찰</a>' if rg else "")
         body = f'''<main class="wrap"><p class="crumb">{crumb}</p>
 <h1>{e(name)} 낙찰 현장</h1>
 <p class="sum">최근 낙찰 <b>{len(rows):,}건</b> · 낙찰 업체 <b>{cos:,}곳</b> · 합계 <b>{money(total)}</b>{rtx} · {md(lo)}~{md(hi)} 기준</p>
@@ -103,7 +103,7 @@ def build(d, out, site, linked):
     for rg in sorted(by_rg):
         chips = "".join(f'<a class="chip" href="/o/{quote(sl)}/" data-n="{e(nm)}">{e(nm)} <i>{n}</i></a>' for nm, sl, n in sorted(by_rg[rg]))
         secs += f'<section class="card og"><h2>{e(rg)}</h2><p class="chips">{chips}</p></section>'
-    hbody = (f'<main class="wrap"><p class="crumb"><a href="/">일감마켓</a></p><h1>발주처별 낙찰 현장</h1>'
+    hbody = (f'<main class="wrap"><p class="crumb"><a href="/">홈</a> › 발주처별 낙찰</p><h1>발주처별 낙찰 현장</h1>'
              f'<p class="sum">공사를 낸 발주처를 고르면 최근 낙찰 현장과 업체를 볼 수 있어요. 낙찰 {len(allr):,}건 · 발주처 {len(orgs):,}곳 · {md(lo)}~{md(hi)} 기준</p>'
              f'<p><input id="oq" type="search" placeholder="발주처 이름 (예: 평택시, 한국도로공사)" autocomplete="off" style="width:100%;box-sizing:border-box;height:52px;padding:0 16px;border:1px solid #e8ded2;border-radius:12px;font-size:17px"></p>'
              f'{secs}<p id="oe" class="note" hidden>찾는 발주처가 없어요. 낙찰이 3건 이상인 발주처만 모아 보여 드려요.</p>'

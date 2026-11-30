@@ -123,8 +123,8 @@ def build(bids, out, site, org_ok=None, oslug=None):
     for k, rows in sorted(by.items(), key=lambda kv: -len(kv[1])):
         s = re.sub(r"[·ㆍ\s/]+", "-", k)
         chips.append((f"/b/{quote(s)}/", k, len(rows)))
-        add(s, k, rows, [], '<a href="/">일감마켓</a> › <a href="/b/">입찰공고</a>')
-    add("", "전국", items, chips, '<a href="/">일감마켓</a>')
+        add(s, k, rows, [], '<a href="/">홈</a> › <a href="/b/">입찰공고</a>')
+    add("", "전국", items, chips, '<a href="/">홈</a> › 입찰공고')
 
     urls = []
     for path, (title, desc, body) in pages.items():
