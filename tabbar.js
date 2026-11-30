@@ -33,10 +33,10 @@
   }
   var s = document.createElement('style');
   s.textContent = 'header.top .gnb{display:none!important}'
-    + 'body{padding-bottom:calc(64px + env(safe-area-inset-bottom))!important}'
-    + '#igtab{position:fixed;left:0;right:0;bottom:0;z-index:2147481000;height:calc(60px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(5,1fr);background:#3f4349;border-top:2px solid #c9a45c;box-shadow:0 -6px 20px rgba(29,31,33,.35)}'
-    + '#igtab a,#igtab button{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:60px;color:#d8c8b9;font-size:12.5px;font-weight:600;line-height:1.1;font-family:inherit;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap}'
-    + '#igtab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}'
+    + 'body{padding-bottom:calc(50px + min(env(safe-area-inset-bottom),28px))!important}'
+    + '#igtab{position:fixed;left:0;right:0;bottom:0;z-index:2147481000;height:calc(50px + min(env(safe-area-inset-bottom),28px));padding-bottom:min(env(safe-area-inset-bottom),28px);display:grid;grid-template-columns:repeat(5,1fr);background:#3f4349;border-top:1px solid #c9a45c;box-shadow:0 -4px 14px rgba(29,31,33,.25)}'
+    + '#igtab a,#igtab button{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:50px;color:#d8c8b9;font-size:12px;font-weight:600;line-height:1.1;font-family:inherit;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap}'
+    + '#igtab svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}'
     + '#igtab [aria-current=true]{color:#e6c883}#igtab [aria-current=true] svg{stroke:#e6c883}'
     + '#igtab :focus-visible{outline:2px solid #e6c883;outline-offset:-4px}'
     + '#igmore{position:fixed;inset:0;z-index:2147481500;display:none;background:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch}#igmore.on{display:block}'

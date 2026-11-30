@@ -688,7 +688,7 @@ html .pk .km{top:calc(74% + 4.6cqw)!important}
 @media (max-width:860px){
 html .pk .kb{top:12px!important;left:12px!important;font-size:12.5px!important;padding:4px 10px!important}
 html .pk.rec,html .pk.rec:nth-child(even){padding-top:46px!important}
-html body{padding-bottom:calc(84px + env(safe-area-inset-bottom))!important}
+html body{padding-bottom:calc(50px + min(env(safe-area-inset-bottom),28px))!important}
 html .xw{overflow:visible}
 html .xw table,html .xw thead,html .xw tbody{display:block;width:100%}
 html .xw thead{display:none}
@@ -925,3 +925,6 @@ html table tr:has(>td.dt)>td.co:empty{display:none!important}
 .myrg select:focus-visible{outline:3px solid #2a8a74;outline-offset:2px}
 @media (max-width:760px){html .ab-ph:not(.ab-ph2){background-position:74% 60%!important}}
 @media (min-width:761px) and (max-width:1000px){html header.top .tcta{display:none!important}}
+/* v210: 좁은 화면(≤340px) 빈 마스터 버튼 숨김, 푸터 링크 줄바꿈 방지 */
+@media (max-width:340px){html header.top .tcta{display:none!important}}
+html footer .fl a{white-space:nowrap}
