@@ -44,16 +44,16 @@ function authMsg(e){
   if(c.includes('email-already-in-use'))return '이미 가입된 이메일입니다. 로그인해 주세요.';
   if(c.includes('weak-password'))return '비밀번호는 6자 이상으로 해 주세요.';
   if(c.includes('invalid-email'))return '이메일 형식을 확인해 주세요.';
-  if(c.includes('too-many-requests'))return '시도가 너무 많습니다. 잠시 후 다시 해 주세요.';
+  if(c.includes('too-many-requests'))return '시도가 너무 많아요. 잠시 후 다시 해 주세요.';
   if(c.includes('network'))return '인터넷 연결을 확인해 주세요.';
   if(c.includes('requires-recent-login'))return '다시 로그인한 뒤 시도해 주세요.';
-  return '처리하지 못했습니다. 잠시 후 다시 해 주세요.';
+  return '처리하지 못했어요. 잠시 후 다시 해 주세요.';
 }
 function fsMsg(e){
   const c=(e&&e.code)||'';
-  if(c.includes('permission'))return '권한이 없어 처리하지 못했습니다.';
+  if(c.includes('permission'))return '권한이 없어 처리하지 못했어요.';
   if(c.includes('unavailable')||c.includes('network'))return '인터넷 연결을 확인해 주세요.';
-  return '처리하지 못했습니다. 잠시 후 다시 해 주세요.';
+  return '처리하지 못했어요. 잠시 후 다시 해 주세요.';
 }
 
 /* ---------- 겹침 화면(상세·시트) 관리: 뒤로가기 버튼과 맞춤 ---------- */
@@ -180,7 +180,7 @@ function postCard(p){
   b.addEventListener('click',()=>openPost(p.id));
   return b;
 }
-const CORNER={team:['같이 입찰할 업체를 찾으세요?','공고를 올려 두시면, 지역·실적이 맞는 업체가 연락합니다.','업체 찾아요','<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.6 6 5.5"/></svg>'],sell:['팔고 싶은 물건이 있으신가요?','올려 두시면, 필요한 업체가 연락합니다.','팔아볼게요','<svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>'],need:['필요한 물품이 있으신가요?','올려 두시면, 파는 업체가 연락합니다.','견적 부탁드려요','<svg viewBox="0 0 24 24"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21H17.5a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 17h4"/></svg>']};
+const CORNER={team:['같이 입찰할 업체를 찾으세요?','공고를 올려 두시면, 지역·실적이 맞는 업체가 연락해요.','업체 찾아요','<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.6 6 5.5"/></svg>'],sell:['팔고 싶은 물건이 있으신가요?','올려 두시면, 필요한 업체가 연락해요.','팔아볼게요','<svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>'],need:['필요한 물품이 있으신가요?','올려 두시면, 파는 업체가 연락해요.','견적 부탁드려요','<svg viewBox="0 0 24 24"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21H17.5a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 17h4"/></svg>']};
 function renderCorner(){const c=$('corner');if(!c)return;const k=CORNER[S.corner]||CORNER.sell;c.textContent='';const ic=el('span','ci');ic.innerHTML=k[3];ic.setAttribute('aria-hidden','true');const d=el('div','ct');d.append(el('h2',null,k[0]),el('p',null,k[1]));d.append(el('p','cn','이 코너의 거래에서는 결제가 발생하지 않으며 PG(결제대행)를 사용하지 않습니다. 거래는 이용자끼리 직접 하며, 일감마켓은 낙찰을 주관⁠·⁠시행하지 않는 정보서비스입니다.'));c.append(ic,d,btn(k[2],null,()=>{S.wtype=S.corner;go('write');}));}
 function renderFeed(){
   renderCorner();
@@ -195,7 +195,7 @@ function renderFeed(){
   if(S.loading){for(let i=0;i<4;i++)ls.append(el('div','skel'));$('fcnt').textContent='불러오는 중…';$('fmore').hidden=true;$('fdone').hidden=true;return;}
   $('fdone').hidden=false;$('fdone').textContent=S.type==='team'?(S.closed?'협정 완료 글 숨기기':'협정 완료 글도 보기'):(S.closed?'거래완료 글 숨기기':'거래완료 글도 보기');
   if(S.loadErr){
-    const e=el('div','empty card');e.append(el('div',null,'글을 불러오지 못했습니다.'),el('br'),btn('다시 시도','primary',loadFeed));
+    const e=el('div','empty card');e.append(el('div',null,'글을 불러오지 못했어요.'),el('br'),btn('다시 시도','primary',loadFeed));
     ls.append(e);$('fcnt').textContent='';$('fmore').hidden=true;return;
   }
   const v=visible();$('fcnt').textContent=v.length?v.length+'개의 글':'';
@@ -257,12 +257,12 @@ function renderDetail(){
       if(S.user){
         const isM=p.contact.indexOf('@')>0,cn=el('div','cn');cn.append(el('span',null,'연락받을 곳'),el('strong',null,p.contact));
         const a=el('a','btn-l',isM?'메일 보내기':'전화 걸기');a.href=(isM?'mailto:':'tel:')+p.contact.replace(/\s/g,'');cn.append(a);
-        hw.append(cn,el('p',null,'바로 연락하시거나, 아래 댓글로 문의를 남기셔도 됩니다. 가격·수량·인도 방법은 서로 직접 정합니다.'));
+        hw.append(cn,el('p',null,'바로 연락하시거나, 아래 댓글로 문의를 남기셔도 돼요. 가격·수량·인도 방법은 서로 직접 정해요.'));
       }else{
-        hw.append(el('p',null,'올린 분의 연락처는 로그인하면 바로 보입니다. 가격·수량·인도 방법은 서로 직접 정합니다.'),btn('로그인하고 연락처 보기','primary',()=>{needLogin();back();}));
+        hw.append(el('p',null,'올린 분의 연락처는 로그인하면 바로 보여요. 가격·수량·인도 방법은 서로 직접 정해요.'),btn('로그인하고 연락처 보기','primary',()=>{needLogin();back();}));
       }
     }else{
-      hw.append(el('p',null,'아래 댓글에 문의와 연락처를 남겨 주세요. 올린 분이 확인하고 연락합니다. 가격·수량·인도 방법은 서로 직접 정합니다.'));
+      hw.append(el('p',null,'아래 댓글에 문의와 연락처를 남겨 주세요. 올린 분이 확인하고 연락해요. 가격·수량·인도 방법은 서로 직접 정해요.'));
       hw.append(btn(S.user?'댓글 남기기':'로그인하고 댓글 남기기','primary',()=>{if(!S.user){needLogin();back();return;}const t=document.querySelector('#cbox textarea');if(t)t.focus({preventScroll:true});}));
     }
   }
@@ -312,7 +312,7 @@ async function loadComments(){
     if(cur!==p)return;
     curComments=snap.docs.map(d=>Object.assign({id:d.id},d.data()));
     curComments.sort((a,b)=>((a.createdAt&&a.createdAt.toMillis&&a.createdAt.toMillis())||Infinity)-((b.createdAt&&b.createdAt.toMillis&&b.createdAt.toMillis())||Infinity));
-  }catch(e){const l=$('clist');if(l){l.textContent='';l.append(el('div','tip','댓글을 불러오지 못했습니다.'));}return;}
+  }catch(e){const l=$('clist');if(l){l.textContent='';l.append(el('div','tip','댓글을 불러오지 못했어요.'));}return;}
   renderComments();
 }
 function renderComments(){
@@ -384,7 +384,7 @@ async function report(postId,commentId,targetUid){
     const d={postId,targetUid,reason,reporterId:S.user.uid,createdAt:serverTimestamp()};
     if(commentId)d.commentId=commentId;
     await addDoc(collection(db,'reports'),d);
-    toast('신고했습니다. 확인 후 조치하겠습니다');
+    toast('신고했어요. 확인 후 조치하겠습니다');
   }catch(e){toast(fsMsg(e));}
   delete $('gpanel').dataset.r;
 }

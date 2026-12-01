@@ -29,7 +29,7 @@
           rows.push(line('대표 전화', ob));
         } else {
           rows.push(line('주소', mk('••• ••••• ••• ••••', '일감 마스터에서 확인해요')));
-          rows.push(line('대표 전화', mk('031-•••-••••', '영업 리스트 보기 · 30일 49,900원')));
+          rows.push(line('대표 전화', mk('031-•••-••••', '일감 마스터에서 확인해요')));
         }
       } else rows.push(line('연락처', txt('등록된 정보가 없습니다')));
       var c0 = document.getElementById('ct0'); if (c0) c0.parentNode.removeChild(c0);
