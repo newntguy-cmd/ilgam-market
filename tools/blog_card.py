@@ -1,4 +1,4 @@
-"""네이버 블로그 '이번 주 ○○ 공공공사 낙찰 현황' 글(해요체)과 남색 카드 이미지를 지역별로 만듭니다.
+"""네이버 블로그 '이번 주 ○○ 공공공사 낙찰 현황' 글(해요체)과 녹색 카드 이미지(THEME=navy면 예전 남색)를 지역별로 만듭니다.
 사용: python3 tools/blog_card.py [출력폴더]   (playwright 필요) — 이번 주 낙찰 데이터 기준, 나라장터 공개 자료만 씁니다."""
 import json, os, sys
 from collections import Counter
@@ -8,6 +8,16 @@ from gen_areas import cat_of, slug
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "blog_cards")
 os.makedirs(OUT, exist_ok=True)
+# 12/1부터 녹색 테마가 기본(형님 지시). THEME=navy 로 예전 남색.
+THEME = os.environ.get("THEME", "green")
+GREEN = {"#1f3f78": "#1f6b55", "#112a56": "#155240", "#0a1b3b": "#0b3328", "#0f2550": "#10443a",
+         "#c7d0e2": "#c9ddd4", "#dfe5f1": "#dcebe4", "#1c2b4a": "#163a30", "180,190,210": "190,215,200"}
+def tint(css):
+    if THEME != "green":
+        return css
+    for k, v in GREEN.items():
+        css = css.replace(k, v)
+    return css
 d = json.load(open(os.path.join(ROOT, "data", "public.json"), encoding="utf-8"))
 a = json.load(open(os.path.join(ROOT, "data", "about.json"), encoding="utf-8"))
 f, t = a["week"]["from"], a["week"]["to"]
@@ -110,7 +120,7 @@ from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(viewport={"width": 1000, "height": 1000})
     for k, h in cards.items():
-        hp = os.path.join(OUT, "_t.html"); open(hp, "w", encoding="utf-8").write(h)
+        hp = os.path.join(OUT, "_t.html"); open(hp, "w", encoding="utf-8").write(tint(h))
         pg.set_viewport_size({"width": 1000, "height": 1000}); pg.goto("file://" + hp); pg.wait_for_timeout(250); pg.screenshot(path=os.path.join(OUT, k + ".png"), full_page=k.endswith("TOP6"))
     b.close()
 os.remove(os.path.join(OUT, "_t.html")); print(len(cards), "장 →", OUT)
