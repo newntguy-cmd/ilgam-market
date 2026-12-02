@@ -215,7 +215,7 @@ header.top{view-transition-name:igh}
 form.search{margin-top:18px!important}
 @media (max-width:860px){.hero h1{font-size:30px!important}.hero .lead{font-size:15px!important}}
 .hstat li:nth-child(n+2){display:none!important}
-@media (max-width:860px){#hjoin{display:none!important}}
+/* (폰에서도 PC와 같이 검색칸 가입하기 버튼 표시) */
 /* v72: 첫 화면 버튼은 하나만(가입하기는 상단 메뉴에 있음) */
 .ab-hero .ab-r1 .ab-jn,.ab-hero .ab-r1 .ab-pm{display:none!important}
 /* v73: 홈 안내 카드 3장 */
@@ -264,7 +264,7 @@ form.search{margin-top:18px!important}
 .ab-bdm{display:inline-block;margin-top:22px;padding:15px 30px;border-radius:12px;background:#3f4349;color:#fff;font-size:18px;font-weight:800;text-decoration:none;box-shadow:0 6px 16px rgba(40,43,46,.22)}
 @media (max-width:1000px){.ab-bdg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.ab-bdg{grid-template-columns:minmax(0,1fr)}.ab-bdc b{min-height:0}}
-@media (max-width:560px){.ab-bdc:nth-child(n+3){display:none}}
+/* (폰에서도 PC와 같이 마감 공고 4개 표시) */
 /* v82 세련·가독성: 밝은 아이보리 바탕, 절제된 선, 진한 금색 글자(흰 바탕), 큰 둥근 히어로 */
 :root{--bg:#faf7f0!important;--ink:#2d3134;--ink2:#3c4146;--gold-d:#7a5710;--line:#e6dcc2}
 body{background:#faf7f0!important;-webkit-font-smoothing:antialiased}
@@ -941,28 +941,7 @@ html section.hero .hstat .nums b{font-size:24px!important}
 html section.hero .hstat li .it{padding:8px 0!important}
 }
 @media (max-width:640px){html section.hero .wrap>.lead{margin-bottom:0!important}html section.hero form.search{top:16px!important;margin-top:14px!important}html section.hero form.search .fld.s{flex:1 1 calc(50% - 6px)!important;width:auto!important;min-width:0}html section.hero .hstat .t{font-size:15px}html section.hero .hstat .nums span,html section.hero .hstat .c,html section.hero .hstat .hl{font-size:13.5px}}
-/* v214 폰 직관성: 필터·분야·지역은 가로로 밀어 보는 한 줄, 목록이 첫 화면에 바로 */
+/* v214 관심업체 탭: 낙찰정보 상단 검색 영역은 숨김 */
 body[data-tab=wl] section.hero{display:none!important}
-@media (max-width:640px){
-.hs-fade{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
-html #regionChips .frow{display:block!important;padding:10px 0!important}
-html #regionChips .frow .fl{display:block;margin:0 0 8px!important}
-html #regionChips .frow .chips{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:8px;padding:2px 24px 6px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(90deg,#000 86%,transparent);mask-image:linear-gradient(90deg,#000 86%,transparent)}
-html #regionChips .frow .chips::-webkit-scrollbar{display:none}
-html #regionChips .frow .chip{flex:none!important;white-space:nowrap}
-html #bnav{display:block}
-html #bnav .card,html #bdm .card{padding:16px 16px 12px!important;margin-bottom:12px!important}
-html #bnav .card h2,html #bdm .card h2{font-size:17px!important;margin:0 0 10px!important}
-html #bnav .tpg{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:8px;padding:2px 24px 6px 0;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 86%,transparent);mask-image:linear-gradient(90deg,#000 86%,transparent)}
-html #bnav .tpt{flex:0 0 auto!important;min-width:128px}
-html #bnav p.chips,html #bdm p.chips{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:8px;padding:2px 24px 6px 0;margin:0;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 86%,transparent);mask-image:linear-gradient(90deg,#000 86%,transparent)}
-html #bnav .tpg::-webkit-scrollbar,html #bnav p.chips::-webkit-scrollbar,html #bdm p.chips::-webkit-scrollbar{display:none}
-html #bnav p.chips .chip,html #bdm p.chips .chip{flex:none;white-space:nowrap}
-/* 홈 둘째 슬라이드: 이용권 4장을 가로로 넘겨 보게 해서 첫 슬라이드에 빈 공간이 생기지 않게 */
-html .ab-hero .ab-pc{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:10px;padding:4px 30px 8px 0;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 86%,transparent);mask-image:linear-gradient(90deg,#000 86%,transparent)}
-html .ab-hero .ab-pc::-webkit-scrollbar{display:none}
-html .ab-hero .ab-pc>*{flex:0 0 46%!important;min-width:0}
-html .ab-hero .ab-sl.s1>.wrap{min-height:100%;display:flex!important;flex-direction:column;justify-content:center}
-}
 /* v214 폰 표 레이아웃이 필터로 숨긴 줄(display:none)을 다시 보이게 하던 문제 */
 html body table tr[style*="display: none"]:not(#_),html body table tr[style*="display:none"]:not(#_),html body table tr[hidden]:not(#_){display:none!important}
