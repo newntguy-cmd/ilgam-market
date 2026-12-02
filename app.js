@@ -123,7 +123,7 @@
     if (sessionStorage.getItem('ig_hint')) return;
     try { sessionStorage.setItem('ig_hint', '1'); } catch (e) {}
     var t = $('toast'); t.textContent = '';
-    t.appendChild(el('span', null, '담았습니다. 로그인하면 새 낙찰을 메일로 받아요.'));
+    t.appendChild(el('span', null, '담았어요. 로그인하면 새 낙찰을 메일로 받아요.'));
     var b = el('button', null, '로그인'); b.type = 'button'; b.addEventListener('click', function () { t.classList.remove('on'); openLogin(); });
     t.appendChild(b); t.classList.add('on');
     clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('on'); }, 6000);
@@ -142,7 +142,7 @@
   $('lgClose').addEventListener('click', function () { $('lg').close(); });
   $('lgReset').addEventListener('click', function () {
     var em = $('lgEm').value.trim(); if (!em) { $('lgErr').textContent = '위에 이메일을 먼저 적어 주세요.'; return; }
-    window.IGAUTH.reset(em).then(function () { $('lgErr').textContent = '재설정 메일을 보냈습니다. 메일함을 확인해 주세요.'; }, function (e) { $('lgErr').textContent = e.message; });
+    window.IGAUTH.reset(em).then(function () { $('lgErr').textContent = '재설정 메일을 보냈어요. 메일함을 확인해 주세요.'; }, function (e) { $('lgErr').textContent = e.message; });
   });
   $('lgForm').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -223,21 +223,21 @@
     if (ct) {
       if (ct.a) { var ad = ct.a.replace(/\s*\(\s*\)\s*/g, ' ').replace(/-0(?=\s|\(|$)/g, '').replace(/\s+/g, ' ').trim(); row('주소', ad, copyBtn(ad)); }
       if (ct.t) { var ta = el('a', null, ct.t); ta.href = 'tel:' + ct.t.replace(/[^0-9+]/g, ''); row('대표 전화', ta, copyBtn(ct.t)); }
-      if (!ct.a && !ct.t) row('연락처', '등록된 정보가 없습니다');
+      if (!ct.a && !ct.t) row('연락처', '등록된 정보가 없어요');
       return;
     }
-    if (CTNONE[biz]) { row('연락처', '등록된 정보가 없습니다'); return; }
+    if (CTNONE[biz]) { row('연락처', '등록된 정보가 없어요'); return; }
     if (CTLOCK[biz] || (ME && ME.tier === 'free')) {
       var left = ME && ME.limit ? Math.max(0, ME.limit - (ME.used || 0)) : 0;
       if (left > 0) {
         lockLine(box, '주소', '가입 선물 ' + ME.limit + '곳 중 ' + left + '곳 남음', null, null, '••• ••••• ••• ••••');
-        lockLine(box, '대표 전화', '한 번 열면 다시 열어도 차감되지 않아요', '전화·주소 보기', function () { delete CTLOCK[biz]; box.textContent = ''; row('연락처', '불러오는 중…'); getContacts([biz], true).then(function () { paintContact(box, biz); }, function () { box.textContent = ''; row('연락처', '불러오지 못했습니다. 잠시 뒤 다시 눌러 주세요.'); }); });
+        lockLine(box, '대표 전화', '한 번 열면 다시 열어도 차감되지 않아요', '전화·주소 보기', function () { delete CTLOCK[biz]; box.textContent = ''; row('연락처', '불러오는 중…'); getContacts([biz], true).then(function () { paintContact(box, biz); }, function () { box.textContent = ''; row('연락처', '불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.'); }); });
         return;
       }
       lockLine(box, '주소', '일감 마스터에서 확인해요', null, null, '••• ••••• ••• ••••'); lockLine(box, '대표 전화', '가입 선물 ' + (ME && ME.limit || 10) + '곳을 모두 열람했어요 · 30일 49,900원', '전화번호 보기', function () { location.href = 'pro.html'; }); return;
     }
     row('연락처', '불러오는 중…');
-    getContacts([biz], true).then(function () { paintContact(box, biz); }, function () { box.textContent = ''; row('연락처', '불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.'); });
+    getContacts([biz], true).then(function () { paintContact(box, biz); }, function () { box.textContent = ''; row('연락처', '불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'); });
   }
   function payBtn() { var p = el('button', 'jn pay', '결제하기'); p.type = 'button'; p.addEventListener('click', function () { location.href = 'pro.html#buy'; }); return p; }
   function renderAcc() {
@@ -297,9 +297,9 @@
     var A = window.IGAUTH, logged = !!(A && A.user);
     var box = el('div', 'acct rgc');
     var free = !!(logged && ME && ME.tier === 'free'), cap = free ? 1 : 20;
-    var l = el('div', 'at'); l.appendChild(el('b', null, '지역 알림 · 업체를 고르지 않아도 됩니다'));
+    var l = el('div', 'at'); l.appendChild(el('b', null, '지역 알림 · 업체를 고르지 않아도 돼요'));
     l.appendChild(el('span', null, !logged
-      ? '지역을 고른 뒤 위에서 로그인하면 그 지역의 새 낙찰을 메일로 받습니다.'
+      ? '지역을 고른 뒤 위에서 로그인하면 그 지역의 새 낙찰을 메일로 받아요.'
       : free ? '1개 지역의 새 낙찰을 매일 아침 메일로 보내드려요. 여러 지역은 일감 마스터에서 받을 수 있어요.'
              : '고른 지역의 새 낙찰을 매일 아침 한 통으로 보내드려요. 여러 지역을 고를 수 있어요.'));
     box.appendChild(l);
@@ -485,7 +485,7 @@
   }
   function renderWin(list) {
     var board = $('board'); board.textContent = '';
-    if (!list.length) { board.appendChild(el('div', 'empty', '조건에 맞는 낙찰이 없습니다. 지역이나 검색어를 바꿔 보세요.')); return; }
+    if (!list.length) { board.appendChild(el('div', 'empty', '조건에 맞는 낙찰이 없어요. 지역이나 검색어를 바꿔 보세요.')); return; }
     var hd = el('div', 'hd');
     ['지역', '분야', (window.IGAUTH && window.IGAUTH.user) ? '현장명 · 발주처 · 낙찰 업체 (누르면 업체 정보)' : '현장명 · 발주처 · 낙찰 업체 (누르면 업체 정보 · 현장은 가입 후 확인)', '낙찰 금액'].forEach(function (t, i) {
       var s = el('span', null, t); if (i === 3) s.style.textAlign = 'right'; hd.appendChild(s);
@@ -659,12 +659,12 @@
     if (!arr.length) {
       var em = el('div', 'soon');
       if (wl) {
-        em.appendChild(el('b', null, '아직 담은 업체가 없습니다.'));
+        em.appendChild(el('b', null, '아직 담은 업체가 없어요.'));
         em.appendChild(el('p', null, '업체 이름 옆의 ☆를 누르면 여기에 모여요. 새 낙찰이 생기면 NEW로 알려 드려요.'));
         var go = el('button', 'btn', '낙찰 업체 둘러보기'); go.type = 'button';
         go.addEventListener('click', function () { S.tab = 'co'; S.shown = PAGE; try { history.replaceState(null, '', '#co'); } catch (e) {} render(); });
         em.appendChild(go);
-      } else em.appendChild(el('b', null, '조건에 맞는 업체가 없습니다.'));
+      } else em.appendChild(el('b', null, '조건에 맞는 업체가 없어요.'));
       board.appendChild(em); return 0;
     }
     var hd = el('div', 'chd');
@@ -715,7 +715,7 @@
     var board = $('board'); board.textContent = '';
     var b = BANDS[S.band];
     var inBand = list.filter(function (r) { return (r.amt || 0) >= b[1] && (r.amt || 0) < b[2]; });
-    if (!inBand.length) { board.appendChild(el('div', 'empty', '조건에 맞는 낙찰이 없습니다. 지역이나 금액대를 바꿔 보세요.')); return; }
+    if (!inBand.length) { board.appendChild(el('div', 'empty', '조건에 맞는 낙찰이 없어요. 지역이나 금액대를 바꿔 보세요.')); return; }
     var rates = inBand.map(function (r) { return parseFloat(r.rate); }).filter(function (x) { return x >= 50 && x <= 110; }).sort(function (a, b2) { return a - b2; });
     var npA = inBand.map(function (r) { return parseInt(r.np, 10) || 0; }).filter(Boolean);
     var sum = inBand.reduce(function (a, r) { return a + (r.amt || 0); }, 0);
@@ -737,7 +737,7 @@
     var colL = el('div', 'scol'), colR = el('div', 'scol');
 
     // 낙찰률 분포
-    var h = scard('낙찰률 분포', rates.length ? '낙찰된 업체 중 절반이 ' + pct(quant(rates, .25)) + ' ~ ' + pct(quant(rates, .75)) + ' 사이에 썼습니다.' : '낙찰률 자료가 없습니다.', true);
+    var h = scard('낙찰률 분포', rates.length ? '낙찰된 업체 중 절반이 ' + pct(quant(rates, .25)) + ' ~ ' + pct(quant(rates, .75)) + ' 사이에 썼어요.' : '낙찰률 자료가 없어요.', true);
     if (rates.length) {
       var LO = 86, HI = 96, STEP = .5, N = (HI - LO) / STEP, bins = []; for (var i = 0; i < N; i++) bins.push(0);
       var out = 0; rates.forEach(function (x) { if (x < LO || x >= HI) out++; else bins[Math.floor((x - LO) / STEP)]++; });
@@ -781,7 +781,7 @@
     var dc = scard('일별 낙찰 건수', dk.length ? dshort(dk[0]) + ' ~ ' + dshort(dk[dk.length - 1]) + ' · 하루 최대 ' + dm + '건' : '');
     var dh = el('div', 'hist days'); dk.forEach(function (k) { var col = el('div', 'col'); var f = el('i'); f.style.height = Math.max(3, days[k] / dm * 100) + '%'; col.title = dshort(k) + ' · ' + days[k] + '건'; col.appendChild(f); dh.appendChild(col); });
     dc.appendChild(dh); colR.appendChild(dc); grid.appendChild(colL); grid.appendChild(colR);
-    wrap.appendChild(el('p', 'snote', '조달청 나라장터 공공데이터 기준이며 위의 지역·분야·검색 조건이 함께 적용됩니다. 분야는 공종 정보나 공사명 단어로 나눈 것이라 틀릴 수 있습니다.'));
+    wrap.appendChild(el('p', 'snote', '조달청 나라장터 공공데이터 기준이고, 위의 지역·분야·검색 조건이 함께 적용돼요. 분야는 공종 정보나 공사명 단어로 나눈 것이라 틀릴 수 있어요.'));
     board.appendChild(wrap);
   }
 
@@ -790,7 +790,7 @@
     if (lastTab === 'home' && S.tab !== 'home') { document.documentElement.classList.add('ig-seen'); try { sessionStorage.setItem('ig_intro', '1'); } catch (e) {} }
     lastTab = S.tab;
     syncGnb(); renderChips(); renderAcc();
-    document.body.classList.toggle('ph', S.tab === 'home');
+    document.body.classList.toggle('ph', S.tab === 'home'); document.body.setAttribute('data-tab', S.tab);
     if (S.tab === 'home') return;
     if (S.partial && (['win'].indexOf(S.tab) < 0 || S.period === 'all' || S.q.trim())) {   // 최근 7일치로는 부족한 화면: 전체가 올 때까지 잠깐 기다립니다
       pendingRender = true; loadFull();
@@ -821,7 +821,7 @@
       var cn = renderCo(wlist, true);
       $('board').insertBefore(regionCard(), $('board').firstChild);
       $('board').insertBefore(accountCard(), $('board').firstChild);
-      $('meta').textContent = wlCount() ? '관심업체 ' + wlCount() + '곳' + (window.IGAUTH && window.IGAUTH.user ? '' : ' · 이 기기에 저장됩니다') : '';
+      $('meta').textContent = wlCount() ? '관심업체 ' + wlCount() + '곳' + (window.IGAUTH && window.IGAUTH.user ? '' : ' · 이 기기에 저장돼요') : '';
       $('title').textContent = '관심업체';
       // 이번에 보여 준 낙찰은 확인한 것으로 기록합니다 (다음 방문부터 NEW가 사라집니다)
       Object.keys(WL).forEach(function (k) { WL[k].seen = S.maxD; });
@@ -908,7 +908,7 @@
       a.download = '일감마켓_낙찰_' + (S.maxD || 'data') + '.csv'; document.body.appendChild(a); a.click();
       setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
       say(list.length.toLocaleString('ko-KR') + '건 저장 · 전화번호가 있는 ' + withTel.toLocaleString('ko-KR') + '건을 맨 위에 모았어요');
-    }, function () { say('연락처를 불러오지 못했습니다. 잠시 뒤 다시 눌러 주세요'); });
+    }, function () { say('연락처를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요'); });
   }
   $('dl').addEventListener('click', downloadList);
   $('fSort').addEventListener('change', function () { S.sort = this.value; render(); });
@@ -941,7 +941,7 @@
       fillSelect($('fKind'), ['전체'].concat(CATORDER.filter(function (c) { return S.items.some(function (r) { return r.cat === c; }); })), S.kind);
       Object.keys(WL).forEach(function (k) { if (!WL[k].b) WL[k].b = bizOf(k); });
       if (pendingRender) { pendingRender = false; render(); }
-    }).catch(function () { fullP = null; if (pendingRender) { var b = $('board'); b.textContent = ''; b.appendChild(el('div', 'err', '데이터를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.')); } });
+    }).catch(function () { fullP = null; if (pendingRender) { var b = $('board'); b.textContent = ''; b.appendChild(el('div', 'err', '데이터를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.')); } });
     return fullP;
   }
   function startData() {

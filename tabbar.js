@@ -109,3 +109,8 @@
   function add() { document.body.appendChild(nav); document.body.appendChild(sheet); }
   if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
 })();
+
+/* 가로로 넘겨 보는 줄: 선택된 항목이 처음부터 보이게 (페이지는 움직이지 않음) */
+(function(){function fix(){if(innerWidth>640)return;document.querySelectorAll('#bnav .tpg,#bnav p.chips,#bdm p.chips,#regionChips .chips').forEach(function(r){var c=r.querySelector('.cur,.on,[aria-pressed=true]');if(!c||c===r.firstElementChild)return;var x=c.offsetLeft-r.offsetLeft-12;if(x>r.clientWidth*0.5)r.scrollLeft=x;});}
+if(document.readyState!=='loading')setTimeout(fix,0);else document.addEventListener('DOMContentLoaded',fix);
+try{new MutationObserver(function(){clearTimeout(fix.t);fix.t=setTimeout(fix,30);}).observe(document.body,{childList:true,subtree:true});}catch(e){}})();
