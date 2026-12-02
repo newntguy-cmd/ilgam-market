@@ -58,6 +58,29 @@ for r in d["items"]:
         by.setdefault(r["b"], []).append(r)
 
 STYLE = "/page.css?v=17"
+# 공고 첨부 문서(내역서·공고문): data/bf 조각을 모두 읽어 낙찰 이력 행에 붙입니다
+BF = {}
+for _f in (os.listdir(os.path.join(ROOT, "data", "bf")) if os.path.isdir(os.path.join(ROOT, "data", "bf")) else []):
+    if _f.endswith(".json"):
+        try:
+            BF.update(json.load(open(os.path.join(ROOT, "data", "bf", _f), encoding="utf-8")))
+        except Exception:
+            pass
+ATT_ASSET = ('<style>.att{margin-top:8px}.att summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:14px;font-weight:800;color:#8a6a28;list-style:none;padding:4px 10px;border:1.5px solid #e6dcc6;border-radius:999px;background:#fffdf8}.att summary::-webkit-details-marker{display:none}.att[open] summary{border-color:#c9a45c;background:#fbf4e3}'
+             '.att ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:5px}.att a{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid #e6dcc6;border-radius:9px;background:#fffdf8;text-decoration:none;color:#2d3134;font-size:14px;font-weight:600}.att a.hl{border-color:#c9a45c;background:#fbf4e3}.att i{flex:none;font-style:normal;font-size:11px;font-weight:800;padding:2px 6px;border-radius:5px;background:#1a7762;color:#fff}.att span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.att em{flex:none;font-style:normal;font-size:12.5px;color:#8a6a28;font-weight:800}</style>'
+             '<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a.bfa");if(!a)return;if(document.documentElement.classList.contains("ig-in")){e.preventDefault();window.open(a.getAttribute("data-u"),"_blank","noopener")}});</script>')
+
+
+def att(r):
+    fl = BF.get(r.get("id") or "")
+    if not fl:
+        return ""
+    fl = sorted(fl, key=lambda x: 0 if "내역" in x[0] else 1)
+    li = "".join(f'<li><a class="bfa{" hl" if "내역" in n else ""}" href="/?join=1" data-u="{e(u)}"><i>{e((n.rsplit(".", 1)[-1] if "." in n else "파일").upper()[:5])}</i><span>{e(n)}</span><em>받기</em></a></li>' for n, u in fl)
+    lab = "내역서·첨부 " if any("내역" in n for n, _ in fl) else "첨부 문서 "
+    return f'<details class="att"><summary>{lab}{len(fl)}개</summary><ul>{li}</ul></details>'
+
+
 made = {}
 for biz, rows in by.items():
     rows.sort(key=lambda r: (r["d"], r["amt"]), reverse=True)
@@ -75,10 +98,11 @@ for biz, rows in by.items():
     url = f"{SITE}/c/{biz}/"
     ld = {"@context": "https://schema.org", "@type": "Organization", "name": name, "taxID": fmt_biz(biz), "url": url}
     hist = "".join(
-        f'<tr><td class="dt">{e(r["d"][5:].replace("-", "."))}{"<small>낙찰 예정</small>" if r.get("s") == "낙찰예정" else ""}{"<small>물품</small>" if r.get("ct") == "물품" else ""}</td><td><b>{e(r["nm"])}</b><small>{olink(r["dm"])}</small></td>'
+        f'<tr><td class="dt">{e(r["d"][5:].replace("-", "."))}{"<small>낙찰 예정</small>" if r.get("s") == "낙찰예정" else ""}{"<small>물품</small>" if r.get("ct") == "물품" else ""}</td><td><b>{e(r["nm"])}</b><small>{olink(r["dm"])}</small>{att(r)}</td>'
         f'<td class="amt">{money(r["amt"])}</td><td class="lk"></td></tr>'
         for r in rows[:50]
     )
+    attx = ATT_ASSET if 'class="att"' in hist else ""
     info = f'<div class="l"><span>사업자번호</span><b>{fmt_biz(biz)}</b></div>'
     info += ('<div class="l" id="ct0"><span>주소</span><a class="lock" href="/?join=1"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"5\" y=\"11\" width=\"14\" height=\"9\" rx=\"2\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/></svg><span class="dots">••• ••••• ••• ••••</span> 가입하기</a></div>')
     info += (f'<div class="l" id="ct" data-biz="{biz}"><span>대표 전화</span>'
@@ -99,7 +123,7 @@ for biz, rows in by.items():
 <div class="pgband"><h1>{e(name)}</h1>
 <p class="sum">최근 낙찰 <b>{len(rows)}건</b> · 합계 <b>{money(total)}</b>{f' · 주요 지역 <b>{e(top)}</b>' if top not in ("미분류", "기타", "") else ''} · 가장 최근 낙찰 {int(latest[5:7])}월 {int(latest[8:10])}일</p></div>
 <section class="card"><h2>업체 정보</h2>{info}<p class="note">※ 조달청(나라장터) 등록 정보입니다. 최신 정보와 다를 수 있습니다.</p></section>
-<section class="card"><h2>낙찰 이력</h2><table><tbody>{hist}</tbody></table></section>
+<section class="card"><h2>낙찰 이력</h2><table><tbody>{hist}</tbody></table>{attx}</section>
 {f'<aside class="nca"><div><b>{e(top)}에 새 낙찰이 나면, 아침마다 메일로</b><span>지역을 정해 두면 그 지역 소식만 보내 드려요.</span></div><a href="/?join=1&amp;rg={quote(top)}">알림 받아보기</a></aside>' if top not in ("미분류", "기타", "") else '<aside class="nca"><div><b>내 지역 새 낙찰, 아침마다 메일로</b><span>지역을 정해 두면 그 지역 소식만 보내 드려요.</span></div><a href="/?join=1">알림 받아보기</a></aside>'}
 <p class="more"><a class="btn" href="/#co">홈페이지에서 다른 업체 보기</a></p></main>
 {FOOTER}{SCRIPTS}</body></html>
