@@ -53,7 +53,7 @@ def build(d, out, site, linked):
         total = sum(r["amt"] for r in rows)
         cos = len({r.get("co") for r in rows if r.get("co")})
         rt = sorted(float(r["rate"]) for r in rows if r.get("rate") and 50 <= float(r["rate"]) <= 100.5)
-        rtx = (f' · 낙찰률 <b>{rt[0]:.1f}~{rt[-1]:.1f}%</b> (가운데 {rt[len(rt)//2]:.1f}%)' if len(rt) >= 5 else "")
+        rtx = (f' · 낙찰률 <b>{rt[0]:.1f}~{rt[-1]:.1f}%</b> (중앙값 {rt[len(rt)//2]:.1f}%)' if len(rt) >= 5 else "")
         title = f"{name} 낙찰 현장·업체 {len(rows):,}건 | 일감마켓"
         desc = f"{name}에서 낸 공사 중 최근 낙찰된 {len(rows):,}건과 낙찰 업체 {cos:,}곳, 합계 {money(total)}. {md(lo)}~{md(hi)} 조달청 나라장터 공공데이터를 매일 갱신합니다."
         trs = ""

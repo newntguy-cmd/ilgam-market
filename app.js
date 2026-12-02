@@ -750,7 +750,7 @@
       });
       h.appendChild(hist);
       var ax = el('div', 'axis'); [86, 88, 90, 92, 94, 96].forEach(function (v) { ax.appendChild(el('span', null, v + '%')); }); h.appendChild(ax);
-      h.appendChild(el('p', 'snote', '진한 막대가 가운데 50%입니다. 막대 높이는 건수의 제곱근이라 적은 구간도 보입니다. 중앙값 ' + pct(med) + ' · ' + LO + '~' + HI + '% 밖 ' + out + '건은 그래프에서 뺐습니다. 낙찰률은 같은 공사의 예정가격 대비 낙찰 금액 비율입니다.'));
+      h.appendChild(el('p', 'snote', '진한 막대에 낙찰 절반이 몰려 있어요. 중앙값 ' + pct(med) + ' · ' + LO + '~' + HI + '% 밖 ' + out + '건은 그래프에서 뺐어요. 낙찰률은 예정가격 대비 낙찰 금액 비율이에요.'));
     }
     grid.appendChild(h);
 
