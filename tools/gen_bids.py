@@ -38,6 +38,16 @@ C.addEventListener('click',function(e){var a=e.target.closest('a.chip');if(!a||e
 window.addEventListener('popstate',function(e){if(window.__bdpGuard&&window.__bdpGuard(e))return;var p=location.pathname.replace(/%[0-9A-F]{2}/gi,function(x){return x});go(location.pathname,false)})})()</script>'''
 
 
+ICONS = {
+    "조명": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1.1 1.3 1.1 2.2h5c0-.9.5-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg>',
+    "분전반": '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7v3M12 7v3M15 7v3M8 14h8M8 17h5"/></svg>',
+    "변압기·수전": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>',
+    "태양광": '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+    "CCTV": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l13 5-2 4-11-4zM16 12l4 1.5M6 13v6M3 19h6"/></svg>',
+    "물품 전체": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></svg>',
+}
+
+
 def build(bids, out, site, org_ok=None, oslug=None):
     items = bids.get("items") or []
     _seen, _u = set(), []
@@ -69,7 +79,7 @@ def build(bids, out, site, org_ok=None, oslug=None):
     for r in items:
         by.setdefault(r["_k"] or "기타", []).append(r)
     css = ('.chips{display:flex;flex-wrap:wrap;gap:10px;margin:0}.chip{display:inline-block;padding:10px 16px;border-radius:999px;background:#fff;border:1px solid #e8ded2;color:#2d3134;text-decoration:none;font-weight:600}'
-           '.chip i{font-style:normal;color:#8a6a28;margin-left:4px}.chip:hover{border-color:#b8913f}.chip.on{background:#3f4349;color:#fff;border-color:#2d3134}.chip.on i{color:#e6c883}.dd{display:inline-block;white-space:nowrap;padding:3px 10px;border-radius:999px;background:#3f4349;color:#fff;font-size:13.5px;font-weight:700;line-height:1.3}td.dt{white-space:nowrap;vertical-align:top}td.dt small{display:block;margin-top:5px;color:#42474c}.dd.hot{background:#b3261e}.card h2.tp{margin-top:22px}'
+           '.chip i{font-style:normal;color:#8a6a28;margin-left:4px}.chip:hover{border-color:#b8913f}.chip.on{background:#3f4349;color:#fff;border-color:#2d3134}.chip.on i{color:#e6c883}.dd{display:inline-block;white-space:nowrap;padding:3px 10px;border-radius:999px;background:#3f4349;color:#fff;font-size:13.5px;font-weight:700;line-height:1.3}td.dt{white-space:nowrap;vertical-align:top}td.dt small{display:block;margin-top:5px;color:#42474c}.dd.hot{background:#b3261e}.card h2.tp{margin-top:22px}.ctb{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:6px;font-size:12.5px;font-weight:800;background:#ece6d6;color:#3f4349;vertical-align:1px}.ctb.m{background:#1a7762;color:#fff}.tpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.tpt .tx{display:flex;flex-direction:column;gap:3px;min-width:0}.tpt{display:flex;flex-direction:column;gap:4px;padding:14px 14px 12px;border:1.5px solid #e6dcc6;border-radius:14px;background:#fffdf8;text-decoration:none;color:#2d3134;box-shadow:0 2px 0 #e6dcc6;transition:transform .12s,box-shadow .12s}.tpt:hover{transform:translateY(-2px);box-shadow:0 4px 0 #d8c9a6;border-color:#c9a45c}.tpt .ic{width:34px;height:34px;border-radius:10px;background:#1a7762;display:flex;align-items:center;justify-content:center;margin-bottom:4px}.tpt .ic svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.tpt b{font-size:16.5px;line-height:1.3;word-break:keep-all}.tpt i{font-style:normal;font-size:14px;font-weight:700;color:#8a6a28}.tpt.cur{background:#1a7762;border-color:#1a7762;color:#fff;box-shadow:0 2px 0 #0f4f40}.tpt.cur .ic{background:#fff}.tpt.cur .ic svg{stroke:#1a7762}.tpt.cur i{color:#d9efe6}@media(max-width:600px){.tpg{grid-template-columns:1fr 1fr;gap:8px}.tpt{flex-direction:row;align-items:center;gap:10px;padding:11px 10px}.tpt .ic{margin:0;flex:none;width:32px;height:32px}.tpt b{font-size:15px}.tpt i{font-size:13px}}'
            'td.co{white-space:nowrap}.bdo{all:unset;cursor:pointer;font-weight:800;color:#2d3134;border-bottom:2px solid #c9a45c;line-height:1.5}.bdo:hover{color:#8a6a28}.bdo:focus-visible{outline:3px solid #c9a45c;outline-offset:2px}'
            '#bdp{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(10,22,44,.62)}#bdp.on{display:flex}#bdp .bx{position:relative;width:min(560px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:22px;padding:28px 26px 24px;box-shadow:0 24px 60px rgba(0,0,0,.35)}#bdp h3{margin:0 40px 6px 0;font-size:23px;line-height:1.4;color:#2d3134;word-break:keep-all}#bdp .dd{margin-bottom:10px}#bdp dl{margin:16px 0 0;display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px 12px;font-size:17px}#bdp dt{color:#42474c}#bdp dd{margin:0;font-weight:700;color:#2d3134}#bdp .x{position:absolute;top:14px;right:14px;width:42px;height:42px;border-radius:50%;border:0;background:#efe9da;font-size:22px;cursor:pointer}#bdp .ac{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}#bdp .ac a{flex:1;min-width:180px;text-align:center;padding:15px 18px;border-radius:12px;font-size:17px;font-weight:800;text-decoration:none;background:#3f4349;color:#fff}#bdp .ac a.g{background:#c9a45c;color:#2d3134}#bdp .ac button.sh{flex:1;min-width:180px;padding:15px 18px;border-radius:12px;font-family:inherit;font-size:17px;font-weight:800;cursor:pointer;background:#fff;color:#2d3134;border:2px solid #2d3134}#bdp small{display:block;margin-top:16px;font-size:14px;line-height:1.6;color:#42474c}'
            '@media(max-width:640px){.card table,.card tbody{display:block}.card tr{display:grid;grid-template-columns:78px minmax(0,1fr) auto;grid-template-areas:"d n a" "d c c";column-gap:10px;row-gap:3px;padding:11px 0;border-bottom:1px solid #ece7da}.card td{display:block;padding:0;border:0;min-width:0}td.dt{grid-area:d}.card td:nth-child(2){grid-area:n}td.co{grid-area:c;white-space:normal;font-size:13px;color:#43484d}td.amt{grid-area:a;text-align:right;white-space:nowrap}}')
@@ -101,8 +111,9 @@ def build(bids, out, site, org_ok=None, oslug=None):
                         "pr": money(r["pr"]) if r.get("pr") else "", "cl": r["cl"][:16], "op": (r.get("op") or "")[:16], "m": r.get("m") or "", "pd": r.get("pd") or "", "ol": ol,
                         "dd": dd[0] if dd else "", "al": (f'/a/{quote(r["rg"])}/' if r.get("rg") and r["rg"] not in ("미분류", "기타") and os.path.isdir(os.path.join(out, "a", r["rg"])) else "")})
             org = e(r.get("og") or r.get("dm") or "")
-            kind = (' · 물품' if r.get("ct") == "물품" else '') + (f' · {e(r["kind"])}' if r.get("kind") else "")
-            trs += (f'<tr><td class="dt">{ddh}<small>{md(r["cl"])} 마감</small></td><td><b>{nm}</b><small>{org}{kind}</small></td>'
+            kind = f' · {e(r["kind"])}' if r.get("kind") else ""
+            ctb = '<span class="ctb m">물품</span>' if r.get("ct") == "물품" else '<span class="ctb">공사</span>' 
+            trs += (f'<tr><td class="dt">{ddh}{ctb}<small>{md(r["cl"])} 마감</small></td><td><b>{nm}</b><small>{org}{kind}</small></td>'
                     f'<td class="co">{e(r.get("ar") or "")}</td><td class="amt">{money(r["pr"]) if r.get("pr") else ""}</td></tr>')
         title = f"{label} 입찰공고 {total:,}건 · 마감 임박순 | 일감마켓"
         desc = f"{label} 지금 입찰 중인 공사·물품 공고 {total:,}건. 마감이 가까운 순서로 정리했고, 조달청 나라장터 공공데이터를 매일 갱신합니다."
@@ -112,7 +123,7 @@ def build(bids, out, site, org_ok=None, oslug=None):
         body = f'''<main class="wrap"><p class="crumb">{crumb}</p>
 <h1 id="bh">{e(label)} 입찰공고</h1>
 <p class="sum" id="bs">입찰 중인 공고 <b>{total:,}건</b> · 마감이 가까운 순 · {md(upd)} 기준</p>
-{((('<section class="card"><h2>분야별로 보기</h2><p class="chips tpc">' + "".join(f'<a class="chip" href="{h}">{e(t)} <i>{n}</i></a>' for h, t, n in topics) + '</p></section>') if topics else '') + '<section class="card"><h2>지역별로 보기</h2><p class="chips">' + chip + '</p></section>') if chip else ''}
+{(('<section class="card"><h2>분야별로 보기</h2><div class="tpg">' + "".join(f'<a class="tpt{" cur" if t == label else ""}" href="{h}"><span class="ic">{ICONS.get(t, "")}</span><span class="tx"><b>{e(t)}</b><i>{n:,}건</i></span></a>' for h, t, n in topics) + '</div></section>') if topics else '')}{('<section class="card"><h2>지역별로 보기</h2><p class="chips">' + chip + '</p></section>') if chip else ''}
 <section class="card" id="bl"><h2>마감 임박</h2><table><tbody>{trs}</tbody></table><script>window.BDS={json.dumps(det, ensure_ascii=False).replace('</','<\\/')};</script>{JSB}{'<p class="note">마감이 가까운 ' + str(ROWS) + '건만 보여 드려요. 공고 제목을 누르면 자세한 내용이 열려요.</p>' if total > ROWS else '<p class="note">공고 제목을 누르면 자세한 내용이 열려요.</p>'}</section>
 <p class="more"><a class="btn" href="/#win">일감마켓에서 낙찰 현장 보기</a></p>
 {JSX if chip else ''}
@@ -120,19 +131,31 @@ def build(bids, out, site, org_ok=None, oslug=None):
         pages[path] = (title, desc, body)
 
     chips = []
-    for k, rows in sorted(by.items(), key=lambda kv: -len(kv[1])):
+    for k, rows in sorted(by.items(), key=lambda kv: (kv[0] == "기타", -len(kv[1]))):
         s = re.sub(r"[·ㆍ\s/]+", "-", k)
-        chips.append((f"/b/{quote(s)}/", k, len(rows)))
-        add(s, k, rows, [], '<a href="/">홈</a> › <a href="/b/">입찰공고</a>')
-    # 분야별 모아 보기: 조명(공사+물품), 물품 구매 공고
-    TOP = [("조명", "조명", lambda r: re.search(r"조명|LED|엘이디|가로등|보안등|경관등|투광등|등기구|전등", (r.get("nm") or "") + " " + (r.get("kind") or ""))),
-           ("물품", "물품 구매", lambda r: r.get("ct") == "물품")]
-    topics = []
+        lab = "전국 단위" if k == "기타" else k
+        chips.append((f"/b/{quote(s)}/", lab, len(rows)))
+        add(s, lab, rows, [], '<a href="/">홈</a> › <a href="/b/">입찰공고</a>')
+    # 분야별 모아 보기: 품목·공종 키워드로 공사+물품을 함께 모읍니다(행마다 공사/물품 표시)
+    def kw(p):
+        rx = re.compile(p)
+        return lambda r: bool(rx.search((r.get("nm") or "") + " " + (r.get("kind") or "")))
+    TOP = [("조명", "조명", kw(r"조명|LED|엘이디|가로등|보안등|경관등|투광등|등기구|전등|터널등|조명탑")),
+           ("분전반", "분전반", kw(r"분전반|배전반|수배전|MCC|전동기제어반|제어반|큐비클|계량기함|단자함")),
+           ("수전설비", "변압기·수전", kw(r"변압기|수전설비|수변전|특고압|고압반|차단기|개폐기|전력량계")),
+           ("태양광", "태양광", kw(r"태양광|태양전지|ESS|에너지저장|인버터")),
+           ("CCTV", "CCTV", kw(r"CCTV|cctv|방범|영상감시|폐쇄회로")),
+           ("물품", "물품 전체", lambda r: r.get("ct") == "물품")]
+    nowk = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).strftime("%Y-%m-%d %H:%M")
+    live = lambda rows: sum(1 for r in rows if r["cl"][:16].replace("T", " ") >= nowk)
+    sets, topics = [], []
     for slug, lab, f in TOP:
         rows = [r for r in items if f(r)]
         if rows:
-            topics.append((f"/b/{quote(slug)}/", lab, len(rows)))
-            add(slug, lab, rows, [], '<a href="/">홈</a> › <a href="/b/">입찰공고</a>')
+            sets.append((slug, lab, rows))
+            topics.append((f"/b/{quote(slug)}/", lab, live(rows)))
+    for slug, lab, rows in sets:
+        add(slug, lab, rows, [], '<a href="/">홈</a> › <a href="/b/">입찰공고</a>', topics)
     add("", "전국", items, chips, '<a href="/">홈</a> › 입찰공고', topics)
 
     urls = []
