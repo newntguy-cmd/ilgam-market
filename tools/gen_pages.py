@@ -66,7 +66,8 @@ for biz, rows in by.items():
     regs = {}
     for r in rows:
         regs[r["rg"]] = regs.get(r["rg"], 0) + 1
-    top = sorted(regs, key=lambda k: -regs[k])[0]
+    _rk = [k for k in regs if k not in ("미분류", "기타", "")] or list(regs)
+    top = sorted(_rk, key=lambda k: -regs[k])[0]
     # 전화⁠·⁠주소는 정적 페이지에 싣지 않습니다. 로그인한 사용자에게만 서버에서 내려줍니다.
     latest = rows[0]["d"]
     title = f"{name} 공공공사 낙찰 {len(rows)}건 · 낙찰 현장 | 일감마켓"
@@ -96,10 +97,10 @@ for biz, rows in by.items():
 <body>{HEADER}
 <main class="wrap"><p class="crumb"><a href="/">홈</a> › 업체</p>
 <div class="pgband"><h1>{e(name)}</h1>
-<p class="sum">최근 낙찰 <b>{len(rows)}건</b> · 합계 <b>{money(total)}</b> · 주요 지역 <b>{e(top)}</b> · 가장 최근 낙찰 {int(latest[5:7])}월 {int(latest[8:10])}일</p></div>
+<p class="sum">최근 낙찰 <b>{len(rows)}건</b> · 합계 <b>{money(total)}</b>{f' · 주요 지역 <b>{e(top)}</b>' if top not in ("미분류", "기타", "") else ''} · 가장 최근 낙찰 {int(latest[5:7])}월 {int(latest[8:10])}일</p></div>
 <section class="card"><h2>업체 정보</h2>{info}<p class="note">※ 조달청(나라장터) 등록 정보입니다. 최신 정보와 다를 수 있습니다.</p></section>
 <section class="card"><h2>낙찰 이력</h2><table><tbody>{hist}</tbody></table></section>
-<aside class="nca"><div><b>{e(top)}에 새 낙찰이 나면, 아침마다 메일로</b><span>지역을 정해 두면 그 지역 소식만 보내 드려요.</span></div><a href="/?join=1&amp;rg={quote(top)}">알림 받아보기</a></aside>
+{f'<aside class="nca"><div><b>{e(top)}에 새 낙찰이 나면, 아침마다 메일로</b><span>지역을 정해 두면 그 지역 소식만 보내 드려요.</span></div><a href="/?join=1&amp;rg={quote(top)}">알림 받아보기</a></aside>' if top not in ("미분류", "기타", "") else '<aside class="nca"><div><b>내 지역 새 낙찰, 아침마다 메일로</b><span>지역을 정해 두면 그 지역 소식만 보내 드려요.</span></div><a href="/?join=1">알림 받아보기</a></aside>'}
 <p class="more"><a class="btn" href="/#co">홈페이지에서 다른 업체 보기</a></p></main>
 {FOOTER}{SCRIPTS}</body></html>
 '''
