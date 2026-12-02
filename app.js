@@ -160,6 +160,7 @@
     var A = window.IGAUTH;
     if (!A || !A.user) return Promise.reject(new Error('login'));
     return A.token().then(function (t) {
+      var dv = (function(){try{var d=localStorage.getItem('ig_dev');if(!d||d.length<16){d=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():(Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));localStorage.setItem('ig_dev',d)}return d}catch(e){return ''}})(); if (body) body.dev = dv; else path += (path.indexOf('?') < 0 ? '?' : '&') + 'd=' + encodeURIComponent(dv);
       return fetch(API + path, { method: body ? 'POST' : 'GET', headers: { 'Authorization': 'Bearer ' + t, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }).then(function (r) { return r.json(); });
     });
   }

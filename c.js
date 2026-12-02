@@ -10,7 +10,7 @@
   function paint(want) {
     var A = window.IGAUTH; if (want && want.type) want = false; if (busy || !A || !A.ready || !A.user) return; busy = true;
     A.token().then(function (t) {
-      return fetch(API + '/contacts', { method: 'POST', headers: { 'Authorization': 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify({ bizs: [biz], open: !!want }) }).then(function (r) { return r.json(); });
+      return fetch(API + '/contacts', { method: 'POST', headers: { 'Authorization': 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify({ bizs: [biz], open: !!want, dev: (function(){try{var d=localStorage.getItem('ig_dev');if(!d||d.length<16){d=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():(Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));localStorage.setItem('ig_dev',d)}return d}catch(e){return ''}})() }) }).then(function (r) { return r.json(); });
     }).then(function (r) {
       if (!r || !r.ok) throw new Error('fail');
       var ct = r.contacts && r.contacts[biz], parent = box.parentNode, rows = [];
@@ -28,7 +28,7 @@
           ob.addEventListener('click', function (e) { e.preventDefault(); var ph = document.createElement('div'); ph.id = 'ct'; ph.setAttribute('data-biz', biz); parent.insertBefore(ph, rows[0]); rows.forEach(function (n) { if (n.parentNode) n.parentNode.removeChild(n); }); box = ph; busy = false; paint(true); });
           rows.push(line('대표 전화', ob));
         } else {
-          rows.push(line('주소', mk('••• ••••• ••• ••••', '일감 마스터에서 확인해요')));
+          rows.push(line('주소', mk('••• ••••• ••• ••••', r.gx === 'dup' ? '가입 선물은 기기당 한 번이에요' : '일감 마스터에서 확인해요')));
           rows.push(line('대표 전화', mk('031-•••-••••', '일감 마스터에서 확인해요')));
         }
       } else rows.push(line('연락처', txt('등록된 정보가 없습니다')));

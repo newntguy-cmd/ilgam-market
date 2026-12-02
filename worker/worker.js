@@ -60,15 +60,40 @@ async function init(env) {
     env.DB.prepare('CREATE TABLE IF NOT EXISTS users(uid TEXT PRIMARY KEY, first_seen INTEGER NOT NULL)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS contacts(biz TEXT PRIMARY KEY, tel TEXT, addr TEXT)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS buyreq(id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, ip TEXT, kind TEXT, cat TEXT, item TEXT, state TEXT, area TEXT, name TEXT, tel TEXT, memo TEXT, sent INTEGER NOT NULL DEFAULT 0)'),
-    env.DB.prepare('CREATE TABLE IF NOT EXISTS opens(uid TEXT NOT NULL, day TEXT NOT NULL, biz TEXT NOT NULL, PRIMARY KEY(uid, day, biz))')
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS opens(uid TEXT NOT NULL, day TEXT NOT NULL, biz TEXT NOT NULL, PRIMARY KEY(uid, day, biz))'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS giftdev(k TEXT NOT NULL, uid TEXT NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY(k, uid))')
   ]);
   READY = true;
 }
 const today = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10); // 한국 날짜
 const qs = (n) => Array(n).fill('?').join(',');
 
+// ---- 가입 선물 돌려막기 방지 ----
+// 같은 기기(브라우저 ID)에서는 한 계정만, 같은 인터넷(IP)에서는 30일에 3계정까지만 가입 선물을 쓸 수 있어요.
+// 이미 선물을 쓰기 시작한 계정은 계속 쓸 수 있고, 새 계정만 막습니다. IP는 해시로만 저장합니다.
+const GIFT_WIN = 30 * 86400000, GIFT_PER_IP = 3;
+async function sha(t) { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('ilgam:' + t)); return [...new Uint8Array(d)].slice(0, 12).map((x) => x.toString(16).padStart(2, '0')).join(''); }
+async function giftKeys(req, devRaw) {
+  const ip = (req.headers.get('CF-Connecting-IP') || '').trim(), dev = String(devRaw || '').replace(/[^a-z0-9-]/gi, '').slice(0, 40);
+  return { ip: ip ? 'ip:' + (await sha(ip)) : '', dev: dev.length >= 16 ? 'dv:' + dev : '' };
+}
+async function giftBlocked(env, uid, K) {
+  if (!K) return false;
+  const since = Date.now() - GIFT_WIN;
+  const mine = await env.DB.prepare('SELECT 1 FROM giftdev WHERE uid = ? LIMIT 1').bind(uid).first();
+  if (mine) return false;                                  // 이미 선물을 쓰던 계정은 그대로
+  if (K.dev) { const o = await env.DB.prepare('SELECT 1 FROM giftdev WHERE k = ? AND uid != ? AND ts > ? LIMIT 1').bind(K.dev, uid, since).first(); if (o) return true; }
+  if (K.ip) { const c = await env.DB.prepare('SELECT COUNT(DISTINCT uid) n FROM giftdev WHERE k = ? AND uid != ? AND ts > ?').bind(K.ip, uid, since).first(); if (c && c.n >= GIFT_PER_IP) return true; }
+  return false;
+}
+async function giftMark(env, uid, K) {
+  if (!K) return; const now = Date.now(), ins = [];
+  for (const k of [K.dev, K.ip]) if (k) ins.push(env.DB.prepare('INSERT OR REPLACE INTO giftdev(k, uid, ts) VALUES(?, ?, ?)').bind(k, uid, now));
+  if (ins.length) await env.DB.batch(ins);
+}
+
 // 이 계정이 지금 어떤 상태인지: pro(일감 마스터) · trial(일감 맛보기) · free(무료)
-async function account(env, me) {
+async function account(env, me, K) {
   const now = Date.now();
   await env.DB.prepare('INSERT OR IGNORE INTO users(uid, first_seen) VALUES(?, ?)').bind(me.uid, now).run();
   const u = await env.DB.prepare('SELECT first_seen FROM users WHERE uid = ?').bind(me.uid).first();
@@ -78,12 +103,14 @@ async function account(env, me) {
   const day = today();
   const used = (await env.DB.prepare('SELECT COUNT(DISTINCT biz) n FROM opens WHERE uid = ?').bind(me.uid).first()).n;
   const admin = String(env.ADMIN_UIDS || '').split(',').map((s) => s.trim()).filter(Boolean).includes(me.uid);
-  return { ...st, trial, trialUntil, tier: st.pro ? 'pro' : trial ? 'trial' : 'free', limit: FREE_GIFT, used, admin };
+  const gx = (!st.pro && !trial && !admin && used === 0 && await giftBlocked(env, me.uid, K)) ? 'dup' : '';
+  return { ...st, trial, trialUntil, tier: st.pro ? 'pro' : trial ? 'trial' : 'free', limit: gx ? 0 : FREE_GIFT, used, admin, gx };
 }
 
 // 연락처 요청. open=false 는 "이미 열린 것만 보여 달라"(열람 건수를 쓰지 않음), open=true 는 "열어 달라".
-async function contacts(env, me, bizs, open) {
-  const A = await account(env, me);
+async function contacts(env, me, bizs, open, K) {
+  const A = await account(env, me, K);
+  const LIM = A.limit;
   const day = today();
   const got = await env.DB.prepare('SELECT biz, tel, addr FROM contacts WHERE biz IN (' + qs(bizs.length) + ')').bind(...bizs).all();
   const have = {}; for (const r of got.results) have[r.biz] = r;
@@ -99,12 +126,12 @@ async function contacts(env, me, bizs, open) {
     for (const b of bizs) {
       if (!have[b]) continue;
       if (was.has(b)) out[b] = { t: have[b].tel || '', a: have[b].addr || '' };
-      else if (open && used < FREE_GIFT) { used++; ins.push(env.DB.prepare('INSERT OR IGNORE INTO opens(uid, day, biz) VALUES(?, ?, ?)').bind(me.uid, day, b)); out[b] = { t: have[b].tel || '', a: have[b].addr || '' }; }
+      else if (open && used < LIM) { used++; ins.push(env.DB.prepare('INSERT OR IGNORE INTO opens(uid, day, biz) VALUES(?, ?, ?)').bind(me.uid, day, b)); out[b] = { t: have[b].tel || '', a: have[b].addr || '' }; }
     }
-    if (ins.length) await env.DB.batch(ins);
+    if (ins.length) { await env.DB.batch(ins); await giftMark(env, me.uid, K); }
   }
-  const fresh = await account(env, me);
-  return { ok: true, tier: fresh.tier, used: fresh.used, limit: FREE_GIFT, trialUntil: fresh.trialUntil, contacts: out, locked: bizs.filter((b) => have[b] && !out[b]) };
+  const fresh = await account(env, me, K);
+  return { ok: true, tier: fresh.tier, used: fresh.used, limit: fresh.limit, gx: fresh.gx, trialUntil: fresh.trialUntil, contacts: out, locked: bizs.filter((b) => have[b] && !out[b]) };
 }
 
 // 관리자 통계 (ADMIN_UIDS 에 등록된 계정만)
@@ -238,11 +265,12 @@ export default {
     if (url.pathname === '/me' || url.pathname === '/contacts') {
       if (!env.DB) return J(req, { ok: false, message: 'DB 연결이 없습니다.' }, 500);
       await init(env);
-      if (url.pathname === '/me') return J(req, { ok: true, ...(await account(env, me)) });
+      if (url.pathname === '/me') return J(req, { ok: true, ...(await account(env, me, await giftKeys(req, url.searchParams.get('d')))) });
       let b; try { b = await req.json(); } catch (e) { return J(req, { ok: false, message: '요청이 올바르지 않습니다.' }, 400); }
+      const K = await giftKeys(req, b.dev);
       const bizs = [...new Set((b.bizs || []).filter((x) => /^\d{10}$/.test(x)))].slice(0, 60);
       if (!bizs.length) return J(req, { ok: true, contacts: {}, locked: [] });
-      return J(req, await contacts(env, me, bizs, !!b.open));
+      return J(req, await contacts(env, me, bizs, !!b.open, K));
     }
 
     if (url.pathname === '/orders') {

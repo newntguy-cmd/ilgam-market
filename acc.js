@@ -53,7 +53,7 @@
     if (!A.user) { built = false; try { localStorage.removeItem('ig_me'); } catch (e) {} return; }
     build(A.user);
     A.token().then(function (tk) {
-      return fetch(API + '/me', { headers: { 'Authorization': 'Bearer ' + tk } }).then(function (r) { return r.json(); });
+      return fetch(API + '/me?d=' + encodeURIComponent((function(){try{var d=localStorage.getItem('ig_dev');if(!d||d.length<16){d=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():(Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));localStorage.setItem('ig_dev',d)}return d}catch(e){return ''}})()), { headers: { 'Authorization': 'Bearer ' + tk } }).then(function (r) { return r.json(); });
     }).then(function (r) {
       if (!r || !r.ok) return;
       ME = r; try { localStorage.setItem('ig_me', JSON.stringify(r)); } catch (e) {}
