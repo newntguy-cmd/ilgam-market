@@ -99,22 +99,24 @@ bsa = [r for r in bd if (r.get("cl") or "")[:10] == dd]
 if bs:
     big = sorted(bs, key=lambda r: -r["pr"])[:6]
     cov = (f"<html><head><meta charset='utf-8'><style>{CSS}</style></head><body><div class='pill'>마감 임박</div>"
-           f"<div class='h'>{dl} 마감<br>공사<br><em>입찰공고</em></div>"
+           f"<div class='h'>{dl} 마감<br>공사·물품<br><em>입찰공고</em></div>"
            f"<div class='bx'><div class='box'><span>마감 공고</span><b>{len(bsa):,}건</b></div><div class='box'><span>최대 금액</span><b>{eok(big[0]['pr'])}</b></div></div>"
            f"<div class='ln'></div><div class='ft'><b>일감마켓</b><span>ilgammarket.co.kr</span></div></body></html>")
     rws = "".join(
         f"<div class='r{' f' if i == 1 else ''}'><div class='n'>{i}</div><div class='m'><b>{r['nm'].strip()}</b><span>{(r.get('dm') or r.get('og') or '')} · {r.get('rg') or ''} · {r['cl'][11:16]} 마감</span></div>"
         f"<div class='a'><b>{eok(r['pr'])}</b><span>추정가격</span></div></div>" for i, r in enumerate(big, 1))
     t6 = (f"<html><head><meta charset='utf-8'><style>{CSS2}</style></head><body><div class='t'>{dl} 마감, 금액 큰 공고 <em>TOP 6</em></div>"
-          f"<div class='s'>공사 입찰공고 · {dl} 마감</div>{rws}"
+          f"<div class='s'>공사·물품 입찰공고 · {dl} 마감</div>{rws}"
           f"<div class='ft'><b>일감마켓</b> · ilgammarket.co.kr<div>출처: 조달청 나라장터 공공데이터 · 일감마켓은 거래 당사자가 아니에요</div></div></body></html>")
     cards[f"카드_{dl.replace('/', '-')}마감_표지"] = cov; cards[f"카드_{dl.replace('/', '-')}마감_TOP6"] = t6
-    rgc = Counter(r.get("rg") for r in bsa if r.get("rg")).most_common(3)
+    rgc = Counter(r.get("rg") for r in bsa if r.get("rg") and r.get("rg") not in ("미분류", "기타")).most_common(3)
+    ctc = Counter(r.get("ct") or "공사" for r in bsa)
     big1 = sum(1 for r in bs if r["pr"] >= 1e8); morn = sum(1 for r in bsa if (r["cl"] or "")[11:13] < "12")
-    bfacts = (f"지역별로는 " + ", ".join(f"{k} {v}건" for k, v in rgc) + " 순으로 많아요.\n"
+    bfacts = (f"공사 {ctc['공사']:,}건, 물품 {ctc['물품']:,}건이에요.\n"
+              f"지역별로는 " + ", ".join(f"{k} {v}건" for k, v in rgc) + " 순으로 많아요.\n"
               f"추정가격 1억 원 이상 공고는 {big1:,}건이고, 오전에 마감하는 공고는 {morn:,}건이에요.")
-    posts.append(f"■ 카테고리: 나라장터 입찰공고\n■ 제목: {dl} 마감 공사 입찰공고 {len(bsa):,}건 | 최대 {int(big[0]['pr'] // 1e8):,}억\n■ 분홍 밑줄 강조: 입찰공고는 {len(bsa):,}건 / 일감마켓에서 매일 아침 갱신\n\n"
-                 f"{dl}에 마감하는 공사 입찰공고는 {len(bsa):,}건이에요.\n그중 금액이 큰 공고 여섯 곳을 모았어요.\n\n[사진 1장] 카드_{dl.replace('/', '-')}마감.png\n\n{bfacts}\n\n입찰공고 전체 목록은 일감마켓에서 매일 아침 갱신돼요.\nhttps://ilgammarket.co.kr/b/")
+    posts.append(f"■ 카테고리: 나라장터 입찰공고\n■ 제목: {dl} 마감 입찰공고 {len(bsa):,}건 (공사·물품) | 최대 {int(big[0]['pr'] // 1e8):,}억\n■ 분홍 밑줄 강조: 입찰공고는 {len(bsa):,}건 / 일감마켓에서 매일 아침 갱신\n\n"
+                 f"{dl}에 마감하는 공사·물품 입찰공고는 {len(bsa):,}건이에요.\n그중 금액이 큰 공고 여섯 곳을 모았어요.\n\n[사진 1장] 카드_{dl.replace('/', '-')}마감.png\n\n{bfacts}\n\n입찰공고 전체 목록은 일감마켓에서 매일 아침 갱신돼요.\nhttps://ilgammarket.co.kr/b/")
 open(os.path.join(OUT, "블로그글.txt"), "w", encoding="utf-8").write(("\n\n" + "=" * 40 + "\n\n").join(posts) + "\n")
 from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
