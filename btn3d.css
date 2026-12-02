@@ -886,7 +886,8 @@ html header.top .tcta .m{display:none}
 .ab-flow .fl i{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:radial-gradient(120% 140% at 50% -20%,#3fae94 0,#1a7762 36%,#0e4f40 70%,#082f27 100%);color:#ffe08f;font-style:normal;font-weight:800;font-size:19px;margin-bottom:14px}
 .ab-flow .fl b{display:block;font-size:21px;font-weight:800;color:#2d3134;letter-spacing:-.03em;margin-bottom:6px}
 .ab-flow .fl p{margin:0;font-size:17px;line-height:1.55;color:#4d5359}
-.ab-flow .fl li+li:before{content:"";position:absolute;left:-14px;top:46px;width:12px;height:12px;border-top:3px solid #c9a45c;border-right:3px solid #c9a45c;transform:rotate(45deg)}
+.ab-flow .fl li+li:before{content:"";position:absolute;z-index:2;left:-24px;top:50%;width:32px;height:32px;margin-top:-16px;border-radius:50%;background:linear-gradient(180deg,#d8b66c,#b88f3e);border:3px solid #f3ede0;box-shadow:0 2px 6px rgba(120,90,30,.28)}
+.ab-flow .fl li+li:after{content:"";position:absolute;z-index:3;left:-13px;top:50%;width:8px;height:8px;margin-top:-5px;border-top:2.6px solid #fff;border-right:2.6px solid #fff;transform:rotate(45deg)}
 .ab-end{padding-bottom:72px!important}
 .ab-end .wrap{padding:44px 28px;border-radius:18px;text-align:center;background:radial-gradient(120% 140% at 50% -20%,#3fae94 0,#1a7762 36%,#0e4f40 70%,#082f27 100%)}
 .ab-end h2{margin:0 auto 12px!important;color:#fff!important;max-width:none!important}
@@ -896,7 +897,7 @@ html header.top .tcta .m{display:none}
 .ab-end .go:active{transform:translateY(2px);box-shadow:none}
 .ab-end .ep{display:inline-flex;align-items:center;gap:8px;height:54px;padding:0 30px;border-radius:12px;border:2px solid #e6c883;color:#fff;font-size:18px;font-weight:700;text-decoration:none}
 .ab-end .ep b{color:#ffe08f}
-@media (max-width:760px){.ab-flow .fl{grid-template-columns:1fr}.ab-flow .fl li+li:before{display:none}.ab-end .wrap{padding:34px 18px}}
+@media (max-width:760px){.ab-flow .fl{grid-template-columns:1fr;gap:24px}.ab-flow .fl li+li:before{left:50%;top:-24px;margin:0 0 0 -16px}.ab-flow .fl li+li:after{left:50%;top:-14px;margin:0 0 0 -4px;transform:rotate(135deg)}.ab-end .wrap{padding:34px 18px}}
 
 html header.top .tcta{padding:0 18px}
 /* v202 구매·로그인 입력칸: 세로로 쌓일 때 높이가 늘어나던 문제 */
