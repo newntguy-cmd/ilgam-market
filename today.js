@@ -18,7 +18,7 @@
     if (!mx) return;
     var n = 0, c = {}; it.forEach(function (x) { if (x.d === mx) { n++; if (x.co) c[x.co] = 1; } });
     window.__rs = { n: num(n), l: Number(mx.slice(5, 7)) + '월 ' + Number(mx.slice(8, 10)) + '일 낙찰' }; window.dispatchEvent(new Event('ig-rs'));
-    $('tdB').textContent = num(n); $('tdBl').textContent = Number(mx.slice(5, 7)) + '월 ' + Number(mx.slice(8, 10)) + '일 낙찰 · 업체 ' + num(Object.keys(c).length) + '곳';
+    $('tdB').textContent = num(n); $('tdBl').textContent = Number(mx.slice(5, 7)) + '월 ' + Number(mx.slice(8, 10)) + '일 낙찰\n업체 ' + num(Object.keys(c).length) + '곳'; $('tdBl').style.whiteSpace = 'pre-line';
     var bx = document.getElementById('td'); if (bx) bx.hidden = false;
   }).catch(function () {});
 })();

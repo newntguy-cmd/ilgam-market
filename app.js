@@ -831,7 +831,7 @@
     $('regionChips').hidden = false; $('fSort').hidden = false; $('dl').hidden = false;
     var list = filtered().slice();
     list.sort(function (a, b) { return S.sort === 'amt' ? (b.amt - a.amt) : S.sort === 'amt0' ? ((a.amt || 0) - (b.amt || 0)) : (b.d < a.d ? -1 : b.d > a.d ? 1 : b.amt - a.amt); });
-    if (S.tab === 'win') { renderWin(list); var sm = 0, cm = {}; list.forEach(function (r) { sm += r.amt || 0; cm[r.co] = 1; }); $('meta').textContent = '총 ' + list.length.toLocaleString('ko-KR') + '건' + (list.length ? ' · 낙찰 금액 합계 ' + money(sm) + ' · 업체 ' + Object.keys(cm).length.toLocaleString('ko-KR') + '곳' : '') + (S.maxD ? ' · ' + S.maxD.slice(5).replace('-', '월 ') + '일 기준' : ''); }
+    if (S.tab === 'win') { renderWin(list); var sm = 0, cm = {}; list.forEach(function (r) { sm += r.amt || 0; cm[r.co] = 1; }); $('meta').textContent = '총 ' + list.length.toLocaleString('ko-KR') + '건' + (list.length ? ' · 낙찰 금액 합계 ' + money(sm) + ' · 업체 ' + Object.keys(cm).length.toLocaleString('ko-KR') + '곳' : '') + (S.maxD ? ' · ' + ((+S.maxD.slice(5,7))+'월 '+(+S.maxD.slice(8,10))) + '일 기준' : ''); }
     else { var n = renderCo(list); $('meta').textContent = '낙찰 업체 ' + (n || 0) + '곳 · 아래 조건 기준'; }
   }
 
@@ -841,7 +841,7 @@
     var sum = 0, cos = {}; day.forEach(function (r) { sum += r.amt || 0; cos[r.co] = 1; });
     var top = day.slice().sort(function (a, b) { return (b.amt || 0) - (a.amt || 0); }).slice(0, 3);
     box.textContent = '';
-    box.appendChild(el('div', 'hl', S.maxD.slice(5).replace('-', '월 ') + '일 낙찰 요약'));
+    box.appendChild(el('div', 'hl', ((+S.maxD.slice(5,7))+'월 '+(+S.maxD.slice(8,10))) + '일 낙찰 요약'));
     var n = el('div', 'nums');
     [[String(day.length), '건', '낙찰'], [money(sum).replace(/[억만]$/, ''), money(sum).slice(-1), '낙찰 금액'], [String(Object.keys(cos).length), '곳', '업체']].forEach(function (x) {
       var d = el('div'); var b = el('b', null, x[0]); b.appendChild(el('small', null, x[1])); d.appendChild(b); d.appendChild(el('span', null, x[2])); n.appendChild(d);

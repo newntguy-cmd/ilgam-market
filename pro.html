@@ -168,7 +168,7 @@ box-shadow:0 22px 50px rgba(42,45,48,.35),inset 0 1px 0 rgba(255,255,255,.18),in
     var st=document.getElementById('st');if(st&&d.wn){st.innerHTML='최근 7일, 낙찰된 업체 <b>'+(d.wc||0).toLocaleString('ko-KR')+'곳</b> · 낙찰 <b>'+d.wn.toLocaleString('ko-KR')+'건</b>';st.style.visibility='';}else if(st){st.hidden=true;}
     var rows=d.rows||[],mx=d.mx||'';
     if(!rows.length){document.getElementById('pv').classList.add('x');return;}
-    document.getElementById('pvt').textContent=mx.slice(5).replace('-','월 ')+'일 낙찰된 현장';
+    document.getElementById('pvt').textContent=((+mx.slice(5,7))+'월 '+(+mx.slice(8,10)))+'일 낙찰된 현장';
     document.getElementById('pvs').textContent=d.dn+'건 · '+money(d.dsum)+' · '+d.dco+'곳';
     var box=document.getElementById('pvl');
     rows.forEach(function(r){
