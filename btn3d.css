@@ -945,3 +945,6 @@ html section.hero .hstat li .it{padding:8px 0!important}
 body[data-tab=wl] section.hero{display:none!important}
 /* v214 폰 표 레이아웃이 필터로 숨긴 줄(display:none)을 다시 보이게 하던 문제 */
 html body table tr[style*="display: none"]:not(#_),html body table tr[style*="display:none"]:not(#_),html body table tr[hidden]:not(#_){display:none!important}
+/* v216 앱(IlgamApp) 안: 결제 버튼·요금 안내 숨김 (구글 플레이 결제 정책) */
+html.inapp a[href*="pro.html"],html.inapp .pay,html.inapp #tjn.pay,html.inapp section.buy,html.inapp .ab-pc,html.inapp #tcta{display:none!important}
+html.inapp .ab-sl.s2,html.inapp #abDots{display:none!important}html.inapp #abTr{transform:none!important}

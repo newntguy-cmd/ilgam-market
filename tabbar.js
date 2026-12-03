@@ -1,3 +1,5 @@
+/* 일감마켓 앱(구글 플레이) 안에서는 구글 결제 정책상 결제·요금 안내를 숨김: 결제는 웹사이트에서 */
+try{if(/IlgamApp/.test(navigator.userAgent))document.documentElement.classList.add('inapp');}catch(e){}
 /* 폰 화면 하단 고정 메뉴: 모든 페이지에서 같은 자리·같은 크기로 보입니다. 데스크톱 상단 메뉴는 그대로입니다. */
 (function () {
   if (!window.matchMedia || !matchMedia('(max-width:760px)').matches) return;

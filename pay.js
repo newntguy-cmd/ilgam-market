@@ -48,6 +48,7 @@
     var orderId='ig_'+plan+'_'+uid+'_'+Date.now();
     say('결제창을 여는 중입니다…');
     var tp=window.TossPayments(P.CLIENT_KEY);
+    if(/IlgamApp/.test(navigator.userAgent))return;
     tp.payment({customerKey:A.user.uid}).requestPayment({
       method:'CARD',amount:{currency:'KRW',value:plan==='30'?p30():P.plans[plan].amount},orderId:orderId,
       orderName:P.plans[plan].name,customerEmail:A.user.email,
