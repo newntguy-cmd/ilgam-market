@@ -35,10 +35,11 @@ background:radial-gradient(circle at 82% 8%,rgba(180,190,210,.34),rgba(0,0,0,0) 
 .ln{position:absolute;left:76px;right:76px;bottom:140px;border-top:1px solid rgba(255,255,255,.3)}
 .ft{position:absolute;left:76px;right:76px;bottom:76px;display:flex;justify-content:space-between;align-items:center;font-size:40px}.ft b{font-weight:800}.ft span{font-size:34px;color:#dfe5f1}""".replace("@ROOT@", ROOT)
 def card(name, n, mx):
-    sub = "공공공사" if name != "전국" else "공공공사"
+    sub = "공사·물품"
+    mxs = eok(mx); fs = 78 if len(mxs) <= 6 else (64 if len(mxs) <= 8 else 54)
     return (f"<html><head><meta charset='utf-8'><style>{CSS}</style></head><body><div class='pill'>{md(f)} ~ {md(t)}</div>"
             f"<div class='h'>이번 주 {name}<br>{sub}<br><em>낙찰 현황</em></div>"
-            f"<div class='bx'><div class='box'><span>낙찰 현장</span><b>{n:,}건</b></div><div class='box'><span>최대 금액</span><b>{eok(mx)}</b></div></div>"
+            f"<div class='bx'><div class='box'><span>낙찰 현장</span><b>{n:,}건</b></div><div class='box'><span>최대 금액</span><b style='font-size:{fs}px;white-space:nowrap'>{mxs}</b></div></div>"
             f"<div class='ln'></div><div class='ft'><b>일감마켓</b><span>ilgammarket.co.kr</span></div></body></html>")
 CSS2 = """@font-face{font-family:'N';src:url('file://@ROOT@/fonts/NotoSansKR-sub.woff');font-weight:400 800}
 *{box-sizing:border-box;margin:0}body{width:1000px;background:#f2ecde;font-family:'N','Noto Sans KR',sans-serif;color:#1c2b4a;padding:60px 56px}
