@@ -948,3 +948,4 @@ html body table tr[style*="display: none"]:not(#_),html body table tr[style*="di
 /* v216 앱(IlgamApp) 안: 결제 버튼·요금 안내 숨김 (구글 플레이 결제 정책) */
 html.inapp a[href*="pro.html"],html.inapp .pay,html.inapp #tjn.pay,html.inapp section.buy,html.inapp .ab-pc,html.inapp #tcta{display:none!important}
 html.inapp .ab-sl.s2,html.inapp #abDots{display:none!important}html.inapp #abTr{transform:none!important}
+/* v217 앱(구글플레이) 안에서는 이용권 금액·결제 안내를 보이지 않음: 결제는 웹에서 */html.inapp .hero2 .badge[data-of],html.inapp .prodrow dl.pl>div:nth-child(2),html.inapp .plan .pr[data-of],html.inapp section.why,html.inapp .opt,html.inapp .opt~ul.fn,html.inapp h2:has(+p+.opt),html.inapp h2:has(+p+.opt)+p,html.inapp .pc.hot li:last-child,html.inapp section.faq[aria-label*="결제"]{display:none!important}
