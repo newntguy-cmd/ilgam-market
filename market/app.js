@@ -621,7 +621,7 @@ async function delAccount(){
         try{await deleteDoc(doc(db,'watch',u.uid));}catch(e){}
         await deleteDoc(doc(db,'users',u.uid));
         await deleteUser(u);
-        back();toast('탈퇴했습니다');loadFeed();
+        back();toast('탈퇴했어요');loadFeed();
       }catch(e){err.textContent=authMsg(e);ok.disabled=false;ok.textContent='탈퇴하기';}
     });
     p.append(err,ok,btn('취소','big',back));
