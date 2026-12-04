@@ -1,0 +1,11 @@
+name: indexnow-all
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * 1"   # 매주 월요일 12:17(KST) 전체 주소를 네이버·빙에 다시 알림
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ALL=1 python3 tools/indexnow.py
