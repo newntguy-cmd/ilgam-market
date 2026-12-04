@@ -658,7 +658,7 @@ body.ph .hero,body.ph #res{display:none}body:not(.ph) #home{display:none}
 </div>
 
 </div>
-<div class="td" id="td" hidden aria-label="오늘 바뀐 숫자"><div class="tdc"><b id="tdA">–</b><span id="tdAl">오늘 마감하는 입찰</span></div><div class="tdc"><b id="tdB">–</b><span id="tdBl">최근 낙찰</span></div><div class="tdc tdk"><span id="tdK">내 지역 낙찰만, 아침 7:30에 메일로</span><button type="button" data-act="join">받아보기</button></div></div>
+<div class="td" id="td" hidden aria-label="오늘 바뀐 숫자"><div class="tdc"><b id="tdA">–</b><span id="tdAl">오늘 마감하는 입찰</span></div><div class="tdc"><b id="tdB">–</b><span id="tdBl">최근 낙찰</span></div><div class="tdc tdk"><span id="tdK">내 지역 낙찰, 아침 7:30 메일로</span><button type="button" data-act="join">받아보기</button></div></div>
 <div class="ab-belt" aria-label="방금 낙찰된 현장"><div class="ab-track" id="dTrack"></div></div>
 </section>
 
@@ -935,7 +935,7 @@ a.sort(function(x,y){return x._d-y._d||(x._d===0&&x._c-y._c||y.pr-x.pr)});var sn
 g.innerHTML=a.map(function(x){var h=x._d<=2;var tm=String(x._c.getHours()).padStart(2,'0')+':'+String(x._c.getMinutes()).padStart(2,'0'),lb=x._d===0?'오늘 '+tm+' 마감':x._d===1?'내일 '+tm+' 마감':'D-'+x._d+' · '+(x._c.getMonth()+1)+'/'+x._c.getDate()+' 마감';return '<a class="ab-bdc" href="/b/"><span class="dd'+(h?' hot':'')+'">'+lb+'</span><b>'+x.nm.replace(/</g,'&lt;')+'</b><small>'+(x.dm||x.og||'')+' · '+(x.rg||'전국')+'</small><em>'+W(x.pr)+'</em></a>'}).join('');
 document.getElementById('bdh').textContent=rg?rg+'에서 놓치면 안 될 공고':'놓치면 안 될 공고, 뭐가 있지?';document.getElementById('bdsub').textContent=rg?rg+' 입찰공고 중 마감이 가까운 순서예요.':'마감이 가까운 공사·전기자재 입찰공고예요.';document.getElementById('bdsec').hidden=false}draw();window.addEventListener('ig-rg',draw)}).catch(function(){})})()</script>
 <script>(function(){var s=document.getElementById("myRg");if(!s)return;s.value=window.igRg();s.addEventListener("change",function(){window.igSetRg(s.value)});window.addEventListener("ig-rg",function(e){if(s.value!==(e.detail||""))s.value=e.detail||""});window.addEventListener("ig-rg",function(){if(window.__belt)window.__belt()});function tk(){var k=document.getElementById("tdK"),r=window.igRg();if(k)k.textContent=(r?r+" 낙찰만":"내 지역 낙찰만")+", 아침 7:30에 메일로"}tk();window.addEventListener("ig-rg",tk)})()</script>
-<script src="today.js?v=5" defer></script><script>(function(){var L=document.getElementById('hfL');if(!L)return;var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+<script src="today.js?v=6" defer></script><script>(function(){var L=document.getElementById('hfL');if(!L)return;var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function won(a){a=+a||0;return a>=1e8?(a/1e8).toFixed(a>=1e10?0:1).replace(/\.0$/,'')+'억':Math.round(a/1e4).toLocaleString('ko-KR')+'만'}
 function fill(li,x){li.children[0].textContent=x.rg;li.children[1].textContent=x.nm;li.children[2].textContent=won(x.amt)}

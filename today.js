@@ -6,10 +6,12 @@
   var kst = new Date(Date.now() + 324e5), today = kst.toISOString().slice(0, 10), hm = kst.toISOString().slice(11, 16);
   var tom = new Date(Date.parse(today) + 864e5).toISOString().slice(0, 10);
   fetch('data/today.json').then(function (r) { return r.json(); }).then(function (j) {
-    var a = 0, b = 0, t = j.t || {};
-    Object.keys(t).forEach(function (k) { var d = k.slice(0, 10), h = k.slice(11); if (d === today && h > hm) a += t[k]; else if (d === tom) b += t[k]; });
-    var useTom = !a && b;
-    $('tdA').textContent = num(useTom ? b : a); $('tdAl').textContent = useTom ? '내일 마감하는 입찰' : '오늘 마감하는 입찰';
+    var t = j.t || {}, by = {};
+    Object.keys(t).forEach(function (k) { var d = k.slice(0, 10), h = k.slice(11); if (d > today || (d === today && h > hm)) by[d] = (by[d] || 0) + t[k]; });
+    var ds = Object.keys(by).sort(), d0 = ds[0];
+    if (!d0) return;
+    var lab = d0 === today ? '오늘 마감하는 입찰' : d0 === tom ? '내일 마감하는 입찰' : (Number(d0.slice(5, 7)) + '월 ' + Number(d0.slice(8, 10)) + '일(' + '일월화수목금토'[new Date(d0 + 'T00:00:00Z').getUTCDay()] + ') 마감 입찰');
+    $('tdA').textContent = num(by[d0]); $('tdAl').textContent = lab;
     var bx = document.getElementById('td'); if (bx) bx.hidden = false;
   }).catch(function () {});
   fetch('data/recent.json').then(function (r) { return r.json(); }).then(function (j) {
