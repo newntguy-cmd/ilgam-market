@@ -138,9 +138,8 @@ for biz, (page, _) in made.items():
     f = os.path.join(p, "index.html")
     if not os.path.exists(f) or open(f, encoding="utf-8").read() != page:
         open(f, "w", encoding="utf-8").write(page)
-for name in os.listdir(cdir):  # 60일 창에서 빠진 업체는 지웁니다
-    if re.fullmatch(r"\d{10}", name) and name not in made:
-        shutil.rmtree(os.path.join(cdir, name))
+# 60일 창에서 빠진 업체 페이지도 지우지 않고 남깁니다(이미 검색에 잡힌 주소가 404가 되지 않게)
+KEPT = sorted(n for n in os.listdir(cdir) if re.fullmatch(r"\d{10}", n) and n not in made and os.path.exists(os.path.join(cdir, n, "index.html")))
 
 import gen_areas
 AREA_URLS = gen_areas.build(d, OUT, SITE, set(made))
@@ -156,7 +155,7 @@ import gen_news
 NEWS_URLS = gen_news.build(OUT, SITE)
 print("건설 뉴스 페이지 완료")
 core = [f"  <url><loc>{SITE}/</loc></url>", f"  <url><loc>{SITE}/pro.html</loc></url>", f"  <url><loc>{SITE}/buy.html</loc></url>", f"  <url><loc>{SITE}/help.html</loc></url>"] + NEWS_URLS
-comp = [f"  <url><loc>{SITE}/c/{b}/</loc><lastmod>{made[b][1]}</lastmod></url>" for b in sorted(made)]
+comp = [f"  <url><loc>{SITE}/c/{b}/</loc><lastmod>{made[b][1]}</lastmod></url>" for b in sorted(made)] + [f"  <url><loc>{SITE}/c/{b}/</loc></url>" for b in KEPT]
 urls = core + list(AREA_URLS) + list(ORG_URLS) + list(BID_URLS) + comp  # 핵심 페이지와 지역 페이지가 첫 파일에 오도록
 # 사이트맵 인덱스: 파일 하나에 3,000개씩 나눕니다(네이버⁠·⁠구글 모두 대량 URL은 인덱스를 권장)
 CHUNK = 3000

@@ -77,8 +77,8 @@ def build(bids, out, site, org_ok=None, oslug=None):
     except Exception as ex:
         print("today.json 실패", ex)
     bdir = os.path.join(out, "b")
-    if os.path.isdir(bdir):
-        shutil.rmtree(bdir)
+    # 예전 페이지는 지우지 않고 덮어씁니다(검색에 잡힌 주소 404 방지)
+    os.makedirs(bdir, exist_ok=True)
     for r in items:
         r["_k"] = r["rg"] if r.get("rg") and r["rg"] != "미분류" else ""
     by = {}
