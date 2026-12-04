@@ -1,3 +1,4 @@
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
 /* 입체(볼록) 버튼 공통 */
 :root{--lift:0 1px 0 rgba(255,255,255,.55) inset,0 -2px 0 rgba(0,0,0,.16) inset}
 .go,.fcta button,.btn.go,.corner button{background:linear-gradient(180deg,#ecd08c 0%,#d2ac62 48%,#b48f47 100%)!important;color:#2d3134;border:0;box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 -2px 0 rgba(0,0,0,.18) inset,0 3px 0 #8a6a28,0 9px 16px rgba(0,0,0,.28)!important;text-shadow:0 1px 0 rgba(255,255,255,.35);transition:transform .08s,box-shadow .08s,filter .15s}
@@ -949,3 +950,4 @@ html body table tr[style*="display: none"]:not(#_),html body table tr[style*="di
 html.inapp a[href*="pro.html"],html.inapp .pay,html.inapp #tjn.pay,html.inapp section.buy,html.inapp .ab-pc,html.inapp #tcta{display:none!important}
 html.inapp .ab-sl.s2,html.inapp #abDots{display:none!important}html.inapp #abTr{transform:none!important}
 /* v217 앱(구글플레이) 안에서는 이용권 금액·결제 안내를 보이지 않음: 결제는 웹에서 */html.inapp .hero2 .badge[data-of],html.inapp .prodrow dl.pl>div:nth-child(2),html.inapp .plan .pr[data-of],html.inapp section.why,html.inapp .opt,html.inapp .opt~ul.fn,html.inapp h2:has(+p+.opt),html.inapp h2:has(+p+.opt)+p,html.inapp .pc.hot li:last-child,html.inapp section.faq[aria-label*="결제"]{display:none!important}
+/* v218 세련: 글꼴 Pretendard(산군·토스 등 국내 표준), 섹션 정렬·간격 통일 */body,button,input,select,textarea{font-family:'Pretendard Variable',Pretendard,'Noto Sans KR',system-ui,sans-serif!important}body{-webkit-font-smoothing:antialiased;letter-spacing:-.01em}.wrap>section>.wrap{padding-left:0!important;padding-right:0!important}@media(min-width:1100px){.ab-sec{padding-top:96px!important}.ab-sec h2,.rdr h2{margin-bottom:30px!important}.rdr{padding:88px 0 92px!important}.ab-data{padding-top:80px!important}}.ab-data>.td{box-sizing:border-box;width:calc(100% - 40px);max-width:1320px;margin-left:auto!important;margin-right:auto!important}
