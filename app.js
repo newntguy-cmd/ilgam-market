@@ -148,8 +148,8 @@
     e.preventDefault();
     var A = window.IGAUTH; if (!A) { $('lgErr').textContent = '잠시 뒤 다시 시도해 주세요.'; return; }
     var btn = $('lgGo'); btn.disabled = true; $('lgErr').textContent = '';
-    A[mode === 'login' ? 'login' : 'signup']($('lgEm').value.trim(), $('lgPw').value).then(function () {
-      $('lg').close(); $('lgPw').value = '';
+    var _m = mode; A[mode === 'login' ? 'login' : 'signup']($('lgEm').value.trim(), $('lgPw').value).then(function () {
+      $('lg').close(); $('lgPw').value = ''; if (_m === 'signup' && window.igConv) window.igConv('signup');
     }, function (er) { $('lgErr').textContent = er.message; }).then(function () { btn.disabled = false; });
   });
 
