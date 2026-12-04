@@ -761,8 +761,8 @@ fetch('data/recent.json',{cache:'no-cache'}).then(function(r){return r.json()}).
 <ol class="fl"><li><i>1</i><b>가입해요</b><p>바로 낙찰 현장을 둘러볼 수 있어요</p></li><li><i>2</i><b>내 지역을 골라요</b><p>일하는 지역 한 곳만 정하면 돼요</p></li><li><i>3</i><b>아침 7:30에 받아 봐요</b><p>그 지역 새 낙찰이 메일로 와요</p></li></ol></div></section>
 <section class="ab-sec"><h2>얼마나 쓸 수 있나요?</h2>
 <div class="pl">
-<div class="pc"><span class="pt1">가입하면</span><h3>낙찰 현황</h3><p class="pb">현장⁠·⁠업체⁠·⁠금액 <b>확인</b></p><ul><li>낙찰 현장별 업체와 금액</li><li>내 지역 새 낙찰 메일, 매일 아침 7:30</li><li>직거래장터 글 올리기와 보기</li></ul></div>
-<div class="pc hot"><span class="pt1">더 필요하시면</span><h3>일감 마스터</h3><p class="pb">영업 리스트와 <b>알림까지</b></p><ul><li>대표 전화⁠·⁠주소 조회</li><li>영업 리스트 엑셀</li><li>여러 지역 알림</li><li>30일 49,900원(부가세 포함), 한 번 결제하며 자동으로 다시 결제되지 않아요</li></ul></div>
+<div class="pc"><span class="pt1">가입만 해도</span><h3>낙찰 현황</h3><p class="pb">현장⁠·⁠업체⁠·⁠금액 <b>확인</b></p><ul><li>낙찰 현장별 업체와 금액</li><li>내 지역 새 낙찰 메일, 매일 아침 7:30</li><li>직거래장터 글 올리기와 보기</li></ul></div>
+<div class="pc hot"><span class="pt1">매일 영업 나가시는 분</span><h3>일감 마스터</h3><p class="pb">영업 리스트와 <b>알림까지</b></p><ul><li>새 낙찰 현장 영업 리스트 · 엑셀</li><li>낙찰 업체 기본 정보 포함</li><li>여러 지역 동시 알림 · 매일 07:30</li><li>30일 49,900원 · 부가세 포함 · 자동 재결제 없음</li></ul></div>
 </div>
 <p class="pn1">물건 거래는 이용자끼리 직접 하며, 일감마켓은 거래 당사자가 아닙니다.</p></section>
 <section class="ab-sec ab-end" id="endcta"><div class="wrap"><h2>내 지역 낙찰,<br>아직도 일일이 찾으세요?</h2><p>오늘 올라온 낙찰과 마감 임박 공고를 한곳에서 확인해요.</p><div class="er"><button type="button" class="go" data-act="join">가입하기</button><a class="ep" href="pro.html#buy">일감 마스터 결제하기</a></div></div></section>
@@ -870,7 +870,7 @@ var N='',orig={};
 function isPro(){try{var x=JSON.parse(localStorage.getItem('ig_me')||'null');return !!(x&&x.tier==='pro')}catch(e){return false}}
 function skin(){var m=member(),t=document.querySelector('#bn .tg'),h=document.getElementById('bnt'),p=document.querySelector('#bn p'),c=document.querySelector('#bn .ch'),g=document.getElementById('bnjoin');
 if(!orig.h){orig={t:t.textContent,h:h.innerHTML,p:p.innerHTML,g:g.textContent,c:c.innerHTML}}
-if(m){t.textContent='일감 마스터';h.innerHTML='영업 리스트에는<br><em>전화⁠·⁠주소까지 담겨요</em>';p.innerHTML='지역별 영업 리스트와 새 낙찰 알림을 보내드려요.<br>한 번 결제로 30일, 자동 재결제는 없어요.';c.style.display='';c.innerHTML='<div><b>031-••••</b><span>대표 전화</span></div><div><b>••• ••••</b><span>주소</span></div><div><b>49,900원</b><span>부가세 포함</span></div>';g.textContent='영업 리스트 보기';g.setAttribute('data-go','pro.html');var b2=document.getElementById('bn2');if(b2)b2.hidden=false}
+if(m){t.textContent='일감 마스터';h.innerHTML='이번 주 영업처,<br><em>엑셀 한 장으로</em>';p.innerHTML='지역별 새 낙찰 현장 · 업체 기본 정보 · 매일 아침 07:30 알림<br>30일 단위 결제 · 자동 재결제 없음';c.style.display='';c.innerHTML='<div><b>엑셀</b><span>영업 리스트</span></div><div><b>07:30</b><span>매일 아침 알림</span></div><div><b>전국</b><span>여러 지역 동시</span></div>';g.textContent='영업 리스트 보기';g.setAttribute('data-go','pro.html');var b2=document.getElementById('bn2');if(b2)b2.hidden=false}
 else{t.textContent=orig.t;h.innerHTML=orig.h;p.innerHTML=orig.p;c.innerHTML=orig.c;c.style.display='';g.textContent=orig.g;g.removeAttribute('data-go');var b2=document.getElementById('bn2');if(b2)b2.hidden=true}
 var ne=document.getElementById('bnn');if(ne&&N){ne.textContent=N;ne.className='ok'}}
 function sync(){var m=member();var pv=document.getElementById('pv');if(pv)pv.hidden=m||!window.igKnown();skin()}
@@ -927,7 +927,7 @@ for(var q=0;q<ar.length;q++)ar[q].addEventListener('click',function(){go(i?0:1);
 var x0=null;hero.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});hero.addEventListener('touchend',function(e){if(x0===null)return;var d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)>50){go(d<0?1:0);auto()}});
 function chk(){if(!window.igKnown||!window.igKnown())return;var u=window.IGAUTH&&window.IGAUTH.user;var jb=s2.querySelector('.ab-bt');if(jb)jb.style.display=u?'none':'';s2.style.display='';ds.style.display='';auto()}
 window.addEventListener('ig-auth',chk);window.addEventListener('ig-known',chk);chk();go(0)})();</script>
-<script src="/promo.js?v=9" defer></script><script src="/cs.js?v=11G" defer></script><script src="/ga.js" defer></script><script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("#fgo a[data-m]");if(!a)return;e.preventDefault();var n=document.getElementById("gnb");var m=+a.getAttribute("data-m");if(m===0){var br=document.querySelector(".brand");if(br)br.click();return}var t=n&&n.children[m-1];if(t)t.click()});</script>
+<script src="/promo.js?v=9" defer></script><script src="/cs.js?v=11H" defer></script><script src="/ga.js" defer></script><script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("#fgo a[data-m]");if(!a)return;e.preventDefault();var n=document.getElementById("gnb");var m=+a.getAttribute("data-m");if(m===0){var br=document.querySelector(".brand");if(br)br.click();return}var t=n&&n.children[m-1];if(t)t.click()});</script>
 <script src="/submenu.js?v=12" defer></script><script src="/tabbar.js?v=12" defer></script><script>(function(){function W(n){return n>=1e8?(Math.round(n/1e7)/10).toLocaleString('ko-KR',{maximumFractionDigits:1})+'억':Math.round(n/1e4).toLocaleString('ko-KR')+'만'}
 fetch('data/bids.json?v='+Date.now().toString().slice(0,8)).then(function(r){return r.json()}).then(function(d){var now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
 var a=(d.items||[]).filter(function(x){return x.cl&&x.pr&&(x.ct!=='물품'||/조명|LED|가로등|보안등|분전반|배전반|수배전|변압기|수전|태양광|CCTV/.test(x.nm))}).map(function(x){var c=new Date(x.cl.replace(' ','T'));x._d=Math.round((new Date(c.getFullYear(),c.getMonth(),c.getDate())-t0)/864e5);x._c=c;return x}).filter(function(x){return x._c-now>18e5&&x._d<=7&&!/취소/.test(x.nm)});
