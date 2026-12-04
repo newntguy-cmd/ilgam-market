@@ -20,7 +20,7 @@ try{if(/IlgamApp/.test(navigator.userAgent))document.documentElement.classList.a
     ['win', '낙찰정보', '/#win', '낙찰정보'],
     ['mk', '직거래장터', '/market/', '직거래장터'],
     ['wl', '관심업체', '/#wl', '관심업체'],
-    ['buy', '매입의 신', '/buy.html', '매입의 신']
+    ['buy', '중고가전매입', '/buy.html', '중고가전매입']
   ];
   var MORE = [['건설뉴스', '/news/'], ['회사소개', '/#home'], ['일감 마스터 이용권', '/pro.html'], ['고객센터·자주 묻는 질문', '/help.html'], ['약관·환불규정', '/market/policy.html']];
   function activeKey() {
@@ -78,7 +78,7 @@ try{if(/IlgamApp/.test(navigator.userAgent))document.documentElement.classList.a
   function ti(h, ic, t, dt) { return '<a href="' + h + '"' + (dt ? ' data-go="' + dt + '"' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true">' + IC[ic] + '</svg>' + t + '</a>'; }
   var logged = false; try { logged = !!localStorage.getItem('ig_me'); } catch (e) {}
   sheet.innerHTML = '<div class="hd"><span>전체메뉴</span><button type="button" class="x" aria-label="닫기">' + X + '</button></div><div class="bd">'
-    + '<h4>바로가기</h4><div class="tl">' + ti('/#win', 'win', '낙찰정보', '낙찰정보') + ti('/market/', 'mk', '직거래장터') + ti('/#wl', 'wl', '관심업체', '관심업체') + ti('/buy.html', 'buy', '매입의 신') + ti('/pro.html', 'ms', '일감 마스터') + ti('/help.html', 'cs', '고객센터') + '</div>'
+    + '<h4>바로가기</h4><div class="tl">' + ti('/#win', 'win', '낙찰정보', '낙찰정보') + ti('/market/', 'mk', '직거래장터') + ti('/#wl', 'wl', '관심업체', '관심업체') + ti('/buy.html', 'buy', '중고가전매입') + ti('/pro.html', 'ms', '일감 마스터') + ti('/help.html', 'cs', '고객센터') + '</div>'
     + '<h4>지역별 낙찰</h4><div class="rg">' + REG.map(function (r) { return '<a href="/a/' + r + '/">' + r.replace('-', '·') + '</a>'; }).join('') + '</div>'
     + '<h4>입찰공고</h4><div class="ls"><a href="/b/">입찰 중인 공사 공고<small>마감이 가까운 순, 지역별로 모았어요</small></a></div>'
     + '<h4>분야별 낙찰</h4><div class="rg">' + CATS.map(function (c) { return '<a href="/a/전국/' + c[1] + '/">' + c[0] + '</a>'; }).join('') + '</div>'
