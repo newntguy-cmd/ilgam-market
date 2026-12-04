@@ -82,6 +82,42 @@ def att(r):
 
 
 made = {}
+# 관련 업체(같은 지역·같은 공종) 연결: 구글이 '얇은 페이지'로 보지 않게 고유 정보와 내부 링크를 붙입니다
+_SUM = {}
+for _b, _rs in by.items():
+    _rg = {}
+    _kd = {}
+    for _r in _rs:
+        if _r.get("rg") not in ("미분류", "기타", "", None):
+            _rg[_r["rg"]] = _rg.get(_r["rg"], 0) + 1
+        _k = (_r.get("kind") or "").replace("공사업", "")
+        if _k:
+            _kd[_k] = _kd.get(_k, 0) + 1
+    _SUM[_b] = (_rs[0]["co"], max(_rg, key=_rg.get) if _rg else "", max(_kd, key=_kd.get) if _kd else "", sum(r["amt"] or 0 for r in _rs), len(_rs))
+_BYRK = {}
+for _b, (_n, _g, _k, _t, _c) in _SUM.items():
+    if _g:
+        _BYRK.setdefault((_g, _k), []).append(_b)
+        _BYRK.setdefault((_g, ""), []).append(_b)
+for _v in _BYRK.values():
+    _v.sort(key=lambda b: -_SUM[b][3])
+def related(biz):
+    n, g, k, t, c = _SUM[biz]
+    if not g:
+        return ""
+    out = [b for b in _BYRK.get((g, k), []) if b != biz][:12]
+    if len(out) < 8:
+        out += [b for b in _BYRK.get((g, ""), []) if b != biz and b not in out][:12 - len(out)]
+    _seen, _u = {n}, []
+    for b in out:
+        if _SUM[b][0] not in _seen:
+            _seen.add(_SUM[b][0]); _u.append(b)
+    out = _u[:8]
+    if not out:
+        return ""
+    lab = f"{e(g)} {e(k)} 낙찰 업체" if k else f"{e(g)} 낙찰 업체"
+    li = "".join(f'<li><a href="/c/{b}/"><b>{e(_SUM[b][0])}</b><span>낙찰 {_SUM[b][4]}건 · {money(_SUM[b][3])}</span></a></li>' for b in out)
+    return f'<section class="card rel"><h2>같은 {lab}</h2><ul class="rel-l">{li}</ul><p class="more"><a href="/a/{quote(g)}/">{e(g)} 낙찰 현장 전체 보기</a></p></section>'
 for biz, rows in by.items():
     rows.sort(key=lambda r: (r["d"], r["amt"]), reverse=True)
     name = rows[0]["co"]
@@ -115,7 +151,7 @@ for biz, rows in by.items():
 <link rel="canonical" href="{url}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="일감마켓"><meta property="og:title" content="{e(name)} · 낙찰 {len(rows)}건 {money(total)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="https://ilgammarket.co.kr/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://ilgammarket.co.kr/og.png">
 <link rel="icon" type="image/svg+xml" href="/img/icon.svg">
-<meta name="theme-color" content="#2d3134"><link rel="stylesheet" href="{STYLE}"><link rel="stylesheet" href="/btn3d.css?v=222">
+<meta name="theme-color" content="#2d3134"><link rel="stylesheet" href="{STYLE}"><link rel="stylesheet" href="/btn3d.css?v=223">
 <script>if(location.search.indexOf("embed")>-1)document.documentElement.className="embed"</script>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script><link rel="preload" href="/fonts/NotoSansKR-sub.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/font.css?v=1"></head>
 <body>{HEADER}
@@ -125,6 +161,7 @@ for biz, rows in by.items():
 <section class="card"><h2>업체 정보</h2>{info}<p class="note">※ 조달청(나라장터) 등록 정보입니다. 최신 정보와 다를 수 있습니다.</p></section>
 <section class="card"><h2>낙찰 이력</h2><table><tbody>{hist}</tbody></table>{attx}</section>
 {f'<aside class="nca"><div><b>{e(top)}에 새 낙찰이 나면, 아침마다 메일로</b><span>지역을 정해 두면 그 지역 소식만 보내 드려요.</span></div><a href="/?join=1&amp;rg={quote(top)}">알림 받아보기</a></aside>' if top not in ("미분류", "기타", "") else '<aside class="nca"><div><b>내 지역 새 낙찰, 아침마다 메일로</b><span>지역을 정해 두면 그 지역 소식만 보내 드려요.</span></div><a href="/?join=1">알림 받아보기</a></aside>'}
+{related(biz)}
 <p class="more"><a class="btn" href="/#co">홈페이지에서 다른 업체 보기</a></p></main>
 {FOOTER}{SCRIPTS}</body></html>
 '''
