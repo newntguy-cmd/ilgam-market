@@ -637,7 +637,7 @@ body.ph .hero,body.ph #res{display:none}body:not(.ph) #home{display:none}
 <div class="ab-r1"><div class="ab-bt ab-ask"><b>일감마켓 둘러보기</b><button type="button" class="go" data-act="tab:win" aria-label="일감마켓 둘러보기">바로가기<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div><button type="button" class="ab-pay ab-jn" data-act="join">가입하기</button><a class="ab-pay ab-pm" href="pro.html#buy">결제하기</a></div>
 </div>
 <div class="ab-hl" id="hCards" aria-label="최근 낙찰 한 건"></div>
-<div class="hf" id="hFeed" aria-label="방금 들어온 낙찰"><div class="hf-h"><span class="hf-live"><i></i>실시간 낙찰</span><span class="hf-d" id="hfD"></span></div><div class="hf-n"><b id="hfN">2,621</b><span>이번 주 낙찰된 공사</span></div><div class="hf-lw"><ul class="hf-l" id="hfL"></ul></div><p class="hf-s">내 지역 새 낙찰은 매일 아침 7:30 메일로</p><button type="button" class="hf-go" id="hfGo" data-act="join">가입하기</button></div>
+<div class="hf" id="hFeed" aria-label="방금 들어온 낙찰"><div class="hf-h"><span class="hf-live"><i></i>실시간 낙찰</span><span class="hf-d" id="hfD"></span></div><div class="hf-n"><b id="hfN">2,621</b><span>이번 주 낙찰된 공사</span></div><div class="hf-lw"><ul class="hf-l" id="hfL"></ul></div><p class="hf-s">내 지역 새 낙찰은 매일 아침 7:30 메일로</p><button type="button" class="hf-go" id="hfGo" data-act="join">가입하기</button></div><script>try{var _m=JSON.parse(localStorage.getItem('ig_me')||'null'),_g=document.getElementById('hfGo');if(_m&&_m.ok){_g.textContent='전체 낙찰 보기';_g.setAttribute('data-act','tab:win')}}catch(e){}</script>
 </div></div>
 <div class="ab-sl s2" id="abS2"><div class="ab-ph ab-ph2" id="abPh2" aria-hidden="true"></div><div class="wrap ab-hw">
 <div class="ab-ht">
@@ -936,7 +936,7 @@ g.innerHTML=a.map(function(x){var h=x._d<=2;var tm=String(x._c.getHours()).padSt
 document.getElementById('bdh').textContent=rg?rg+'에서 놓치면 안 될 공고':'놓치면 안 될 공고, 뭐가 있지?';document.getElementById('bdsub').textContent=rg?rg+' 입찰공고 중 마감이 가까운 순서예요.':'마감이 가까운 공사·전기자재 입찰공고예요.';document.getElementById('bdsec').hidden=false}draw();window.addEventListener('ig-rg',draw)}).catch(function(){})})()</script>
 <script>(function(){var s=document.getElementById("myRg");if(!s)return;s.value=window.igRg();s.addEventListener("change",function(){window.igSetRg(s.value)});window.addEventListener("ig-rg",function(e){if(s.value!==(e.detail||""))s.value=e.detail||""});window.addEventListener("ig-rg",function(){if(window.__belt)window.__belt()});function tk(){var k=document.getElementById("tdK"),r=window.igRg();if(k)k.textContent=(r?r+" 낙찰만":"내 지역 낙찰만")+", 아침 7:30에 메일로"}tk();window.addEventListener("ig-rg",tk)})()</script>
 <script src="today.js?v=5" defer></script><script>(function(){var L=document.getElementById('hfL');if(!L)return;var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-var g=document.getElementById('hfGo');try{var me=JSON.parse(localStorage.getItem('ig_me')||'null');if(me&&(me.email||me.id||me.uid)&&g){g.textContent='전체 낙찰 보기';g.setAttribute('data-act','tab:win')}}catch(e){}
+
 function won(a){a=+a||0;return a>=1e8?(a/1e8).toFixed(a>=1e10?0:1).replace(/\.0$/,'')+'억':Math.round(a/1e4).toLocaleString('ko-KR')+'만'}
 function fill(li,x){li.children[0].textContent=x.rg;li.children[1].textContent=x.nm;li.children[2].textContent=won(x.amt)}
 var R=6;for(var k=0;k<R;k++){var li=document.createElement('li');li.innerHTML='<span class="hf-rg">&nbsp;</span><span class="hf-t">&nbsp;</span><b class="hf-a">&nbsp;</b>';L.appendChild(li)}
