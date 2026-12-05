@@ -4,6 +4,8 @@
 const TRIAL_DAYS = 0;    // 맛보기 없음: 연락처는 결제한 일감 마스터에게만 공개
 const FREE_GIFT = 10;    // 가입 선물: 무료 회원이 대표 전화·주소를 열 수 있는 업체 수(계정당 총 10곳, 소진되면 일감 마스터)
 const PLANS = { '30': { amount: 49900, days: 30 }, '90': { amount: 129900, days: 90 }, '180': { amount: 239000, days: 180 }, '365': { amount: 399000, days: 365 } };
+const PROMO_END = Date.UTC(2026, 11, 31, 15, 0, 0);   // 연말 혜택: 2026-12-31 23:59(한국시간)까지 12개월권 결제 시 30일 더
+const promoDays = (k) => (k === '365' && Date.now() < PROMO_END ? 30 : 0);
 const FIRST_30 = 0;   // 신규 고객가 없음(항상 정상가). 0이면 비활성.  // 신규 고객가(정상가 49,900원): 일감 마스터 30일 이용권, 결제 내역이 없는 계정의 첫 결제 1회
 const ORIGINS = ['https://ilgammarket.co.kr', 'https://www.ilgammarket.co.kr', 'http://localhost:8077', 'capacitor://localhost', 'https://localhost'];
 
@@ -273,7 +275,7 @@ export default {
     env = { ...env, PRO: env.PRO || env.PR0 }; // 이름 철자(O/0) 어느 쪽이든 동작
     const url = new URL(req.url);
     if (url.pathname.startsWith('/admin/')) { if (!env.DB) return J(req, { ok: false, message: 'DB 연결이 없습니다.' }, 500); return admin(req, env, url); }
-    if (url.pathname === '/offer') return J(req, { ok: true, firstPrice: FIRST_30, listPrice: PLANS['30'].amount });
+    if (url.pathname === '/offer') return J(req, { ok: true, firstPrice: FIRST_30, listPrice: PLANS['30'].amount, promo: Date.now() < PROMO_END ? { plan: '365', plusDays: 30, until: '2026-12-31' } : null });
     if (url.pathname === '/buy' && req.method === 'POST') return buy(req, env);
     const me = await whoami(req);
     if (!me) return J(req, { ok: false, message: '로그인이 필요합니다.' }, 401);
@@ -337,7 +339,7 @@ export default {
         return J(req, { ok: false, message: d.message || '결제를 확인하지 못했습니다.', code: d.code || '' }, 400);
 
       const cur = (await status(env, me.uid)).until;
-      const until = Math.max(Date.now(), cur) + plan.days * 86400000;
+      const until = Math.max(Date.now(), cur) + (plan.days + promoDays(m[1])) * 86400000;
       await env.PRO.put('pro:' + me.uid, String(until));
       const receipt = (d.receipt && d.receipt.url) || '';
       const card = d.card ? { number: d.card.number || '', approveNo: d.card.approveNo || '', months: d.card.installmentPlanMonths || 0 } : null;
