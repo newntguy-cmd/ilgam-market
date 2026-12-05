@@ -103,7 +103,7 @@ def build(out, site=SITE):
     for d in order:
         li = "".join(
             f'<li data-k="{e(r["s"])}"><span class="nk {"nb" if r["s"] == "입찰안내" else "np"}">{ICB if r["s"] == "입찰안내" else ICP}{e(r["s"])}</span>'
-            f'<a href="{e(r["l"])}" target="_blank" rel="noopener nofollow">{e(r["t"])}</a></li>' for r in groups[d])
+            f'<b class="ntt">{e(r["t"])}</b></li>' for r in groups[d])
         rows += f'<h3 class="gd">{dlabel(d)}<small>{len(groups[d])}건</small></h3><ul class="nl">{li}</ul>'
     if not rows:
         rows = '<p class="empty">소식을 불러오는 중이에요. 잠시 뒤에 다시 와 주세요.</p>'
@@ -117,7 +117,7 @@ def build(out, site=SITE):
            '.nl{list-style:none;margin:0;padding:0}.nl li{display:flex;align-items:flex-start;gap:12px;padding:14px 0;border-top:1px solid #e3e7ed}.nl li[hidden]{display:none}'
            '.nk{flex:none;display:inline-flex;align-items:center;gap:5px;min-width:92px;justify-content:center;padding:5px 10px;border-radius:8px;font-size:13.5px;font-weight:800}'
            '.nb{background:#e3f1ec;color:#0b4237}.np{background:#ece9e2;color:#2d3134}'
-           '.nl a{color:#2d3134;font-weight:700;font-size:17px;line-height:1.5;text-decoration:none;word-break:keep-all}.nl a:hover{color:#126352;text-decoration:underline}.nl a:focus-visible{outline:3px solid #c9a45c;outline-offset:2px}'
+           '.nl a,.nl .ntt{color:#2d3134;font-weight:700;font-size:17px;line-height:1.5;text-decoration:none;word-break:keep-all}.nl a:hover{color:#126352;text-decoration:underline}.nl a:focus-visible{outline:3px solid #c9a45c;outline-offset:2px}'
            '.side{position:sticky;top:104px;background:#126352;color:#fff;border-radius:16px;padding:20px;box-shadow:0 0 0 1px rgba(201,164,92,.5)}.side h2{margin:0 0 4px;font-size:19px;color:#fff}'
            '.side p.s{margin:0 0 12px;font-size:14px;color:#cfe8df}.side ol{list-style:none;margin:0;padding:0}.side li{padding:12px 0;border-top:1px solid rgba(230,200,131,.35)}'
            '.side li b{display:block;font-size:16px;line-height:1.45;font-weight:700;word-break:keep-all}.side li a{color:#ffe08f;font-weight:800;text-decoration:none;font-size:15px}.side li span{display:block;margin-top:2px;font-size:15px;color:#e8f5ef}'
@@ -137,7 +137,7 @@ def build(out, site=SITE):
 <div class="nt"><div><b>{ntd}건</b><span>{ntl}</span></div><div><b>{nb}건</b><span>입찰안내</span></div><div><b>{npr}건</b><span>보도자료</span></div></div>
 <div class="nw"><section class="card"><div class="nf" role="group" aria-label="종류"><button type="button" data-k="전체" aria-pressed="true">전체</button><button type="button" data-k="입찰안내" aria-pressed="false">입찰안내</button><button type="button" data-k="보도자료" aria-pressed="false">보도자료</button></div>{rows}</section>
 <aside class="side"><h2>오늘의 큰 낙찰</h2><p class="s" id="sdd">금액이 큰 낙찰 현장</p><ol id="sd"><li><b>불러오는 중이에요</b></li></ol><a class="go" href="/#win">낙찰 현장 전체 보기</a></aside></div>
-<p class="note">※ 국토교통부가 공개한 보도자료·입찰안내의 제목과 원문 링크입니다. 내용과 저작권은 해당 기관에 있으며, 일감마켓은 내용을 수정하거나 보증하지 않는 정보서비스입니다. 링크를 누르면 새 창에서 원문이 열립니다.</p>{js}</main>'''
+<p class="note">※ 국토교통부가 공개한 보도자료·입찰안내의 제목이에요. 원문은 국토교통부 누리집에서 볼 수 있어요. 내용과 저작권은 해당 기관에 있으며, 일감마켓은 내용을 수정하거나 보증하지 않는 정보서비스입니다.</p>{js}</main>'''
     title = "건설뉴스 · 국토교통부 보도자료·입찰안내 | 일감마켓"
     desc = "국토교통부가 올린 보도자료와 입찰안내 중 건설·주택·인프라 관련 소식을 매일 모아 보여 드립니다. 제목을 누르면 원문이 열려요."
     url = f"{site}/news/"
