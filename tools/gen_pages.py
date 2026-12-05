@@ -275,6 +275,64 @@ try:
     _h = open(_ip, encoding="utf-8").read()
     for _id in ("hN", "mkn", "bnn"):
         _h = _re.sub(r'(id="%s">)[0-9,]+(<)' % _id, lambda m: m.group(1) + _wn + m.group(2), _h)
+    # 새로고침할 때 숫자·글자가 바뀌며 깜빡이지 않게, 화면에 보이는 값을 처음부터 HTML에 넣어 둔다
+    _h = _re.sub(r'(id="hfN">)[^<]*(<)', lambda m: m.group(1) + _wn + m.group(2), _h)
+    _amt = _about.get("amt") or 0
+    _jo = ("%.1f조원" % (_amt / 1e12)) if _amt >= 1e12 else "{:,}억원".format(round(_amt / 1e8))
+    for _id, _v in (("dN", "{:,}건".format(_about.get("n") or 0)), ("dC", "{:,}곳".format(_about.get("cos") or 0)), ("dA", _jo)):
+        _h = _re.sub(r'(id="%s"[^>]*>)[^<]*(<)' % _id, lambda m, v=_v: m.group(1) + v + m.group(2), _h)
+    try:
+        _rc = json.load(open(os.path.join(OUT, "data", "recent.json"), encoding="utf-8"))
+        _it = [x for x in (_rc.get("items") or []) if x.get("amt") and x.get("nm") and x.get("rg") and x.get("rg") != "미분류"]
+        if _it:
+            _d = _it[0].get("d") or ""
+            if len(_d) >= 10:
+                _h = _re.sub(r'(id="hfD">)[^<]*(<)', lambda m: m.group(1) + "%d월 %d일 기준" % (int(_d[5:7]), int(_d[8:10])) + m.group(2), _h)
+            def _won(a):
+                a = float(a or 0)
+                if a >= 1e8:
+                    v = a / 1e8; t = ("%.0f" % v) if a >= 1e10 else ("%.1f" % v)
+                    return (t[:-2] if t.endswith(".0") else t) + "억"
+                return "{:,}만".format(round(a / 1e4))
+            import html as _hl
+            _lis = "".join('<li><span class="hf-rg">%s</span><span class="hf-t">%s</span><b class="hf-a">%s</b></li>' % (_hl.escape(x["rg"]), _hl.escape(x["nm"]), _won(x["amt"])) for x in _it[:6])
+            _h = _re.sub(r'(<ul class="hf-l" id="hfL">).*?(</ul>)', lambda m: m.group(1) + _lis + m.group(2), _h, count=1, flags=_re.S)
+    except Exception as _e2:
+        print("실시간 낙찰 미리 채움 건너뜀:", _e2)
+    # 일감 마스터 화면 첫 줄과 하도급 화면 숫자도 처음부터 채워 둔다
+    try:
+        _pv = json.load(open(os.path.join(OUT, "data", "pv.json"), encoding="utf-8"))
+        if _pv.get("wn"):
+            _pp = os.path.join(OUT, "pro.html"); _ph = open(_pp, encoding="utf-8").read()
+            _st = ('<p class="st" id="st">최근 7일, <span style="white-space:nowrap">낙찰된 업체 <b>{:,}곳</b></span> '
+                   '<span style="white-space:nowrap">· 낙찰 <b>{:,}건</b></span></p>').format(_pv.get("wc") or 0, _pv["wn"])
+            _ph = _re.sub(r'<p class="st" id="st"[^>]*>.*?</p>', lambda m: _st, _ph, count=1, flags=_re.S)
+            open(_pp, "w", encoding="utf-8").write(_ph)
+    except Exception as _e3:
+        print("일감 마스터 첫 줄 채움 건너뜀:", _e3)
+    try:
+        import time as _tm
+        _sp = os.path.join(OUT, "for", "subcontract.html")
+        if os.path.exists(_sp):
+            _sh = open(_sp, encoding="utf-8").read()
+            _lim = _tm.strftime("%Y-%m-%d", _tm.localtime(_tm.time() - 7 * 86400))
+            _wk = [x for x in (_rc.get("items") or []) if ("공사" in (x.get("kind") or "") or "공사" in (x.get("nm") or "")) and (x.get("d") or "") >= _lim]
+            _sh = _re.sub(r'(id="scW">)[^<]*(<)', lambda m: m.group(1) + "{:,}건".format(len(_wk)) + m.group(2), _sh)
+            _sh = _re.sub(r'(id="scB">)[^<]*(<)', lambda m: m.group(1) + "{:,}곳".format(sum(1 for x in _wk if (x.get("amt") or 0) >= 1e9)) + m.group(2), _sh)
+            def _m2(n):
+                n = float(n or 0)
+                if n >= 1e8:
+                    e = n / 1e8; return ("{:,}".format(round(e)) if e >= 100 else "%.1f" % e) + "억"
+                return "{:,}만".format(round(n / 1e4))
+            _top = sorted(_wk, key=lambda x: -(x.get("amt") or 0))[:8]
+            _rows = "".join('<div class="sc-r"><span class="g">%s</span><div class="t"><b>%s</b><span>%s</span></div><span class="a">%s</span></div>' % (
+                _hl.escape(x.get("rg") or ""), _hl.escape(_re.sub(r"\s*입찰\s*공고$", "", x.get("nm") or "")),
+                _hl.escape(x.get("co") or "") + ((" · " + _hl.escape((x.get("kind") or "")[:-1] if (x.get("kind") or "").endswith("업") else (x.get("kind") or ""))) if x.get("kind") else ""), _m2(x.get("amt"))) for x in _top)
+            if _rows:
+                _sh = _re.sub(r'(<div class="sc-l" id="scL">).*?(</div>\n<p class="sc-note">)', lambda m: m.group(1) + _rows + m.group(2), _sh, count=1, flags=_re.S)
+            open(_sp, "w", encoding="utf-8").write(_sh)
+    except Exception as _e4:
+        print("하도급 화면 채움 건너뜀:", _e4)
     open(_ip, "w", encoding="utf-8").write(_h)
 except Exception as _e:
     print("메인 숫자 맞춤 건너뜀:", _e)

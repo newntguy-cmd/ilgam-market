@@ -121,7 +121,7 @@ html.inapp .team{display:none!important}
 <div class="hl">
 <span class="badge" data-of>12개월 399,000원 · 한 달 약 33,300원 · 부가세 포함</span>
 <h1>낙찰 업체 <span style="white-space:nowrap">영업 리스트,</span><br>엑셀로 바로 받기</h1>
-<p class="st" id="st" style="visibility:hidden">최근 7일, 낙찰된 업체 <b>0,000곳</b> · 낙찰 <b>0,000건</b></p>
+<p class="st" id="st">최근 7일, <span style="white-space:nowrap">낙찰된 업체 <b>4,281곳</b></span> <span style="white-space:nowrap">· 낙찰 <b>4,563건</b></span></p>
 <p>하나씩 찾던 대표 전화·주소를 지역별 엑셀로 받고, 내 지역 새 낙찰은 아침 메일로 보내드려요.</p>
 <div class="cta"><a class="btn go" id="hgo" href="/?join=1">가입하기</a><a class="btn ghost" href="/#win">낙찰 목록 보기</a></div>
 <p class="fine">가입하면 현장·업체·금액을 볼 수 있고, 내 지역 새 낙찰을 매일 아침 7:30에 메일로 받아요. 영업 리스트는 일감 마스터에서 이용할 수 있어요.</p>
@@ -230,7 +230,7 @@ fetch('https://ilgam-pay.newntguy.workers.dev/buy',{method:'POST',headers:{'Cont
   function money(n){if(!n)return'-';var e=n/1e8;return e>=1?(e>=100?e.toFixed(0):e.toFixed(1))+'억':Math.round(n/1e4).toLocaleString('ko-KR')+'만';}
   var host=(location.hostname==='localhost'||location.protocol==='capacitor:')?'https://ilgammarket.co.kr/':'';
   fetch(host+'data/pv.json').then(function(r){return r.json();}).then(function(d){
-    var st=document.getElementById('st');if(st&&d.wn){st.innerHTML='최근 7일, <span style="white-space:nowrap">낙찰된 업체 <b>'+(d.wc||0).toLocaleString('ko-KR')+'곳</b></span> <span style="white-space:nowrap">· 낙찰 <b>'+d.wn.toLocaleString('ko-KR')+'건</b></span>';st.style.visibility='';}else if(st){st.hidden=true;}
+    var st=document.getElementById('st');if(st&&d.wn){var _t='최근 7일, 낙찰된 업체 '+(d.wc||0).toLocaleString('ko-KR')+'곳 · 낙찰 '+d.wn.toLocaleString('ko-KR')+'건';if(st.textContent.replace(/\s+/g,' ')!==_t)st.innerHTML='최근 7일, <span style="white-space:nowrap">낙찰된 업체 <b>'+(d.wc||0).toLocaleString('ko-KR')+'곳</b></span> <span style="white-space:nowrap">· 낙찰 <b>'+d.wn.toLocaleString('ko-KR')+'건</b></span>';st.style.visibility='';}else if(st){st.hidden=true;}
     var rows=d.rows||[],mx=d.mx||'';
     if(!rows.length){document.getElementById('pv').classList.add('x');return;}
     document.getElementById('pvt').textContent=((+mx.slice(5,7))+'월 '+(+mx.slice(8,10)))+'일 낙찰된 현장';
@@ -252,7 +252,7 @@ fetch('https://ilgam-pay.newntguy.workers.dev/buy',{method:'POST',headers:{'Cont
   }).catch(function(){var q=document.getElementById('st');if(q)q.hidden=true;var v=document.getElementById('pv');if(v)v.classList.add('x');});
 })();
 </script>
-<script src="/cs.js?v=11J" defer></script><script src="/ga.js" defer></script><script src="/submenu.js?v=13" defer></script><script src="/acc.js?v=4" defer></script><script src="/tabbar.js?v=15" defer></script><script>(function(){fetch('https://ilgam-pay.newntguy.workers.dev/offer').then(function(r){return r.json()}).then(function(o){if(!o||!o.promo||document.documentElement.classList.contains('inapp'))return;
+<script src="/cs.js?v=11J" defer></script><script src="/ga.js" defer></script><script src="/submenu.js?v=13" defer></script><script src="/acc.js?v=4" defer></script><script src="/tabbar.js?v=16"></script><script>(function(){fetch('https://ilgam-pay.newntguy.workers.dev/offer').then(function(r){return r.json()}).then(function(o){if(!o||!o.promo||document.documentElement.classList.contains('inapp'))return;
 var st=document.createElement('style');st.textContent='.xmas{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 18px;padding:16px 20px;border-radius:14px;background:linear-gradient(100deg,#2b2f33,#3d4248 60%,#4a3f25);border:1px solid #d9bf86;color:#fff;box-shadow:0 10px 28px rgba(45,49,52,.18)}.xmas b{font-size:18px;color:#f0d99b}.xmas span{font-size:16px;color:#ece4d6;word-break:keep-all}.xmas i{font-style:normal;margin-left:auto;padding:6px 12px;border-radius:999px;background:linear-gradient(180deg,#ecd08c,#c9a45c);color:#3d2c08;font-weight:800;font-size:14.5px}';document.head.appendChild(st);
 var d=document.createElement('div');d.className='xmas';d.innerHTML='<b>연말 혜택</b><span>12월 31일까지 12개월권을 결제하면 <b style="font-size:inherit">30일 더, 13개월</b> 이용해요.</span><i>~12.31</i>';
 var pl=document.querySelector('section.plan.pro');if(pl&&pl.parentNode)pl.parentNode.insertBefore(d,pl.previousElementSibling&&pl.previousElementSibling.classList.contains('plan')?pl.previousElementSibling:pl);

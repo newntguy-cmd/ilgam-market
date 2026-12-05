@@ -10,6 +10,9 @@ concurrency:
 jobs:
   paid:
     runs-on: ubuntu-latest
+    concurrency:
+      group: paid-notify
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
       - name: 결제 알림 기준 불러오기
