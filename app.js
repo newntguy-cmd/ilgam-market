@@ -174,6 +174,7 @@
   })();
   // ---- 기존 회원 정보 채우기: 이름이 비어 있으면 세션당 한 번만 묻습니다 ----
   function askProfile() {
+    return;   // 기존 회원에게는 묻지 않습니다(형님 지시). 새 가입자만 가입 화면에서 받습니다.
     var A = window.IGAUTH, d = $('pf'); if (!A || !A.user || !A.profile || !d || window.__pfDone) return;
     try { if (sessionStorage.getItem('ig_pf') || localStorage.getItem('ig_pf')) return; } catch (e) {}
     window.__pfDone = true;
