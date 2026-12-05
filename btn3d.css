@@ -957,3 +957,10 @@ html.inapp .ab-sl.s2,html.inapp #abDots{display:none!important}html.inapp #abTr{
 /* v223 업체 페이지: 같은 지역·공종 업체 */.rel-l{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.rel-l a{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border:1px solid #e8ded2;border-radius:12px;background:#fffdf8;text-decoration:none;color:#2d3134}.rel-l a:hover{border-color:#b8913f}.rel-l b{font-size:16px;word-break:keep-all}.rel-l span{font-size:14px;color:#6a6f76}.rel .more{margin:14px 0 0}
 @media (max-width:400px){html .pk .kt{gap:5px!important}html .pk .kr{font-size:11.5px!important;padding:3px 7px!important;letter-spacing:-.02em}html .pk .kd{font-size:15px!important}}
 html.inapp .plan .sub[data-of]{display:none!important}
+/* 가독성: 작은 글자 13.5px 이상 */
+html body footer .disc,html body footer .biz .disc{font-size:13px!important;line-height:1.65!important}
+html body footer .biz .bi,html body footer .biz .bi span,html body footer .fcols .src,html body footer .fcols .src *,html body footer .fcols a,html body footer .fcols .d,html body footer .fbot span,html body footer .copy{font-size:13.5px!important}
+html body .dt .ctb,html body .hf-rg,html body p.note,html body .pvf,html body .rec .rb,html body .pk .kb{font-size:13.5px!important}
+@media (max-width:380px){html body header.top .tcta,html body header.top .acc button{font-size:13px!important}}
+html body .chips .chip{max-width:100%;white-space:normal;word-break:keep-all}
+@media (max-width:400px){html body #hFeed .hf-rg{width:66px!important;padding-left:4px!important;padding-right:4px!important;font-size:13px!important;letter-spacing:-.03em}}

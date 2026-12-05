@@ -37,7 +37,7 @@ try{if(/IlgamApp/.test(navigator.userAgent))document.documentElement.classList.a
   s.textContent = 'header.top .gnb{display:none!important}'
     + 'body{padding-bottom:calc(50px + min(env(safe-area-inset-bottom),28px))!important}'
     + '#igtab{position:fixed;left:0;right:0;bottom:0;z-index:2147481000;height:calc(50px + min(env(safe-area-inset-bottom),28px));display:grid;grid-template-columns:repeat(5,1fr);align-items:stretch;background:#3f4349;border-top:1px solid #c9a45c;box-shadow:0 -4px 14px rgba(29,31,33,.25)}'
-    + '#igtab a,#igtab button{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:100%;color:#d8c8b9;font-size:12px;font-weight:600;line-height:1.1;font-family:inherit;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap}'
+    + '#igtab a,#igtab button{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:100%;color:#d8c8b9;font-size:13px;font-weight:600;line-height:1.1;font-family:inherit;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap}'
     + '#igtab svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}'
     + '#igtab [aria-current=true]{color:#e6c883}#igtab [aria-current=true] svg{stroke:#e6c883}'
     + '#igtab :focus-visible{outline:2px solid #e6c883;outline-offset:-4px}'

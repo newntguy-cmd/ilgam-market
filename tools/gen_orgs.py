@@ -83,7 +83,7 @@ def build(d, out, site, linked):
 <link rel="canonical" href="{url}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="일감마켓"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="https://ilgammarket.co.kr/og.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="/img/icon.svg">
-<meta name="theme-color" content="#2d3134"><link rel="stylesheet" href="/page.css"><link rel="stylesheet" href="/btn3d.css?v=225"><style>{css}</style>
+<meta name="theme-color" content="#2d3134"><link rel="stylesheet" href="/page.css"><link rel="stylesheet" href="/btn3d.css?v=226"><style>{css}</style>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script><link rel="preload" href="/fonts/NotoSansKR-sub.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/font.css?v=1"></head>
 <body>{HEADER}
 {band(body)}
@@ -105,7 +105,7 @@ def build(d, out, site, linked):
         secs += f'<section class="card og"><h2>{e(rg)}</h2><p class="chips">{chips}</p></section>'
     hbody = (f'<main class="wrap"><p class="crumb"><a href="/">홈</a> › 발주처별 낙찰</p><h1>발주처별 낙찰 현장</h1>'
              f'<p class="sum">공사를 낸 발주처를 고르면 최근 낙찰 현장과 업체를 볼 수 있어요. 낙찰 {len(allr):,}건 · 발주처 {len(orgs):,}곳 · {md(lo)}~{md(hi)} 기준</p>'
-             f'<p><input id="oq" type="search" placeholder="발주처 이름 (예: 평택시, 한국도로공사)" autocomplete="off" style="width:100%;box-sizing:border-box;height:52px;padding:0 16px;border:1px solid #e8ded2;border-radius:12px;font-size:17px"></p>'
+             f'<p><input id="oq" type="search" placeholder="발주처 이름 (예: 평택시)" autocomplete="off" style="width:100%;box-sizing:border-box;height:52px;padding:0 16px;border:1px solid #e8ded2;border-radius:12px;font-size:17px"></p>'
              f'{secs}<p id="oe" class="note" hidden>찾는 발주처가 없어요. 낙찰이 3건 이상인 발주처만 모아 보여 드려요.</p>'
              '<script>(function(){var q=document.getElementById("oq"),cs=[].slice.call(document.querySelectorAll(".og .chip")),ss=[].slice.call(document.querySelectorAll(".og")),e=document.getElementById("oe");q.addEventListener("input",function(){var v=q.value.trim(),n=0;cs.forEach(function(c){var m=!v||c.getAttribute("data-n").indexOf(v)>-1;c.style.display=m?"":"none";if(m)n++});ss.forEach(function(s){s.style.display=s.querySelector(".chip:not([style*=none])")?"":"none"});e.hidden=n>0})})()</script></main>')
     htitle = "발주처별 공공 공사 낙찰 현장 | 일감마켓"
@@ -118,7 +118,7 @@ def build(d, out, site, linked):
 <link rel="canonical" href="{hurl}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="일감마켓"><meta property="og:title" content="{e(htitle)}"><meta property="og:description" content="{e(hdesc)}"><meta property="og:url" content="{hurl}"><meta property="og:image" content="https://ilgammarket.co.kr/og.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="/img/icon.svg">
-<meta name="theme-color" content="#2d3134"><link rel="stylesheet" href="/page.css"><link rel="stylesheet" href="/btn3d.css?v=225"><style>{css}</style>
+<meta name="theme-color" content="#2d3134"><link rel="stylesheet" href="/page.css"><link rel="stylesheet" href="/btn3d.css?v=226"><style>{css}</style>
 <link rel="preload" href="/fonts/NotoSansKR-sub.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/font.css?v=1"></head>
 <body>{HEADER}
 {band(hbody)}
