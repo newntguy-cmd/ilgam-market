@@ -2,13 +2,14 @@ name: member-stats
 on:
   workflow_dispatch:
   schedule:
-    - cron: "53 14 * * *"   # 한국시간 23:53, 하루 마감 숫자
+    - cron: "53 14 * * *"   # 한국시간 23:53, 하루 마감 숫자와 결제 보고서
 permissions:
   contents: read
 jobs:
   stats:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - name: 가입자·결제 회원 수
         env:
           ADMIN_SECRET: ${{ secrets.ADMIN_SECRET }}
@@ -18,4 +19,17 @@ jobs:
           p=$(curl -s -H "X-Admin: $ADMIN_SECRET" -H "User-Agent: ilgam-market-bot/1.0" $W/admin/pro | python3 -c "import sys,json;print(len(json.load(sys.stdin).get('emails') or []))")
           u=$(echo "$c" | python3 -c "import sys,json;print(json.load(sys.stdin).get('users'))")
           echo "STATS 가입자=$u 결제회원=$p"
-          echo "### 가입자 $u명 · 이용 중인 결제 회원 $p명" >> $GITHUB_STEP_SUMMARY
+      - name: 형님 계정 구분값 불러오기
+        uses: actions/cache/restore@v4
+        with:
+          path: .paid-seen
+          key: paid-seen-${{ github.run_id }}
+          restore-keys: paid-seen-
+      - name: 결제 보고서 메일
+        env:
+          ADMIN_SECRET: ${{ secrets.ADMIN_SECRET }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+        run: |
+          pip install -q openpyxl
+          python3 tools/pay_report.py

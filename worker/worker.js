@@ -238,10 +238,11 @@ async function admin(req, env, url) {
     const since = Number(url.searchParams.get('since') || 0); const out = []; let cur;
     do {
       const l = await env.PRO.list({ prefix: 'order:', cursor: cur }); cur = l.list_complete ? undefined : l.cursor;
-      for (const k of l.keys) { const v = await env.PRO.get(k.name); if (!v) continue; try { const o = JSON.parse(v); if ((o.at || 0) > since) out.push({ orderId: o.orderId, email: o.email || '', amount: o.amount, plan: o.plan, method: o.method || '', at: o.at }); } catch (e) {} }
+      for (const k of l.keys) { const v = await env.PRO.get(k.name); if (!v) continue; try { const o = JSON.parse(v); if ((o.at || 0) > since) out.push({ orderId: o.orderId, uid: o.uid, email: o.email || '', amount: o.amount, plan: o.plan, method: o.method || '', at: o.at }); } catch (e) {} }
     } while (cur);
     out.sort((a, b) => a.at - b.at);
-    return J(req, { ok: true, orders: out });
+    const until = {}; for (const o of out) if (o.uid && !(o.uid in until)) until[o.uid] = Number((await env.PRO.get('pro:' + o.uid)) || 0);
+    return J(req, { ok: true, orders: out, until });
   }
   if (url.pathname === '/admin/count') {
     const c = await env.DB.prepare('SELECT COUNT(*) n FROM contacts').first();
