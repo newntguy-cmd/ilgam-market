@@ -964,3 +964,4 @@ html body .dt .ctb,html body .hf-rg,html body p.note,html body .pvf,html body .r
 @media (max-width:380px){html body header.top .tcta,html body header.top .acc button{font-size:13px!important}}
 html body .chips .chip{max-width:100%;white-space:normal;word-break:keep-all}
 @media (max-width:400px){html body #hFeed .hf-rg{width:66px!important;padding-left:4px!important;padding-right:4px!important;font-size:13px!important;letter-spacing:-.03em}}
+@media (max-width:480px){html body .hero2 .cta{display:grid!important;grid-template-columns:1fr 1fr;gap:10px}html body .hero2 .cta .btn{width:100%;margin:0!important;text-align:center;justify-content:center;box-sizing:border-box}}
