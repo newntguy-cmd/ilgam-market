@@ -48,6 +48,7 @@ var W='https://ilgam-pay.newntguy.workers.dev',$=function(i){return document.get
 function won(n){return Number(n).toLocaleString('ko-KR')+'원'}
 function kp(l,v,s,hot){return '<div'+(hot?' class="hot"':'')+'><small>'+l+'</small><b>'+v+'</b>'+(s?'<em>'+s+'</em>':'')+'</div>'}
 function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var RG={'Seoul':'서울','Gyeonggi-do':'경기','Incheon':'인천','Busan':'부산','Daegu':'대구','Daejeon':'대전','Gwangju':'광주','Ulsan':'울산','Sejong':'세종','Sejong-si':'세종','Gangwon-do':'강원','Gangwon':'강원','Chungcheongbuk-do':'충북','North Chungcheong':'충북','Chungcheongnam-do':'충남','South Chungcheong':'충남','Jeollabuk-do':'전북','North Jeolla':'전북','Jeollanam-do':'전남','South Jeolla':'전남','Gyeongsangbuk-do':'경북','North Gyeongsang':'경북','Gyeongsangnam-do':'경남','South Gyeongsang':'경남','Jeju-do':'제주','Jeju':'제주'};function krR(r){if(!r)return '';var k=Object.keys(RG).find(function(x){return r.indexOf(x)===0});return k?RG[k]+r.slice(k.length):r}
 var PN={'30':'30일권','90':'90일권','180':'180일권','365':'12개월권'};
 function showM(m){var fd=function(ms){var t=new Date(ms);return t.getFullYear()+'.'+(t.getMonth()+1)+'.'+t.getDate()+' '+('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2)};var live=m.until>Date.now();
   var tel=m.phone?m.phone.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3'):'';

@@ -154,13 +154,14 @@
     if (_pf && !/^01[016789]\d{7,8}$/.test(_pf.phone.replace(/[^0-9]/g, ''))) { $('lgErr').textContent = '휴대폰 번호를 확인해 주세요.'; btn.disabled = false; return; }
     if (_pf && !($('agT').checked && $('agP').checked)) { $('lgErr').textContent = '필수 약관에 동의해 주세요.'; btn.disabled = false; return; }
     A[mode === 'login' ? 'login' : 'signup']($('lgEm').value.trim(), $('lgPw').value).then(function () {
-      if (_pf) { window.__pfDone = true; try { localStorage.setItem('ig_pf', '1'); } catch (e) {} if (A.profile) A.profile(_pf).catch(function () {}); sendJoin(_pf, $('lgEm').value.trim()); setTimeout(function () { srv('/profile', _pf).catch(function () {}); }, 1200); }
+      if (_pf) { window.__pfDone = true; try { localStorage.setItem('ig_pf', '1'); } catch (e) {} if (A.profile) A.profile(_pf).catch(function () {}); sendJoin(_pf, $('lgEm').value.trim()); _pf.src = srcName(); setTimeout(function () { srv('/profile', _pf).catch(function () {}); }, 1200); }
       $('lg').close(); $('lgPw').value = ''; if (_m === 'signup' && window.igConv) window.igConv('signup');
     }, function (er) { $('lgErr').textContent = er.message; }).then(function () { btn.disabled = false; });
   });
 
+  function srcName() { try { var o = JSON.parse(localStorage.getItem('ig_src') || 'null'); if (!o) return '알 수 없음'; var m = { naver: '네이버 광고', google: '구글 광고' }; return (m[o.s] || o.s) + (o.k ? ' (검색어: ' + o.k + ')' : ''); } catch (e) { return '알 수 없음'; } }
   function sendJoin(pf, em) {   // 새 가입 정보를 형님 메일로(공개되지 않음)
-    try { fetch('https://ilgam-pay.newntguy.workers.dev/buy', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'ask', cat: '가입 정보', item: '새 가입 · ' + (em || ''), name: pf.name || '-', tel: pf.phone || '', memo: '이메일: ' + (em || '') + ' / 혜택 소식 수신: ' + (pf.mkt ? '동의' : '안 함') }) }); } catch (e) {}
+    try { fetch('https://ilgam-pay.newntguy.workers.dev/buy', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'ask', cat: '가입 정보', item: '새 가입 · ' + (em || ''), name: pf.name || '-', tel: pf.phone || '', memo: '이메일: ' + (em || '') + ' / 어디서 왔나: ' + srcName() + ' / 혜택 소식 수신: ' + (pf.mkt ? '동의' : '안 함') }) }); } catch (e) {}
   }
   (function () {   // 약관 모두 동의 · 자세히 · 휴대폰 번호 자동 하이픈
     var all = $('agAll'), ags = document.querySelectorAll('#lg .ag');

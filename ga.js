@@ -17,6 +17,11 @@
   var NAVER_WA = '';
   try {
     var q = new URLSearchParams(location.search), src = q.get('utm_source') || (q.get('NaPm') ? 'naver' : '') || (q.get('gclid') ? 'google' : '');
+    if (!src && document.referrer) {   // 광고 꼬리표가 없으면 어디서 왔는지(검색·블로그·밴드 등)만 기록
+      var h = ''; try { h = new URL(document.referrer).hostname; } catch (e2) {}
+      if (h && !/ilgammarket\.co\.kr$/.test(h)) src = /blog\.naver/.test(h) ? '네이버 블로그' : /cafe\.naver/.test(h) ? '네이버 카페' : /naver/.test(h) ? '네이버 검색' : /google/.test(h) ? '구글 검색' : /daum|kakao/.test(h) ? '다음·카카오' : /band\.us/.test(h) ? '밴드' : /bing/.test(h) ? '빙 검색' : h;
+    }
+    if (!src && !localStorage.getItem('ig_src') && !document.referrer) src = '직접 방문';
     if (src && !localStorage.getItem('ig_src')) localStorage.setItem('ig_src', JSON.stringify({ s: src, c: q.get('utm_campaign') || '', k: q.get('utm_term') || q.get('n_keyword') || '', lp: location.pathname, t: Date.now() }));
   } catch (e) {}
   function wcs(cb) {

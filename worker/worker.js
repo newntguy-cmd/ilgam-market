@@ -64,8 +64,9 @@ async function init(env) {
     env.DB.prepare('CREATE TABLE IF NOT EXISTS buyreq(id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, ip TEXT, kind TEXT, cat TEXT, item TEXT, state TEXT, area TEXT, name TEXT, tel TEXT, memo TEXT, sent INTEGER NOT NULL DEFAULT 0)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS opens(uid TEXT NOT NULL, day TEXT NOT NULL, biz TEXT NOT NULL, PRIMARY KEY(uid, day, biz))'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS giftdev(k TEXT NOT NULL, uid TEXT NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY(k, uid))'),
-    env.DB.prepare('CREATE TABLE IF NOT EXISTS profile(uid TEXT PRIMARY KEY, email TEXT, name TEXT, company TEXT, job TEXT, phone TEXT, ts INTEGER, mkt INTEGER)')
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS profile(uid TEXT PRIMARY KEY, email TEXT, name TEXT, company TEXT, job TEXT, phone TEXT, ts INTEGER, mkt INTEGER, src TEXT, region TEXT)')
   ]);
+  for (const c of ['src TEXT', 'region TEXT']) { try { await env.DB.prepare('ALTER TABLE profile ADD COLUMN ' + c).run(); } catch (e) {} }   // 먼저 만든 표에 칸 보강(이미 있으면 그냥 넘어감)
   READY = true;
 }
 const today = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10); // 한국 날짜
@@ -78,7 +79,8 @@ const GIFT_WIN = 30 * 86400000, GIFT_PER_IP = 3;
 async function sha(t) { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('ilgam:' + t)); return [...new Uint8Array(d)].slice(0, 12).map((x) => x.toString(16).padStart(2, '0')).join(''); }
 async function giftKeys(req, devRaw) {
   const ip = (req.headers.get('CF-Connecting-IP') || '').trim(), dev = String(devRaw || '').replace(/[^a-z0-9-]/gi, '').slice(0, 40);
-  return { ip: ip ? 'ip:' + (await sha(ip)) : '', dev: dev.length >= 16 ? 'dv:' + dev : '' };
+  const cf = req.cf || {};
+  return { ip: ip ? 'ip:' + (await sha(ip)) : '', dev: dev.length >= 16 ? 'dv:' + dev : '', region: [cf.region, cf.city].filter(Boolean).join(' ').slice(0, 60) };
 }
 async function giftBlocked(env, uid, K) {
   if (!K) return false;
@@ -128,7 +130,7 @@ async function applyRef(env, me, code, K, firstSeen) {
 async function account(env, me, K, r) {
   const now = Date.now();
   await env.DB.prepare('INSERT OR IGNORE INTO users(uid, first_seen) VALUES(?, ?)').bind(me.uid, now).run();
-  try { await env.DB.prepare('INSERT INTO profile(uid, email, ts) VALUES(?, ?, ?) ON CONFLICT(uid) DO UPDATE SET email = excluded.email').bind(me.uid, me.email || '', now).run(); } catch (e) {}
+  try { await env.DB.prepare("INSERT INTO profile(uid, email, ts, region) VALUES(?, ?, ?, ?) ON CONFLICT(uid) DO UPDATE SET email = excluded.email, region = COALESCE(NULLIF(profile.region, ''), excluded.region)").bind(me.uid, me.email || '', now, K && K.region || '').run(); } catch (e) {}
   let hasProfile = false; try { const pr = await env.DB.prepare('SELECT name FROM profile WHERE uid = ?').bind(me.uid).first(); hasProfile = !!(pr && pr.name); } catch (e) {}
   const u = await env.DB.prepare('SELECT first_seen FROM users WHERE uid = ?').bind(me.uid).first();
   let refRes = '';
@@ -196,12 +198,12 @@ async function stats(env, adminIds) {
   // 가입자 명단(관리자 화면에서 아이디를 누르면 누구인지 보이게)
   const members = [];
   try {
-    const rows = (await env.DB.prepare('SELECT u.uid, u.first_seen, p.email, p.name, p.company, p.job, p.phone, p.mkt FROM users u LEFT JOIN profile p ON p.uid = u.uid ORDER BY u.first_seen DESC').all()).results || [];
+    const rows = (await env.DB.prepare('SELECT u.uid, u.first_seen, p.email, p.name, p.company, p.job, p.phone, p.mkt, p.src, p.region FROM users u LEFT JOIN profile p ON p.uid = u.uid ORDER BY u.first_seen DESC').all()).results || [];
     const byUid = {}; for (const r of recentAll) (byUid[r.uid] = byUid[r.uid] || []).push(r);
     for (const r of rows) {
       const until = Number((await env.PRO.get('pro:' + r.uid)) || 0);
       const op = (await env.DB.prepare('SELECT COUNT(*) n FROM opens WHERE uid = ?').bind(r.uid).first()) || { n: 0 };
-      members.push({ uid: r.uid, at: r.first_seen, email: r.email || mail[r.uid] || '', name: r.name || '', company: r.company || '', job: r.job || '', phone: r.phone || '', mkt: !!r.mkt,
+      members.push({ uid: r.uid, at: r.first_seen, email: r.email || mail[r.uid] || '', name: r.name || '', company: r.company || '', job: r.job || '', phone: r.phone || '', mkt: !!r.mkt, src: r.src || '', region: r.region || '',
         until, pays: (byUid[r.uid] || []).map((o) => ({ at: o.at, plan: o.plan, amount: o.amount })), opens: op.n, admin: skip.has(r.uid) });
     }
   } catch (e) {}
@@ -318,8 +320,8 @@ export default {
       const phone = String(b.phone || '').replace(/[^0-9]/g, '').slice(0, 11);
       if (!t(b.name, 30) || phone.length < 10) return J(req, { ok: false, message: '이름과 휴대폰 번호를 확인해 주세요.' }, 400);
       await init(env);
-      await env.DB.prepare('INSERT INTO profile(uid, email, name, company, job, phone, ts, mkt) VALUES(?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(uid) DO UPDATE SET email = excluded.email, name = excluded.name, phone = excluded.phone, ts = excluded.ts, mkt = excluded.mkt')
-        .bind(me.uid, me.email || '', t(b.name, 30), t(b.company, 40), t(b.job, 40), phone, Date.now(), b.mkt ? 1 : 0).run();
+      await env.DB.prepare("INSERT INTO profile(uid, email, name, company, job, phone, ts, mkt, src) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(uid) DO UPDATE SET email = excluded.email, name = excluded.name, phone = excluded.phone, ts = excluded.ts, mkt = excluded.mkt, src = COALESCE(NULLIF(excluded.src, ''), profile.src)")
+        .bind(me.uid, me.email || '', t(b.name, 30), t(b.company, 40), t(b.job, 40), phone, Date.now(), b.mkt ? 1 : 0, t(b.src, 80)).run();
       return J(req, { ok: true });
     }
     if (url.pathname === '/stats') {
