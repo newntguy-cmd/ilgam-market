@@ -38,3 +38,24 @@ jobs:
         with:
           path: .paid-seen
           key: paid-seen-${{ github.run_id }}
+      - name: 가입 알림 기준 불러오기
+        uses: actions/cache/restore@v4
+        with:
+          path: .join-seen
+          key: join-seen-${{ github.run_id }}
+          restore-keys: join-seen-
+      - name: 새 가입 알림
+        id: join
+        env:
+          FB_BOT_EMAIL: ${{ secrets.FB_BOT_EMAIL }}
+          FB_BOT_PASSWORD: ${{ secrets.FB_BOT_PASSWORD }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          ADMIN_SECRET: ${{ secrets.ADMIN_SECRET }}
+        run: python3 tools/notify_join.py
+      - name: 가입 알림 기준 저장
+        if: steps.join.outputs.changed == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .join-seen
+          key: join-seen-${{ github.run_id }}
