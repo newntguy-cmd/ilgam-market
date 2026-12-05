@@ -1,0 +1,21 @@
+name: member-stats
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "53 14 * * *"   # 한국시간 23:53, 하루 마감 숫자
+permissions:
+  contents: read
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 가입자·결제 회원 수
+        env:
+          ADMIN_SECRET: ${{ secrets.ADMIN_SECRET }}
+        run: |
+          W=https://ilgam-pay.newntguy.workers.dev
+          c=$(curl -s -H "X-Admin: $ADMIN_SECRET" -H "User-Agent: ilgam-market-bot/1.0" $W/admin/count)
+          p=$(curl -s -H "X-Admin: $ADMIN_SECRET" -H "User-Agent: ilgam-market-bot/1.0" $W/admin/pro | python3 -c "import sys,json;print(len(json.load(sys.stdin).get('emails') or []))")
+          u=$(echo "$c" | python3 -c "import sys,json;print(json.load(sys.stdin).get('users'))")
+          echo "STATS 가입자=$u 결제회원=$p"
+          echo "### 가입자 $u명 · 이용 중인 결제 회원 $p명" >> $GITHUB_STEP_SUMMARY
