@@ -13,7 +13,7 @@
       { t: '직거래장터', l: [['물건 팔아요', '/market/?c=sell', '사진 한 장으로 올려요'], ['견적 받아요', '/market/?c=need', '필요한 물품을 적으면 판매자가 견적을 보내요'], ['같이 입찰해요', '/market/?c=team', '공고 하나, 함께 들어갈 업체를 찾아요']] }
     ],
     '고객센터': [
-      { t: '고객센터', l: [['자주 묻는 질문', '/help.html'], ['일감 마스터 이용권', '/pro.html', '30일·90일 요금과 영수증'], ['약관·환불규정', '/market/policy.html'], ['이메일 문의', 'mailto:help@ilgammarket.co.kr']] }
+      { t: '고객센터', l: [['자주 묻는 질문', '/help.html'], ['일감 마스터 이용권', '/pro.html', '30일부터 12개월까지 요금과 영수증'], ['팀 이용권', '/pro.html#team', '영업팀 5인·10인·11인 이상'], ['약관·환불규정', '/market/policy.html'], ['이메일 문의', 'mailto:help@ilgammarket.co.kr']] }
     ]
   };
   var IC = {

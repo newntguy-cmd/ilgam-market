@@ -971,3 +971,10 @@ html body a.pc.pteam{display:block;text-decoration:none;color:inherit;transition
 html body a.pc.pteam:hover{transform:translateY(-3px)}
 html.inapp a.pc.pteam{display:none!important}
 html body a.pc.pteam{border:1px solid #d9bf86!important;background:linear-gradient(180deg,#fffaf0,#fff)!important}
+/* 첫 화면 요금 장: 팀 이용권 띠 */
+html .ab-hero .ab-team{display:flex;align-items:center;gap:12px;width:max-content;max-width:100%;margin-top:16px;padding:13px 18px 13px 16px;border-radius:14px;background:rgba(20,24,28,.55);border:1px solid rgba(230,200,131,.55);color:#fff;text-decoration:none;box-shadow:0 10px 26px rgba(0,0,0,.3);transition:transform .15s,border-color .15s,background .15s}
+html .ab-hero .ab-team:hover{transform:translateY(-2px);border-color:#e6c883;background:rgba(20,24,28,.7)}
+html .ab-hero .ab-team b{padding:4px 10px;border-radius:999px;background:linear-gradient(180deg,#ecd08c,#c9a45c);color:#3d2c08;font-size:14px;font-weight:800;white-space:nowrap}
+html .ab-hero .ab-team span{font-size:clamp(15px,1.05vw,18px);font-weight:700;color:#f3ecdf;word-break:keep-all}
+html .ab-hero .ab-team i{font-style:normal;font-size:24px;font-weight:700;color:#e6c883;line-height:1;margin-top:-2px}
+html.inapp .ab-hero .ab-team{display:none!important}

@@ -58,7 +58,7 @@ def up_box(total):
     """결제 전 회원에게만: 이 메일의 낙찰을 영업 리스트로 받는 길을 한 칸으로 보여 줍니다."""
     return (f'<tr><td style="padding:18px 20px 4px"><div style="padding:18px;border:1px solid #e2c98e;border-radius:10px;background:#fbf6ea">'
             f'<div style="font-size:16px;font-weight:700;color:#2b2e32">이 {total}건, 영업 리스트 엑셀 한 장으로</div>'
-            f'<div style="font-size:14px;color:#4b5157;margin-top:6px;line-height:1.6">낙찰 업체 기본 정보 포함 · 여러 지역 동시 알림<br>일감 마스터 한 달 약 33,300원부터 · 자동 재결제 없음</div>'
+            f'<div style="font-size:14px;color:#4b5157;margin-top:6px;line-height:1.6">낙찰 업체 기본 정보 포함 · 여러 지역 동시 알림<br>일감 마스터 한 달 약 33,300원부터 · 자동 재결제 없음<br>영업팀이면 팀 이용권, 1인 한 달 약 22,400원부터</div>'
             f'<a href="{SITE}/pro.html?utm_source=alert&utm_medium=email&utm_campaign=upsell" style="display:inline-block;margin-top:12px;padding:11px 20px;background:#2b2e32;color:#f0d99b;font-weight:700;text-decoration:none;border-radius:6px">일감 마스터 보기</a>'
             f'</div></td></tr>')
 

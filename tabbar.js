@@ -22,7 +22,7 @@ try{if(/IlgamApp/.test(navigator.userAgent))document.documentElement.classList.a
     ['wl', '관심업체', '/#wl', '관심업체'],
     ['buy', '중고매입', '/buy.html', '중고매입']
   ];
-  var MORE = [['건설뉴스', '/news/'], ['회사소개', '/#home'], ['일감 마스터 이용권', '/pro.html'], ['고객센터·자주 묻는 질문', '/help.html'], ['약관·환불규정', '/market/policy.html']];
+  var MORE = [['건설뉴스', '/news/'], ['회사소개', '/#home'], ['일감 마스터 이용권', '/pro.html'], ['팀 이용권', '/pro.html#team'], ['고객센터·자주 묻는 질문', '/help.html'], ['약관·환불규정', '/market/policy.html']];
   function activeKey() {
     if (P.indexOf('/market/policy') === 0) return 'more';
     if (P.indexOf('/market') === 0) return 'mk';
