@@ -965,3 +965,9 @@ html body .dt .ctb,html body .hf-rg,html body p.note,html body .pvf,html body .r
 html body .chips .chip{max-width:100%;white-space:normal;word-break:keep-all}
 @media (max-width:400px){html body #hFeed .hf-rg{width:66px!important;padding-left:4px!important;padding-right:4px!important;font-size:13px!important;letter-spacing:-.03em}}
 @media (max-width:480px){html body .hero2 .cta{display:grid!important;grid-template-columns:1fr 1fr;gap:10px}html body .hero2 .cta .btn{width:100%;margin:0!important;white-space:nowrap;padding-left:8px!important;padding-right:8px!important;text-align:center;justify-content:center;box-sizing:border-box}}
+/* 팀 이용권 카드(첫 화면 요금) */
+@media (min-width:861px){html body .ab-sec .pl{grid-template-columns:repeat(3,1fr)!important}}
+html body a.pc.pteam{display:block;text-decoration:none;color:inherit;transition:transform .18s,box-shadow .18s}
+html body a.pc.pteam:hover{transform:translateY(-3px)}
+html.inapp a.pc.pteam{display:none!important}
+html body a.pc.pteam{border:1px solid #d9bf86!important;background:linear-gradient(180deg,#fffaf0,#fff)!important}
