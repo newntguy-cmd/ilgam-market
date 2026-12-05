@@ -49,7 +49,7 @@ for e in new:   # 새 가입자 한 명당 메일 한 통
     v = mem[e]
     try: t = datetime.fromisoformat(v["made"]).replace(tzinfo=timezone.utc).astimezone(KST).strftime("%m월 %d일 %H:%M")
     except Exception: t = "-"
-    body = (f"새로 가입한 분이 있어요.\n\n이름: {v['nm'] or '-'}\n회사: {v['co'] or '-'}\n하는 일: {v['job'] or '-'}\n연락처: {v['tel'] or '-'}\n아이디: {e}\n가입 시각: {t}\n알림 지역: {', '.join(v['regs']) or '아직 안 정함'}\n\n"
+    body = (f"새로 가입한 분이 있어요.\n\n이름: {v['nm'] or '-'}\n휴대폰: {v['tel'] or '-'}\n아이디: {e}\n가입 시각: {t}\n알림 지역: {', '.join(v['regs']) or '아직 안 정함'}\n\n"
             f"지금 명단은 모두 {len(mem)}명이에요. 매일 밤 가입자 명단 메일에서 전체를 볼 수 있어요.\n\n일감마켓 가입 알림")
     m = MIMEText(body, "plain", "utf-8"); m["Subject"] = Header(f"[일감마켓] 새 가입 · {e}", "utf-8")
     m["From"] = formataddr(("일감마켓 가입 알림", FROM)); m["To"] = TO

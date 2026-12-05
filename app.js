@@ -137,7 +137,7 @@
     $('lgSwap').textContent = m === 'login' ? '처음이세요? 가입하기' : '이미 계정이 있어요';
     $('lgPw').autocomplete = m === 'login' ? 'current-password' : 'new-password';
     $('lgReset').hidden = m !== 'login';
-    var su = $('lgSu'); if (su) { su.hidden = m === 'login'; ['lgNm', 'lgCo', 'lgJob', 'lgTel'].forEach(function (k) { var x = $(k); if (x) x.required = m !== 'login'; }); }
+    var su = $('lgSu'); if (su) { su.hidden = m === 'login'; ['lgNm', 'lgTel'].forEach(function (k) { var x = $(k); if (x) x.required = m !== 'login'; }); }
   }
   $('lgSwap').addEventListener('click', function () { setMode(mode === 'login' ? 'signup' : 'login'); $('lgErr').textContent = ''; });
   $('lgClose').addEventListener('click', function () { $('lg').close(); });
@@ -149,9 +149,10 @@
     e.preventDefault();
     var A = window.IGAUTH; if (!A) { $('lgErr').textContent = '잠시 뒤 다시 시도해 주세요.'; return; }
     var btn = $('lgGo'); btn.disabled = true; $('lgErr').textContent = '';
-    var _m = mode, _pf = mode === 'signup' && $('lgNm') ? { name: $('lgNm').value, company: $('lgCo').value, job: $('lgJob').value, phone: $('lgTel').value } : null;
-    if (_pf && !(_pf.name.trim() && _pf.company.trim() && _pf.job)) { $('lgErr').textContent = '이름, 회사명, 하는 일을 적어 주세요.'; btn.disabled = false; return; }
-    if (_pf && _pf.phone.replace(/[^0-9]/g, '').length < 9) { $('lgErr').textContent = '연락처를 확인해 주세요.'; btn.disabled = false; return; }
+    var _m = mode, _pf = mode === 'signup' && $('lgNm') ? { name: $('lgNm').value, phone: $('lgTel').value, mkt: !!($('agM') && $('agM').checked) } : null;
+    if (_pf && !_pf.name.trim()) { $('lgErr').textContent = '이름을 적어 주세요.'; btn.disabled = false; return; }
+    if (_pf && !/^01[016789]\d{7,8}$/.test(_pf.phone.replace(/[^0-9]/g, ''))) { $('lgErr').textContent = '휴대폰 번호를 확인해 주세요.'; btn.disabled = false; return; }
+    if (_pf && !($('agT').checked && $('agP').checked)) { $('lgErr').textContent = '필수 약관에 동의해 주세요.'; btn.disabled = false; return; }
     A[mode === 'login' ? 'login' : 'signup']($('lgEm').value.trim(), $('lgPw').value).then(function () {
       if (_pf) { window.__pfDone = true; try { localStorage.setItem('ig_pf', '1'); } catch (e) {} if (A.profile) A.profile(_pf).catch(function () {}); sendJoin(_pf, $('lgEm').value.trim()); setTimeout(function () { srv('/profile', _pf).catch(function () {}); }, 1200); }
       $('lg').close(); $('lgPw').value = ''; if (_m === 'signup' && window.igConv) window.igConv('signup');
@@ -159,8 +160,18 @@
   });
 
   function sendJoin(pf, em) {   // 새 가입 정보를 형님 메일로(공개되지 않음)
-    try { fetch('https://ilgam-pay.newntguy.workers.dev/buy', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'ask', cat: '가입 정보', item: (pf.company || '-') + ' · ' + (pf.job || '-'), name: pf.name || '-', tel: pf.phone || '', memo: '이메일: ' + (em || '') + ' / 하는 일: ' + (pf.job || '-') }) }); } catch (e) {}
+    try { fetch('https://ilgam-pay.newntguy.workers.dev/buy', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'ask', cat: '가입 정보', item: '새 가입 · ' + (em || ''), name: pf.name || '-', tel: pf.phone || '', memo: '이메일: ' + (em || '') + ' / 혜택 소식 수신: ' + (pf.mkt ? '동의' : '안 함') }) }); } catch (e) {}
   }
+  (function () {   // 약관 모두 동의 · 자세히 · 휴대폰 번호 자동 하이픈
+    var all = $('agAll'), ags = document.querySelectorAll('#lg .ag');
+    if (all) {
+      all.addEventListener('change', function () { [].forEach.call(ags, function (c) { c.checked = all.checked; }); });
+      [].forEach.call(ags, function (c) { c.addEventListener('change', function () { all.checked = [].every.call(ags, function (x) { return x.checked; }); }); });
+      var mo = document.querySelector('#lg .more'); if (mo) mo.addEventListener('click', function () { var d = $('agPd'); d.hidden = !d.hidden; mo.setAttribute('aria-expanded', String(!d.hidden)); mo.textContent = d.hidden ? '자세히' : '접기'; });
+    }
+    function hy(el) { if (!el) return; el.addEventListener('input', function () { var d = el.value.replace(/[^0-9]/g, '').slice(0, 11); el.value = d.length < 4 ? d : d.length < 8 ? d.slice(0, 3) + '-' + d.slice(3) : d.slice(0, 3) + '-' + d.slice(3, d.length === 10 ? 6 : 7) + '-' + d.slice(d.length === 10 ? 6 : 7); }); }
+    hy($('lgTel')); hy($('pfTel'));
+  })();
   // ---- 기존 회원 정보 채우기: 이름이 비어 있으면 세션당 한 번만 묻습니다 ----
   function askProfile() {
     var A = window.IGAUTH, d = $('pf'); if (!A || !A.user || !A.profile || !d || window.__pfDone) return;
@@ -178,9 +189,9 @@
     $('pfLater').addEventListener('click', function () { $('pf').close(); });
     $('pfForm').addEventListener('submit', function (e) {
       e.preventDefault(); var A = window.IGAUTH; if (!A || !A.profile) return;
-      var pf = { name: $('pfNm').value.trim(), company: $('pfCo').value.trim(), job: $('pfJob').value, phone: $('pfTel').value.trim() };
-      if (!pf.name || !pf.company || !pf.job) { $('pfErr').textContent = '이름, 회사명, 하는 일을 적어 주세요.'; return; }
-      if (pf.phone.replace(/[^0-9]/g, '').length < 9) { $('pfErr').textContent = '연락처를 확인해 주세요.'; return; }
+      var pf = { name: $('pfNm').value.trim(), phone: $('pfTel').value.trim(), mkt: !!($('pfM') && $('pfM').checked) };
+      if (!pf.name) { $('pfErr').textContent = '이름을 적어 주세요.'; return; }
+      if (!/^01[016789]\d{7,8}$/.test(pf.phone.replace(/[^0-9]/g, ''))) { $('pfErr').textContent = '휴대폰 번호를 확인해 주세요.'; return; }
       sendJoin(pf, A.user && A.user.email); try { sessionStorage.setItem('ig_pf', '1'); localStorage.setItem('ig_pf', '1'); } catch (e) {}
       A.profile(pf).catch(function () {}); srv('/profile', pf).catch(function () {}); $('pf').close();
     });

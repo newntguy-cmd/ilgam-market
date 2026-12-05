@@ -52,8 +52,8 @@ var PN={'30':'30일권','90':'90일권','180':'180일권','365':'12개월권'};
 function showM(m){var fd=function(ms){var t=new Date(ms);return t.getFullYear()+'.'+(t.getMonth()+1)+'.'+t.getDate()+' '+('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2)};var live=m.until>Date.now();
   var tel=m.phone?m.phone.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3'):'';
   var pays=(m.pays||[]).sort(function(a,b){return b.at-a.at}).map(function(o){return '<span style="white-space:nowrap">'+fd(o.at)+'</span> <span style="white-space:nowrap">'+(PN[o.plan]||o.plan)+' · '+won(o.amount)+'</span>'}).join('<br>')||'없음';
-  $('mdT').textContent=(m.name||'이름 미입력')+(m.company?' · '+m.company:'');
-  $('mdB').innerHTML='<dt>아이디</dt><dd>'+esc(m.email||'-')+'</dd><dt>이름</dt><dd>'+esc(m.name||'미입력')+'</dd><dt>회사</dt><dd>'+esc(m.company||'미입력')+'</dd><dt>하는 일</dt><dd>'+esc(m.job||'미입력')+'</dd><dt>연락처</dt><dd>'+(tel?'<a href="tel:'+esc(m.phone)+'">'+esc(tel)+'</a>':'미입력')+'</dd><dt>가입</dt><dd>'+fd(m.at)+'</dd><dt>상태</dt><dd>'+(live?'결제 회원 · '+(function(t){return t.getFullYear()+'.'+(t.getMonth()+1)+'.'+t.getDate()})(new Date(m.until))+'까지':'무료')+'</dd><dt>결제 내역</dt><dd>'+pays+'</dd><dt>업체 열람</dt><dd>'+(m.opens||0)+'곳</dd>';
+  $('mdT').textContent=m.name||'이름 미입력';
+  $('mdB').innerHTML='<dt>아이디</dt><dd>'+esc(m.email||'-')+'</dd><dt>이름</dt><dd>'+esc(m.name||'미입력')+'</dd><dt>휴대폰</dt><dd>'+(tel?'<a href="tel:'+esc(m.phone)+'">'+esc(tel)+'</a>':'미입력')+'</dd><dt>가입</dt><dd>'+fd(m.at)+'</dd><dt>상태</dt><dd>'+(live?'결제 회원 · '+(function(t){return t.getFullYear()+'.'+(t.getMonth()+1)+'.'+t.getDate()})(new Date(m.until))+'까지':'무료')+'</dd><dt>결제 내역</dt><dd>'+pays+'</dd><dt>업체 열람</dt><dd>'+(m.opens||0)+'곳</dd>';
   var d=$('md');if(d.showModal)d.showModal();else d.setAttribute('open','')}
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.id');if(!a)return;e.preventDefault();var m=(window.__mem||[])[+a.getAttribute('data-i')];if(m)showM(m)});
 function draw(d){
@@ -66,8 +66,8 @@ function draw(d){
   if(d.proUsers&&d.proUsers.length)h+='<section class="box"><h2>유료 이용 중인 계정</h2><table><tr><th>계정</th><th>이용 종료일</th></tr>'+d.proUsers.map(function(x){var t=new Date(x.until);return '<tr><td>'+x.email+'</td><td>'+t.getFullYear()+'.'+(t.getMonth()+1)+'.'+t.getDate()+'</td></tr>'}).join('')+'</table></section>';
   var M=d.members||[];window.__mem=M;
   if(M.length){var fd=function(ms){var t=new Date(ms);return t.getFullYear()+'.'+(t.getMonth()+1)+'.'+t.getDate()};
-    h+='<section class="box mem"><h2>가입자 명단 '+M.length+'명 <span style="font-size:13px;color:var(--mute);font-weight:400">아이디를 누르면 누구인지 보여요</span></h2><table><tr><th>가입일</th><th>이름</th><th>회사</th><th>아이디</th><th>상태</th></tr>'
-    +M.map(function(m,i){var live=m.until>Date.now();return '<tr><td>'+fd(m.at)+'</td><td>'+esc(m.name||'-')+'</td><td>'+esc(m.company||'-')+'</td><td><a class="id" data-i="'+i+'">'+esc(m.email||m.uid.slice(0,8))+'</a></td><td>'+(m.admin?'<span class="tg o">관리자</span> ':'')+(live?'<span class="tg p">결제 회원</span>':'<span class="tg f">무료</span>')+'</td></tr>'}).join('')+'</table></section>'}
+    h+='<section class="box mem"><h2>가입자 명단 '+M.length+'명 <span style="font-size:13px;color:var(--mute);font-weight:400">아이디를 누르면 누구인지 보여요</span></h2><table><tr><th>가입일</th><th>이름</th><th>휴대폰</th><th>아이디</th><th>상태</th></tr>'
+    +M.map(function(m,i){var live=m.until>Date.now();return '<tr><td>'+fd(m.at)+'</td><td>'+esc(m.name||'-')+'</td><td>'+esc(m.phone?m.phone.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3'):'-')+'</td><td><a class="id" data-i="'+i+'">'+esc(m.email||m.uid.slice(0,8))+'</a></td><td>'+(m.admin?'<span class="tg o">관리자</span> ':'')+(live?'<span class="tg p">결제 회원</span>':'<span class="tg f">무료</span>')+'</td></tr>'}).join('')+'</table></section>'}
   else h+='<section class="box mem"><h2>가입자 명단</h2><p style="font-size:14px;color:var(--mute)">결제 서버 반영 후부터 여기에 이름·회사·연락처와 함께 나와요.</p></section>';
   $('dash').innerHTML=h;$('dash').hidden=false;$('tools').hidden=false;
 }
