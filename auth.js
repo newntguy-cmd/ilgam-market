@@ -37,6 +37,11 @@ const api={
     const s=await getDoc(doc(db,'watch',auth.currentUser.uid));
     return s.exists()?s.data():null;
   },
+  async profile(pf){
+    const u=auth.currentUser; if(!u)return;
+    const c=x=>String(x||'').trim().slice(0,40);
+    await setDoc(doc(db,'watch',u.uid),{email:u.email,name:c(pf.name),company:c(pf.company),job:c(pf.job),phone:c(pf.phone).replace(/[^0-9-]/g,''),profileAt:serverTimestamp()},{merge:true});
+  },
   async push(cos,notify){
     const u=auth.currentUser; if(!u)return;
     await setDoc(doc(db,'watch',u.uid),{email:u.email,cos:cos.slice(0,200),notify:!!notify,updatedAt:serverTimestamp()},{merge:true});

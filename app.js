@@ -137,6 +137,7 @@
     $('lgSwap').textContent = m === 'login' ? '처음이세요? 가입하기' : '이미 계정이 있어요';
     $('lgPw').autocomplete = m === 'login' ? 'current-password' : 'new-password';
     $('lgReset').hidden = m !== 'login';
+    var su = $('lgSu'); if (su) { su.hidden = m === 'login'; ['lgNm', 'lgCo', 'lgJob', 'lgTel'].forEach(function (k) { var x = $(k); if (x) x.required = m !== 'login'; }); }
   }
   $('lgSwap').addEventListener('click', function () { setMode(mode === 'login' ? 'signup' : 'login'); $('lgErr').textContent = ''; });
   $('lgClose').addEventListener('click', function () { $('lg').close(); });
@@ -148,10 +149,42 @@
     e.preventDefault();
     var A = window.IGAUTH; if (!A) { $('lgErr').textContent = '잠시 뒤 다시 시도해 주세요.'; return; }
     var btn = $('lgGo'); btn.disabled = true; $('lgErr').textContent = '';
-    var _m = mode; A[mode === 'login' ? 'login' : 'signup']($('lgEm').value.trim(), $('lgPw').value).then(function () {
+    var _m = mode, _pf = mode === 'signup' && $('lgNm') ? { name: $('lgNm').value, company: $('lgCo').value, job: $('lgJob').value, phone: $('lgTel').value } : null;
+    if (_pf && !(_pf.name.trim() && _pf.company.trim() && _pf.job)) { $('lgErr').textContent = '이름, 회사명, 하는 일을 적어 주세요.'; btn.disabled = false; return; }
+    if (_pf && _pf.phone.replace(/[^0-9]/g, '').length < 9) { $('lgErr').textContent = '연락처를 확인해 주세요.'; btn.disabled = false; return; }
+    A[mode === 'login' ? 'login' : 'signup']($('lgEm').value.trim(), $('lgPw').value).then(function () {
+      if (_pf) { window.__pfDone = true; if (A.profile) A.profile(_pf).catch(function () {}); sendJoin(_pf, $('lgEm').value.trim()); }
       $('lg').close(); $('lgPw').value = ''; if (_m === 'signup' && window.igConv) window.igConv('signup');
     }, function (er) { $('lgErr').textContent = er.message; }).then(function () { btn.disabled = false; });
   });
+
+  function sendJoin(pf, em) {   // 새 가입 정보를 형님 메일로(공개되지 않음)
+    try { fetch('https://ilgam-pay.newntguy.workers.dev/buy', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'ask', cat: '가입 정보', item: (pf.company || '-') + ' · ' + (pf.job || '-'), name: pf.name || '-', tel: pf.phone || '', memo: '이메일: ' + (em || '') + ' / 하는 일: ' + (pf.job || '-') }) }); } catch (e) {}
+  }
+  // ---- 기존 회원 정보 채우기: 이름이 비어 있으면 세션당 한 번만 묻습니다 ----
+  function askProfile() {
+    var A = window.IGAUTH, d = $('pf'); if (!A || !A.user || !A.profile || !d || window.__pfDone) return;
+    try { if (sessionStorage.getItem('ig_pf') || localStorage.getItem('ig_pf')) return; } catch (e) {}
+    window.__pfDone = true;
+    A.pull().then(function (w) {
+      if (w && w.name) return;
+      try { sessionStorage.setItem('ig_pf', '1'); } catch (e) {}
+      setTimeout(function () { if (document.querySelector('dialog[open]')) return; if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }, 1500);
+    }).catch(function () {});
+  }
+  if ($('pf')) {
+    $('pfX').addEventListener('click', function () { $('pf').close(); });
+    $('pfLater').addEventListener('click', function () { $('pf').close(); });
+    $('pfForm').addEventListener('submit', function (e) {
+      e.preventDefault(); var A = window.IGAUTH; if (!A || !A.profile) return;
+      var pf = { name: $('pfNm').value.trim(), company: $('pfCo').value.trim(), job: $('pfJob').value, phone: $('pfTel').value.trim() };
+      if (!pf.name || !pf.company || !pf.job) { $('pfErr').textContent = '이름, 회사명, 하는 일을 적어 주세요.'; return; }
+      if (pf.phone.replace(/[^0-9]/g, '').length < 9) { $('pfErr').textContent = '연락처를 확인해 주세요.'; return; }
+      sendJoin(pf, A.user && A.user.email); try { sessionStorage.setItem('ig_pf', '1'); localStorage.setItem('ig_pf', '1'); } catch (e) {}
+      A.profile(pf).catch(function () {}); $('pf').close();
+    });
+    window.addEventListener('ig-auth', function () { setTimeout(askProfile, 800); });
+  }
 
   // ---- 이용 상태·연락처: 번호는 서버가 가입 상태를 확인한 뒤에만 내려 줍니다 ----
   var API = 'https://ilgam-pay.newntguy.workers.dev';

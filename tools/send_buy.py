@@ -49,8 +49,8 @@ for r in rows:
     tel = r["tel"]
     shown = f"{tel[:3]}-{tel[3:-4]}-{tel[-4:]}" if len(tel) >= 9 else tel
     when = datetime.fromtimestamp(r["ts"] / 1000, KST).strftime("%m월 %d일 %H:%M")
-    kind = "팀 이용권 문의" if (r.get("cat") or "") == "팀 이용권" else ("사무집기 문의" if r.get("kind") == "ask" else "매입문의")
-    lines = [("구분", kind), ("분류", r.get("cat") or ""), ("물건" if kind != "팀 이용권 문의" else "문의", r["item"]), ("상태", r["state"]), ("지역", r["area"]), ("성함", r["name"]), ("전화", shown), ("전하는 말", r["memo"])]
+    kind = "새 가입 정보" if (r.get("cat") or "") == "가입 정보" else ("팀 이용권 문의" if (r.get("cat") or "") == "팀 이용권" else ("사무집기 문의" if r.get("kind") == "ask" else "매입문의"))
+    lines = [("구분", kind), ("분류", r.get("cat") or ""), ("회사 · 하는 일" if kind == "새 가입 정보" else ("물건" if kind != "팀 이용권 문의" else "문의"), r["item"]), ("상태", r["state"]), ("지역", r["area"]), ("성함", r["name"]), ("전화", shown), ("전하는 말", r["memo"])]
     body = "\n".join(f"{k}: {v}" for k, v in lines if v) + f"\n\n접수 {when} · 일감마켓 {kind}"
     m = MIMEMultipart()
     m.attach(MIMEText(body, "plain", "utf-8"))
