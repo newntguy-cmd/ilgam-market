@@ -1,0 +1,28 @@
+name: member-list
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "57 14 * * *"   # 한국시간 23:57, 하루 마감 가입자 명단
+permissions:
+  contents: read
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 형님 계정 구분값 불러오기
+        uses: actions/cache/restore@v4
+        with:
+          path: .paid-seen
+          key: paid-seen-${{ github.run_id }}
+          restore-keys: paid-seen-
+      - name: 가입자 명단 메일
+        env:
+          FB_BOT_EMAIL: ${{ secrets.FB_BOT_EMAIL }}
+          FB_BOT_PASSWORD: ${{ secrets.FB_BOT_PASSWORD }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          ADMIN_SECRET: ${{ secrets.ADMIN_SECRET }}
+        run: |
+          pip install -q openpyxl
+          python3 tools/member_list.py
