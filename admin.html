@@ -27,6 +27,8 @@ input{font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:
 .btn{background:var(--navy);color:#fff;border:0;border-radius:8px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer}
 code{background:var(--bg);padding:2px 6px;border-radius:4px;word-break:break-all;user-select:all}
 .msg{color:#b42318;font-size:14px;min-height:20px}
+.mem td{vertical-align:middle}.mem a.id{color:#1f5f8b;font-weight:700;text-decoration:underline;cursor:pointer;word-break:break-all}.mem .tg{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700}.mem .p{background:#fbf1d6;color:#8a6418}.mem .f{background:#eef0f3;color:#6b788e}.mem .o{background:#f3e7e7;color:#9b3d3d}
+dialog#md{border:0;border-radius:14px;padding:0;max-width:460px;width:calc(100% - 32px)}dialog#md::backdrop{background:rgba(20,22,25,.5)}#md .hd{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:#2b2e32;color:#fff}#md .hd b{font-size:18px}#md .hd button{border:0;background:none;color:#fff;font-size:24px;cursor:pointer}#md dl{margin:0;padding:12px 20px 18px;display:grid;grid-template-columns:96px 1fr;gap:10px 12px;font-size:15px}#md dt{color:#6b6f75}#md dd{margin:0;font-weight:600;word-break:break-all}#md dd a{color:#1f5f8b}
 [hidden]{display:none!important}
 @media(max-width:600px){.kp b{font-size:26px}}
 </style></head><body>
@@ -37,6 +39,7 @@ code{background:var(--bg);padding:2px 6px;border-radius:4px;word-break:break-all
 <div id="dash" hidden></div>
 <section class="box" id="tools" hidden><h2>관리 도구</h2><p style="margin:0 0 10px;font-size:14px;color:#42474c">관리자 계정의 가입·결제·열람은 위 통계에서 제외됩니다.</p><button class="btn" id="rg" type="button">가입 선물 기록 전체 초기화</button> <span class="msg" id="rgm"></span></section>
 <p class="msg" id="err"></p>
+<dialog id="md" aria-labelledby="mdT"><div class="hd"><b id="mdT"></b><button type="button" onclick="this.closest('dialog').close()" aria-label="닫기">×</button></div><dl id="mdB"></dl></dialog>
 </main>
 <script type="module" src="/auth.js"></script>
 <script>
@@ -44,6 +47,15 @@ code{background:var(--bg);padding:2px 6px;border-radius:4px;word-break:break-all
 var W='https://ilgam-pay.newntguy.workers.dev',$=function(i){return document.getElementById(i)};
 function won(n){return Number(n).toLocaleString('ko-KR')+'원'}
 function kp(l,v,s,hot){return '<div'+(hot?' class="hot"':'')+'><small>'+l+'</small><b>'+v+'</b>'+(s?'<em>'+s+'</em>':'')+'</div>'}
+function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var PN={'30':'30일권','90':'90일권','180':'180일권','365':'12개월권'};
+function showM(m){var fd=function(ms){var t=new Date(ms);return t.getFullYear()+'.'+(t.getMonth()+1)+'.'+t.getDate()+' '+('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2)};var live=m.until>Date.now();
+  var tel=m.phone?m.phone.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3'):'';
+  var pays=(m.pays||[]).sort(function(a,b){return b.at-a.at}).map(function(o){return '<span style="white-space:nowrap">'+fd(o.at)+'</span> <span style="white-space:nowrap">'+(PN[o.plan]||o.plan)+' · '+won(o.amount)+'</span>'}).join('<br>')||'없음';
+  $('mdT').textContent=(m.name||'이름 미입력')+(m.company?' · '+m.company:'');
+  $('mdB').innerHTML='<dt>아이디</dt><dd>'+esc(m.email||'-')+'</dd><dt>이름</dt><dd>'+esc(m.name||'미입력')+'</dd><dt>회사</dt><dd>'+esc(m.company||'미입력')+'</dd><dt>하는 일</dt><dd>'+esc(m.job||'미입력')+'</dd><dt>연락처</dt><dd>'+(tel?'<a href="tel:'+esc(m.phone)+'">'+esc(tel)+'</a>':'미입력')+'</dd><dt>가입</dt><dd>'+fd(m.at)+'</dd><dt>상태</dt><dd>'+(live?'결제 회원 · '+(function(t){return t.getFullYear()+'.'+(t.getMonth()+1)+'.'+t.getDate()})(new Date(m.until))+'까지':'무료')+'</dd><dt>결제 내역</dt><dd>'+pays+'</dd><dt>업체 열람</dt><dd>'+(m.opens||0)+'곳</dd>';
+  var d=$('md');if(d.showModal)d.showModal();else d.setAttribute('open','')}
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.id');if(!a)return;e.preventDefault();var m=(window.__mem||[])[+a.getAttribute('data-i')];if(m)showM(m)});
 function draw(d){
   var u=d.users,p=d.pro,max=Math.max.apply(null,u.days.map(function(x){return x.n}).concat([1]));
   var h='<div class="kp">'+kp('전체 가입자',u.total+'명','오늘 +'+u.today+' · 7일 +'+u.d7+' · 30일 +'+u.d30)
@@ -52,6 +64,11 @@ function draw(d){
   h+='<section class="box" style="margin-top:16px"><h2>최근 14일 가입</h2><div class="bars">'+u.days.map(function(x){return '<div><em>'+(x.n||'')+'</em><i style="height:'+Math.round(x.n/max*100)+'%"></i><span>'+x.day.slice(5).replace('-','/')+'</span></div>'}).join('')+'</div></section>';
   h+='<section class="box"><h2>최근 결제</h2>'+(d.recent.length?'<table><tr><th>일시</th><th>계정</th><th>이용권</th><th>금액</th></tr>'+d.recent.map(function(r){var t=new Date(r.at);return '<tr><td>'+(t.getMonth()+1)+'/'+t.getDate()+' '+('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2)+'</td><td>'+(r.email||'-')+'</td><td>'+r.plan+'일</td><td>'+won(r.amount)+'</td></tr>'}).join('')+'</table>':'<p style="margin:0;color:#42474c">아직 결제가 없습니다.</p>')+'</section>';
   if(d.proUsers&&d.proUsers.length)h+='<section class="box"><h2>유료 이용 중인 계정</h2><table><tr><th>계정</th><th>이용 종료일</th></tr>'+d.proUsers.map(function(x){var t=new Date(x.until);return '<tr><td>'+x.email+'</td><td>'+t.getFullYear()+'.'+(t.getMonth()+1)+'.'+t.getDate()+'</td></tr>'}).join('')+'</table></section>';
+  var M=d.members||[];window.__mem=M;
+  if(M.length){var fd=function(ms){var t=new Date(ms);return t.getFullYear()+'.'+(t.getMonth()+1)+'.'+t.getDate()};
+    h+='<section class="box mem"><h2>가입자 명단 '+M.length+'명 <span style="font-size:13px;color:var(--mute);font-weight:400">아이디를 누르면 누구인지 보여요</span></h2><table><tr><th>가입일</th><th>이름</th><th>회사</th><th>아이디</th><th>상태</th></tr>'
+    +M.map(function(m,i){var live=m.until>Date.now();return '<tr><td>'+fd(m.at)+'</td><td>'+esc(m.name||'-')+'</td><td>'+esc(m.company||'-')+'</td><td><a class="id" data-i="'+i+'">'+esc(m.email||m.uid.slice(0,8))+'</a></td><td>'+(m.admin?'<span class="tg o">관리자</span> ':'')+(live?'<span class="tg p">결제 회원</span>':'<span class="tg f">무료</span>')+'</td></tr>'}).join('')+'</table></section>'}
+  else h+='<section class="box mem"><h2>가입자 명단</h2><p style="font-size:14px;color:var(--mute)">결제 서버 반영 후부터 여기에 이름·회사·연락처와 함께 나와요.</p></section>';
   $('dash').innerHTML=h;$('dash').hidden=false;$('tools').hidden=false;
 }
 function load(){

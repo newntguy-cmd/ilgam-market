@@ -63,7 +63,8 @@ async function init(env) {
     env.DB.prepare('CREATE TABLE IF NOT EXISTS contacts(biz TEXT PRIMARY KEY, tel TEXT, addr TEXT)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS buyreq(id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, ip TEXT, kind TEXT, cat TEXT, item TEXT, state TEXT, area TEXT, name TEXT, tel TEXT, memo TEXT, sent INTEGER NOT NULL DEFAULT 0)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS opens(uid TEXT NOT NULL, day TEXT NOT NULL, biz TEXT NOT NULL, PRIMARY KEY(uid, day, biz))'),
-    env.DB.prepare('CREATE TABLE IF NOT EXISTS giftdev(k TEXT NOT NULL, uid TEXT NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY(k, uid))')
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS giftdev(k TEXT NOT NULL, uid TEXT NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY(k, uid))'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS profile(uid TEXT PRIMARY KEY, email TEXT, name TEXT, company TEXT, job TEXT, phone TEXT, ts INTEGER)')
   ]);
   READY = true;
 }
@@ -127,6 +128,8 @@ async function applyRef(env, me, code, K, firstSeen) {
 async function account(env, me, K, r) {
   const now = Date.now();
   await env.DB.prepare('INSERT OR IGNORE INTO users(uid, first_seen) VALUES(?, ?)').bind(me.uid, now).run();
+  try { await env.DB.prepare('INSERT INTO profile(uid, email, ts) VALUES(?, ?, ?) ON CONFLICT(uid) DO UPDATE SET email = excluded.email').bind(me.uid, me.email || '', now).run(); } catch (e) {}
+  let hasProfile = false; try { const pr = await env.DB.prepare('SELECT name FROM profile WHERE uid = ?').bind(me.uid).first(); hasProfile = !!(pr && pr.name); } catch (e) {}
   const u = await env.DB.prepare('SELECT first_seen FROM users WHERE uid = ?').bind(me.uid).first();
   let refRes = '';
   if (r) { try { refRes = await applyRef(env, me, r, K, u.first_seen); } catch (e) { refRes = 'err'; } }
@@ -138,7 +141,7 @@ async function account(env, me, K, r) {
   const admin = String(env.ADMIN_UIDS || '').split(',').map((s) => s.trim()).filter(Boolean).includes(me.uid);
   const gx = (!st.pro && !trial && !admin && used === 0 && await giftBlocked(env, me.uid, K)) ? 'dup' : '';
   let ref = ''; try { ref = await refCode(env, me.uid, K); } catch (e) {}
-  return { ...st, trial, trialUntil, tier: st.pro ? 'pro' : trial ? 'trial' : 'free', limit: gx ? 0 : FREE_GIFT, used, admin, gx, ref, refRes };
+  return { ...st, trial, trialUntil, tier: st.pro ? 'pro' : trial ? 'trial' : 'free', limit: gx ? 0 : FREE_GIFT, used, admin, gx, ref, refRes, hasProfile };
 }
 
 // 연락처 요청. open=false 는 "이미 열린 것만 보여 달라"(열람 건수를 쓰지 않음), open=true 는 "열어 달라".
@@ -180,17 +183,29 @@ async function stats(env, adminIds) {
   const opens = (await env.DB.prepare('SELECT COUNT(*) n, COUNT(DISTINCT uid) u FROM opens' + NOT).bind(...A).first()) || { n: 0, u: 0 };
   const buy = (await env.DB.prepare('SELECT COUNT(*) n FROM buyreq').first()) || { n: 0 };
   const buy7 = (await env.DB.prepare('SELECT COUNT(*) n FROM buyreq WHERE ts >= ?').bind(now - 7 * 86400000).first()) || { n: 0 };
-  let pro = 0, paid = 0, revenue = 0, firstN = 0; const recent = [], mail = {}, proUsers = [];
+  let pro = 0, paid = 0, revenue = 0, firstN = 0; const recent = [], recentAll = [], mail = {}, proUsers = [];
   let cur; do {
     const l = await env.PRO.list({ prefix: 'order:', cursor: cur }); cur = l.list_complete ? undefined : l.cursor;
-    for (const k of l.keys) { const v = await env.PRO.get(k.name); if (!v) continue; try { const o = JSON.parse(v); if (skip.has(o.uid)) continue; paid++; revenue += Number(o.amount) || 0; if (Number(o.amount) === FIRST_30) firstN++; recent.push({ at: o.at, plan: o.plan, amount: o.amount, email: o.email || '' }); if (o.email) mail[o.uid] = o.email; } catch (e) {} }
+    for (const k of l.keys) { const v = await env.PRO.get(k.name); if (!v) continue; try { const o = JSON.parse(v); recentAll.push({ uid: o.uid, at: o.at, plan: o.plan, amount: o.amount }); if (skip.has(o.uid)) continue; paid++; revenue += Number(o.amount) || 0; if (Number(o.amount) === FIRST_30) firstN++; recent.push({ at: o.at, plan: o.plan, amount: o.amount, email: o.email || '' }); if (o.email) mail[o.uid] = o.email; } catch (e) {} }
   } while (cur);
   cur = undefined; do {
     const l = await env.PRO.list({ prefix: 'pro:', cursor: cur }); cur = l.list_complete ? undefined : l.cursor;
     for (const k of l.keys) { if (skip.has(k.name.slice(4))) continue; const v = await env.PRO.get(k.name); if (Number(v) > now) { pro++; proUsers.push({ email: mail[k.name.slice(4)] || '(이메일 기록 없음)', until: Number(v) }); } }
   } while (cur);
   recent.sort((a, b) => b.at - a.at);
-  return { ok: true, now, users: { total: users.length, today: cnt(d0), d7: cnt(d7), d30: cnt(d30), days }, pro: { active: pro, orders: paid, revenue, firstPrice: firstN }, gift: { limit: FREE_GIFT, opens: opens.n, users: opens.u }, buy: { total: buy.n, d7: buy7.n }, recent: recent.slice(0, 10), proUsers };
+  // 가입자 명단(관리자 화면에서 아이디를 누르면 누구인지 보이게)
+  const members = [];
+  try {
+    const rows = (await env.DB.prepare('SELECT u.uid, u.first_seen, p.email, p.name, p.company, p.job, p.phone FROM users u LEFT JOIN profile p ON p.uid = u.uid ORDER BY u.first_seen DESC').all()).results || [];
+    const byUid = {}; for (const r of recentAll) (byUid[r.uid] = byUid[r.uid] || []).push(r);
+    for (const r of rows) {
+      const until = Number((await env.PRO.get('pro:' + r.uid)) || 0);
+      const op = (await env.DB.prepare('SELECT COUNT(*) n FROM opens WHERE uid = ?').bind(r.uid).first()) || { n: 0 };
+      members.push({ uid: r.uid, at: r.first_seen, email: r.email || mail[r.uid] || '', name: r.name || '', company: r.company || '', job: r.job || '', phone: r.phone || '',
+        until, pays: (byUid[r.uid] || []).map((o) => ({ at: o.at, plan: o.plan, amount: o.amount })), opens: op.n, admin: skip.has(r.uid) });
+    }
+  } catch (e) {}
+  return { ok: true, now, users: { total: users.length, today: cnt(d0), d7: cnt(d7), d30: cnt(d30), days }, pro: { active: pro, orders: paid, revenue, firstPrice: firstN }, gift: { limit: FREE_GIFT, opens: opens.n, users: opens.u }, buy: { total: buy.n, d7: buy7.n }, recent: recent.slice(0, 10), proUsers, members };
 }
 
 // 관리자 전용: 매일 최신 연락처를 채워 넣습니다.
@@ -296,6 +311,16 @@ export default {
       await init(env); const n = (await env.DB.prepare('SELECT COUNT(*) n FROM opens').first()).n;
       await env.DB.prepare('DELETE FROM opens').run();
       return J(req, { ok: true, cleared: n });
+    }
+    if (url.pathname === '/profile' && req.method === 'POST') {   // 가입 기본 정보: 이름·회사·하는 일·연락처(공개하지 않음, 관리자만 봄)
+      let b = {}; try { b = await req.json(); } catch (e) {}
+      const t = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, n);
+      const phone = String(b.phone || '').replace(/[^0-9]/g, '').slice(0, 11);
+      if (!t(b.name, 30) || !t(b.company, 40)) return J(req, { ok: false, message: '이름과 회사명을 적어 주세요.' }, 400);
+      await init(env);
+      await env.DB.prepare('INSERT INTO profile(uid, email, name, company, job, phone, ts) VALUES(?, ?, ?, ?, ?, ?, ?) ON CONFLICT(uid) DO UPDATE SET email = excluded.email, name = excluded.name, company = excluded.company, job = excluded.job, phone = excluded.phone, ts = excluded.ts')
+        .bind(me.uid, me.email || '', t(b.name, 30), t(b.company, 40), t(b.job, 40), phone, Date.now()).run();
+      return J(req, { ok: true });
     }
     if (url.pathname === '/stats') {
       const ids = String(env.ADMIN_UIDS || '').split(',').map((s) => s.trim()).filter(Boolean);

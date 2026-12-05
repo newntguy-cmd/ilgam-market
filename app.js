@@ -153,7 +153,7 @@
     if (_pf && !(_pf.name.trim() && _pf.company.trim() && _pf.job)) { $('lgErr').textContent = '이름, 회사명, 하는 일을 적어 주세요.'; btn.disabled = false; return; }
     if (_pf && _pf.phone.replace(/[^0-9]/g, '').length < 9) { $('lgErr').textContent = '연락처를 확인해 주세요.'; btn.disabled = false; return; }
     A[mode === 'login' ? 'login' : 'signup']($('lgEm').value.trim(), $('lgPw').value).then(function () {
-      if (_pf) { window.__pfDone = true; if (A.profile) A.profile(_pf).catch(function () {}); sendJoin(_pf, $('lgEm').value.trim()); }
+      if (_pf) { window.__pfDone = true; try { localStorage.setItem('ig_pf', '1'); } catch (e) {} if (A.profile) A.profile(_pf).catch(function () {}); sendJoin(_pf, $('lgEm').value.trim()); setTimeout(function () { srv('/profile', _pf).catch(function () {}); }, 1200); }
       $('lg').close(); $('lgPw').value = ''; if (_m === 'signup' && window.igConv) window.igConv('signup');
     }, function (er) { $('lgErr').textContent = er.message; }).then(function () { btn.disabled = false; });
   });
@@ -166,7 +166,8 @@
     var A = window.IGAUTH, d = $('pf'); if (!A || !A.user || !A.profile || !d || window.__pfDone) return;
     try { if (sessionStorage.getItem('ig_pf') || localStorage.getItem('ig_pf')) return; } catch (e) {}
     window.__pfDone = true;
-    A.pull().then(function (w) {
+    var known = ME && typeof ME.hasProfile === 'boolean' ? Promise.resolve(ME.hasProfile ? { name: 1 } : null) : A.pull();
+    known.then(function (w) {
       if (w && w.name) return;
       try { sessionStorage.setItem('ig_pf', '1'); } catch (e) {}
       setTimeout(function () { if (document.querySelector('dialog[open]')) return; if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }, 1500);
@@ -181,9 +182,9 @@
       if (!pf.name || !pf.company || !pf.job) { $('pfErr').textContent = '이름, 회사명, 하는 일을 적어 주세요.'; return; }
       if (pf.phone.replace(/[^0-9]/g, '').length < 9) { $('pfErr').textContent = '연락처를 확인해 주세요.'; return; }
       sendJoin(pf, A.user && A.user.email); try { sessionStorage.setItem('ig_pf', '1'); localStorage.setItem('ig_pf', '1'); } catch (e) {}
-      A.profile(pf).catch(function () {}); $('pf').close();
+      A.profile(pf).catch(function () {}); srv('/profile', pf).catch(function () {}); $('pf').close();
     });
-    window.addEventListener('ig-auth', function () { setTimeout(askProfile, 800); });
+    window.addEventListener('ig-auth', function () { setTimeout(askProfile, 3000); });
   }
 
   // ---- 이용 상태·연락처: 번호는 서버가 가입 상태를 확인한 뒤에만 내려 줍니다 ----
@@ -200,7 +201,7 @@
   function loadMe() {
     if (!MEDONE) setTimeout(function () { if (!MEDONE) { MEDONE = true; renderAcc(); } }, 4000); // 서버가 늦어도 새로 온 분께는 결제하기를 보여 줍니다
     var rq = ''; try { var rf = localStorage.getItem('ig_ref'); if (rf) rq = '?r=' + encodeURIComponent(rf); } catch (e) {}
-    return srv('/me' + rq).then(function (r) { MEDONE = true; ME = r && r.ok ? r : null; if (ME && ME.refRes && window.igRefDone) window.igRefDone(ME); try { if (ME) localStorage.setItem('ig_me', JSON.stringify(ME)); else localStorage.removeItem('ig_me'); } catch (e) {} paintTier(); renderAcc(); return ME; }, function () { MEDONE = true; ME = null; paintTier(); renderAcc(); return null; });
+    return srv('/me' + rq).then(function (r) { MEDONE = true; ME = r && r.ok ? r : null; if (ME && typeof askProfile === 'function') setTimeout(askProfile, 300); if (ME && ME.refRes && window.igRefDone) window.igRefDone(ME); try { if (ME) localStorage.setItem('ig_me', JSON.stringify(ME)); else localStorage.removeItem('ig_me'); } catch (e) {} paintTier(); renderAcc(); return ME; }, function () { MEDONE = true; ME = null; paintTier(); renderAcc(); return null; });
   }
   // 업체 번호를 요청합니다. 무료 회원에게는 서버가 번호를 내주지 않고 잠금으로 돌려줍니다.
   function getContacts(bizs, open) {
