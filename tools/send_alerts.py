@@ -46,11 +46,21 @@ def build(rows, total=None, first=False, corp=None):
 <tr><td style="background:#2b2e32;padding:18px 20px;border-bottom:3px solid #c9a45c;color:#fff;font-size:18px;font-weight:700">일감마켓 <span style="font-weight:400;font-size:13px;color:#aebbd1">새 낙찰 알림</span></td></tr>
 <tr><td style="padding:18px 20px 6px;font-size:15px;color:#2b2e32">{'알림이 켜졌어요. 담아 두신 업체와 지역의 <b>최근 낙찰 '+str(total)+'건</b>을 먼저 보여 드려요. 다음부터는 새 낙찰이 나올 때만 보내요.' if first else '담아 두신 업체와 지역에 새 낙찰 <b>'+str(total)+'건</b>이 있어요.'}{f' 금액이 큰 순서로 {len(rows)}건만 보여 드려요.' if total > len(rows) else ''}</td></tr>
 {cards}
+{'' if corp else up_box(total)}
 <tr><td style="padding:20px;text-align:center"><a href="{SITE}/#wl" style="display:inline-block;padding:12px 22px;background:#c9a45c;color:#2b2e32;font-weight:700;text-decoration:none;border-radius:4px">일감마켓에서 보기</a></td></tr>
 <tr><td style="padding:16px 20px;background:#f8f9fb;font-size:12px;color:#6b788e;line-height:1.6">이 메일은 일감마켓에서 알림을 켜 두셔서 보내드렸어요. 받고 싶지 않으시면 {SITE}/#wl 에서 로그인 후 알림을 끄시거나 {FROM} 으로 알려 주세요.<br>겟잇타운 · 통신판매업 신고 완료</td></tr>
 </table></div>"""
 
 WORKER = os.environ.get("WORKER_URL", "https://ilgam-pay.newntguy.workers.dev")
+
+
+def up_box(total):
+    """결제 전 회원에게만: 이 메일의 낙찰을 영업 리스트로 받는 길을 한 칸으로 보여 줍니다."""
+    return (f'<tr><td style="padding:18px 20px 4px"><div style="padding:18px;border:1px solid #e2c98e;border-radius:10px;background:#fbf6ea">'
+            f'<div style="font-size:16px;font-weight:700;color:#2b2e32">이 {total}건, 영업 리스트 엑셀 한 장으로</div>'
+            f'<div style="font-size:14px;color:#4b5157;margin-top:6px;line-height:1.6">낙찰 업체 기본 정보 포함 · 여러 지역 동시 알림<br>일감 마스터 한 달 약 33,300원부터 · 자동 재결제 없음</div>'
+            f'<a href="{SITE}/pro.html?utm_source=alert&utm_medium=email&utm_campaign=upsell" style="display:inline-block;margin-top:12px;padding:11px 20px;background:#2b2e32;color:#f0d99b;font-weight:700;text-decoration:none;border-radius:6px">일감 마스터 보기</a>'
+            f'</div></td></tr>')
 
 def tel_line(r, corp):
     """일감 마스터 회원에게만: 낙찰 업체 대표 전화를 메일에 바로 담습니다(눌러서 전화)."""
