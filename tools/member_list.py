@@ -46,6 +46,7 @@ if SECRET:
             pass
 of = ".paid-seen/owner.txt"
 owner = set(open(of).read().split()) if os.path.exists(of) else set()
+OWN = lambda e: (e or "").lower().startswith("newntguy") or (e or "").lower().endswith("@ilgammarket.co.kr")   # 형님 시험·심사용 계정
 h = lambda e: hashlib.sha256((SECRET + ":" + e).encode()).hexdigest()
 
 rows = []
@@ -61,7 +62,7 @@ for d in docs:
     except Exception: made_k = None
     sv = lambda k: (f.get(k, {}).get("stringValue", "") or "")
     rows.append({"nm": sv("name"), "co": sv("company"), "job": sv("job"), "tel": sv("phone"), "em": em, "made": made_k, "regs": regs, "cos": len(cos), "notify": f.get("notify", {}).get("booleanValue", False),
-                 "pro": em in pro, "mine": h(em) in owner})
+                 "pro": em in pro, "mine": h(em) in owner or OWN(em)})
 rows.sort(key=lambda r: r["made"] or datetime.min.replace(tzinfo=KST), reverse=True)
 now = datetime.now(KST)
 guests = [r for r in rows if not r["mine"]]

@@ -37,6 +37,7 @@ def orders():
         return None
 
 
+OWN = lambda e: (e or "").lower().startswith("newntguy") or (e or "").lower().endswith("@ilgammarket.co.kr")   # 형님 시험·심사용 계정
 h = lambda e: hashlib.sha256((SECRET + ":" + e).encode()).hexdigest()
 OD = os.path.join(os.path.dirname(SEEN), "orders.txt")
 ods = orders()
@@ -49,7 +50,7 @@ if ods is not None:
     ids = [o["orderId"] for o in ods]
     open(OD, "w").write("\n".join(ids))
     gh = os.environ.get("GITHUB_OUTPUT")
-    newo = [] if known is None else [o for o in ods if o["orderId"] not in known and hh(o["email"]) not in owner_h]
+    newo = [] if known is None else [o for o in ods if o["orderId"] not in known and hh(o["email"]) not in owner_h and not ((o["email"] or "").lower().startswith("newntguy") or (o["email"] or "").lower().endswith("@ilgammarket.co.kr"))]
     if gh: open(gh, "a").write(f"changed={'true' if (known is None or set(ids) != known) else 'false'}\n")
     print(f"주문 {len(ods)}건, 새 실결제 {len(newo)}건{' (주문 기준 시작)' if known is None else ''}")
     if not newo: sys.exit(0)
@@ -70,7 +71,7 @@ new_owner = not os.path.exists(OWNER)
 if new_owner:
     os.makedirs(os.path.dirname(SEEN), exist_ok=True); open(OWNER, "w").write("\n".join(sorted(seen)))
 owner = set(open(OWNER).read().split())
-real = [e for e in emails if h(e) not in owner]
+real = [e for e in emails if h(e) not in owner and not OWN(e)]
 new = [e for e in emails if h(e) not in seen]
 print(f"이용 중인 결제 회원 {len(emails)}명(실제 손님 {len(real)}명), 새로 생긴 {len(new) if not first else 0}명{' (첫 실행)' if first else ''}")
 os.makedirs(os.path.dirname(SEEN), exist_ok=True)

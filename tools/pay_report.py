@@ -40,6 +40,7 @@ def get(path):
         return {}
 
 
+OWN = lambda e: (e or "").lower().startswith("newntguy") or (e or "").lower().endswith("@ilgammarket.co.kr")   # 형님 시험·심사용 계정
 h = lambda e: hashlib.sha256((SECRET + ":" + (e or "").lower()).encode()).hexdigest()
 of = ".paid-seen/owner.txt"
 owner = set(open(of).read().split()) if os.path.exists(of) else set()
@@ -52,7 +53,7 @@ rows = []; acc = {}
 if od.get("ok"):
     until = od.get("until") or {}
     for o in od.get("orders") or []:
-        em = (o.get("email") or "").lower(); mine = h(em) in owner
+        em = (o.get("email") or "").lower(); mine = h(em) in owner or OWN(em)
         a = acc.setdefault(em, {"mine": mine, "pays": [], "sum": 0, "until": int(until.get(o.get("uid"), 0) or 0)})
         a["pays"].append(o); a["sum"] += int(o.get("amount") or 0)
     real = {k: v for k, v in acc.items() if not v["mine"]}
@@ -62,7 +63,7 @@ if od.get("ok"):
     mode = "orders"
 else:
     pro = get("/admin/pro").get("emails") or []
-    real = {}; month = total = 0; active = sum(1 for e in pro if h(e) not in owner); mode = "basic"
+    real = {}; month = total = 0; active = sum(1 for e in pro if h(e) not in owner and not OWN(e)); mode = "basic"
 
 pct = min(100, round(month * 100 / GOAL)) if GOAL else 0
 td = lambda s, st="": f'<td style="padding:10px 12px;border-bottom:1px solid #eee7da;font-size:14px;{st}">{s}</td>'
