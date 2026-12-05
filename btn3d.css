@@ -978,3 +978,4 @@ html .ab-hero .ab-team b{padding:4px 10px;border-radius:999px;background:linear-
 html .ab-hero .ab-team span{font-size:clamp(15px,1.05vw,18px);font-weight:700;color:#f3ecdf;word-break:keep-all}
 html .ab-hero .ab-team i{font-style:normal;font-size:24px;font-weight:700;color:#e6c883;line-height:1;margin-top:-2px}
 html.inapp .ab-hero .ab-team{display:none!important}
+html body footer .fbot .fl{display:flex;flex-wrap:wrap;gap:6px 14px;max-width:100%}html body footer .fbot{flex-wrap:wrap;row-gap:8px}html body footer .fbot .fl a{white-space:nowrap;margin:0!important}
