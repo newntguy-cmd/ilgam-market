@@ -47,6 +47,7 @@ if ods is not None:
     ownerf = os.path.join(os.path.dirname(SEEN), "owner.txt")
     owner_h = set(open(ownerf).read().split()) if os.path.exists(ownerf) else set()
     hh = lambda e: hashlib.sha256((SECRET + ":" + (e or "").lower()).encode()).hexdigest()
+    for o in ods: o["orderId"] = o.get("orderId") or f"{o.get('uid','')}-{o.get('at',0)}"
     ids = [o["orderId"] for o in ods]
     open(OD, "w").write("\n".join(ids))
     gh = os.environ.get("GITHUB_OUTPUT")

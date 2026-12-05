@@ -113,7 +113,7 @@ if mode == "orders":
         for c in ws[1]: c.font = Font(bold=True, color="F0D99B"); c.fill = PatternFill("solid", fgColor="2B2E32")
         for em, v in acc.items():
             for o in sorted(v["pays"], key=lambda x: x["at"]):
-                ws.append([em, d(o["at"]).strftime("%Y-%m-%d %H:%M"), PN.get(str(o["plan"]), o["plan"]), int(o["amount"]), o.get("method", ""), o["orderId"], d(v["until"]).strftime("%Y-%m-%d") if v["until"] else "", "형님 계정" if v["mine"] else "손님"])
+                ws.append([em, d(o["at"]).strftime("%Y-%m-%d %H:%M"), PN.get(str(o["plan"]), o["plan"]), int(o["amount"]), o.get("method", ""), o.get("orderId", ""), d(v["until"]).strftime("%Y-%m-%d") if v["until"] else "", "형님 계정" if v["mine"] else "손님"])
         for col, w in zip("ABCDEFGH", (30, 18, 10, 12, 10, 34, 12, 10)): ws.column_dimensions[col].width = w
         for r in ws.iter_rows(min_row=2, min_col=4, max_col=4):
             for c in r: c.number_format = "#,##0"
