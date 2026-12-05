@@ -29,13 +29,19 @@ with urllib.request.urlopen(req, timeout=30) as r:
 h = lambda e: hashlib.sha256((SECRET + ":" + e).encode()).hexdigest()
 first = not os.path.exists(SEEN)
 seen = set() if first else set(open(SEEN).read().split())
+OWNER = os.path.join(os.path.dirname(SEEN), "owner.txt")   # 형님 본인 시험 결제 계정(2026-12-05 기준 3명)은 손님 수에서 뺍니다
+new_owner = not os.path.exists(OWNER)
+if new_owner:
+    os.makedirs(os.path.dirname(SEEN), exist_ok=True); open(OWNER, "w").write("\n".join(sorted(seen)))
+owner = set(open(OWNER).read().split())
+real = [e for e in emails if h(e) not in owner]
 new = [e for e in emails if h(e) not in seen]
-print(f"이용 중인 결제 회원 {len(emails)}명, 새로 생긴 {len(new) if not first else 0}명{' (첫 실행)' if first else ''}")
+print(f"이용 중인 결제 회원 {len(emails)}명(실제 손님 {len(real)}명), 새로 생긴 {len(new) if not first else 0}명{' (첫 실행)' if first else ''}")
 os.makedirs(os.path.dirname(SEEN), exist_ok=True)
 open(SEEN, "w").write("\n".join(h(e) for e in emails))
 gh = os.environ.get("GITHUB_OUTPUT")
 if gh:
-    open(gh, "a").write(f"changed={'true' if (first or new or len(seen) != len(emails)) else 'false'}\n")
+    open(gh, "a").write(f"changed={'true' if (first or new_owner or new or len(seen) != len(emails)) else 'false'}\n")
 if not first and not new:
     sys.exit(0)
 
@@ -44,8 +50,8 @@ if first:
     subj = f"[일감마켓] 결제 알림 시작 · 지금 이용 중인 결제 회원 {len(emails)}명"
     body = "이제부터 새 결제가 들어오면 5분 안에 이 메일로 알려 드려요.\n\n지금 이용 중인 결제 회원:\n" + ("\n".join(" · " + e for e in emails) or " (없음)")
 else:
-    subj = f"[일감마켓] 새 결제 {len(new)}건 · {new[0]}"
-    body = "새로 결제한 회원:\n" + "\n".join(" · " + e for e in new) + f"\n\n지금 이용 중인 결제 회원은 모두 {len(emails)}명이에요."
+    subj = f"[일감마켓] 새 결제 {len(new)}건 · {new[0]}" + ("" if any(h(e) not in owner for e in new) else " (형님 계정)")
+    body = "새로 결제한 회원:\n" + "\n".join(" · " + e for e in new) + f"\n\n지금 이용 중인 실제 손님 결제 회원은 {len(real)}명이에요(형님 시험 계정 제외)."
 body += f"\n\n{now} 기준 · 일감마켓 결제 알림"
 m = MIMEText(body, "plain", "utf-8")
 m["Subject"] = Header(subj, "utf-8"); m["From"] = formataddr(("일감마켓 결제 알림", FROM)); m["To"] = TO
