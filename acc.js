@@ -29,6 +29,7 @@
     var w = el('button', null, '★ 내 관심업체'); w.type = 'button'; w.addEventListener('click', function () { location.href = '/#wl'; });
     var p = el('button', null, label(me)); p.type = 'button'; p.addEventListener('click', function () { location.href = '/pro.html'; });
     m.appendChild(w); m.appendChild(p);
+    if (me.ref) { var iv = el('button', null, '동료 초대 · 둘 다 7일'); iv.type = 'button'; iv.addEventListener('click', function () { m.hidden = true; if (window.igInvite) window.igInvite(me.ref); }); m.appendChild(iv); }
     if (me.admin) { var ad = el('button', null, '관리자 통계'); ad.type = 'button'; ad.addEventListener('click', function () { location.href = '/admin.html'; }); m.appendChild(ad); }
     var o = el('button', null, '로그아웃'); o.type = 'button';
     o.addEventListener('click', function () { m.hidden = true; try { localStorage.removeItem('ig_me'); } catch (e) {} window.IGAUTH.logout().then(function () { location.reload(); }, function () { location.reload(); }); });
@@ -53,10 +54,12 @@
     if (!A.user) { built = false; try { localStorage.removeItem('ig_me'); } catch (e) {} return; }
     build(A.user);
     A.token().then(function (tk) {
-      return fetch(API + '/me?d=' + encodeURIComponent((function(){try{var d=localStorage.getItem('ig_dev');if(!d||d.length<16){d=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():(Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));localStorage.setItem('ig_dev',d)}return d}catch(e){return ''}})()), { headers: { 'Authorization': 'Bearer ' + tk } }).then(function (r) { return r.json(); });
+      var rq = ''; try { var rf = localStorage.getItem('ig_ref'); if (rf) rq = '&r=' + encodeURIComponent(rf); } catch (e) {}
+      return fetch(API + '/me?d=' + encodeURIComponent((function(){try{var d=localStorage.getItem('ig_dev');if(!d||d.length<16){d=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():(Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));localStorage.setItem('ig_dev',d)}return d}catch(e){return ''}})()) + rq, { headers: { 'Authorization': 'Bearer ' + tk } }).then(function (r) { return r.json(); });
     }).then(function (r) {
       if (!r || !r.ok) return;
       ME = r; try { localStorage.setItem('ig_me', JSON.stringify(r)); } catch (e) {}
+      if (r.refRes && window.igRefDone) window.igRefDone(r);
       var open = menu && !menu.hidden; build(A.user); if (open && menu) { menu.hidden = false; var t2 = document.getElementById('tme'); if (t2) t2.setAttribute('aria-expanded', 'true'); }
     }, function () {});
   }

@@ -31,3 +31,29 @@
   };
 })();
 
+/* 소개: 초대 링크(?r=코드)로 온 분을 기억했다가 가입 후 서버에 알려 두 사람 모두 일감 마스터 7일 */
+(function () {
+  try {
+    var r = new URLSearchParams(location.search).get('r');
+    if (r && /^[0-9a-f]{8}$/.test(r)) { localStorage.setItem('ig_ref', r); if (!localStorage.getItem('ig_src')) localStorage.setItem('ig_src', JSON.stringify({ s: 'ref', c: r, k: '', lp: location.pathname, t: Date.now() })); }
+  } catch (e) {}
+  window.igRefQ = function () { try { var r = localStorage.getItem('ig_ref'); return r ? 'r=' + r : ''; } catch (e) { return ''; } };
+  window.igToast = function (msg) {
+    var t = document.getElementById('igToast');
+    if (!t) { t = document.createElement('div'); t.id = 'igToast'; t.setAttribute('role', 'status'); t.style.cssText = 'position:fixed;left:50%;bottom:88px;transform:translateX(-50%);z-index:2147483000;max-width:calc(100% - 32px);width:max-content;padding:14px 20px;border-radius:14px;background:#2d3134;color:#fff;font-size:16px;line-height:1.5;font-weight:600;box-shadow:0 12px 32px rgba(0,0,0,.3);word-break:keep-all;text-align:center'; document.body.appendChild(t); }
+    t.textContent = msg; t.hidden = false; clearTimeout(t._h); t._h = setTimeout(function () { t.hidden = true; }, 4200);
+  };
+  window.igRefDone = function (me) {
+    if (!me || !me.refRes) return;
+    try { localStorage.removeItem('ig_ref'); } catch (e) {}
+    if (me.refRes === 'ok') window.igToast('소개 혜택이 들어왔어요. 일감 마스터 7일, 지금부터 바로 써 보세요.');
+  };
+  window.igInvite = function (code) {
+    var url = 'https://ilgammarket.co.kr/?r=' + code + '&join=1';
+    var txt = '전국 낙찰 현장, 영업 리스트로 받아 봐요. 이 링크로 가입하면 우리 둘 다 일감 마스터 7일.';
+    if (navigator.share && /Mobi|Android|iPhone/i.test(navigator.userAgent)) { navigator.share({ title: '일감마켓', text: txt, url: url }).catch(function () {}); return; }
+    var done = function () { window.igToast('초대 링크를 복사했어요. 동료가 이 링크로 가입하면 두 분 모두 일감 마스터 7일.'); };
+    if (navigator.clipboard) navigator.clipboard.writeText(txt + ' ' + url).then(done, function () { window.prompt('초대 링크', url); });
+    else window.prompt('초대 링크', url);
+  };
+})();

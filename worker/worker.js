@@ -92,11 +92,42 @@ async function giftMark(env, uid, K) {
   if (ins.length) await env.DB.batch(ins);
 }
 
+// ---- 소개: 동료를 데려오면 두 사람 모두 일감 마스터 7일 ----------------------
+const REF_DAYS = 7, REF_MAX = 20, REF_NEW = 3 * 86400000;   // 데려온 사람 혜택은 최대 20번, 가입한 지 3일 안의 새 계정만
+async function addPro(env, uid, days) {
+  const cur = (await status(env, uid)).until;
+  const until = Math.max(Date.now(), cur) + days * 86400000;
+  await env.PRO.put('pro:' + uid, String(until)); return until;
+}
+async function refCode(env, uid, K) {
+  const c = (await sha('ref:' + uid)).slice(0, 8);
+  if (!(await env.PRO.get('refc:' + c))) { await env.PRO.put('refc:' + c, uid); await env.PRO.put('refk:' + uid, (K && K.dev || '') + '|' + (K && K.ip || '')); }
+  return c;
+}
+async function applyRef(env, me, code, K, firstSeen) {
+  if (!/^[0-9a-f]{8}$/.test(code || '')) return 'bad';
+  if (Date.now() - firstSeen > REF_NEW) return 'old';
+  if (await env.PRO.get('refd:' + me.uid)) return 'done';
+  const ref = await env.PRO.get('refc:' + code);
+  if (!ref || ref === me.uid) return 'bad';
+  const rk = String((await env.PRO.get('refk:' + ref)) || '|').split('|');   // 데려온 사람과 같은 기기·같은 곳에서 만든 계정은 제외
+  if ((K.dev && K.dev === rk[0]) || (K.ip && K.ip === rk[1])) return 'dup';
+  if (await giftBlocked(env, me.uid, K)) return 'dup';
+  await env.PRO.put('refd:' + me.uid, ref + ':' + Date.now());
+  await addPro(env, me.uid, REF_DAYS);
+  const n = Number((await env.PRO.get('refn:' + ref)) || 0);
+  if (n < REF_MAX) { await addPro(env, ref, REF_DAYS); await env.PRO.put('refn:' + ref, String(n + 1)); }
+  await giftMark(env, me.uid, K);
+  return 'ok';
+}
+
 // 이 계정이 지금 어떤 상태인지: pro(일감 마스터) · trial(일감 맛보기) · free(무료)
-async function account(env, me, K) {
+async function account(env, me, K, r) {
   const now = Date.now();
   await env.DB.prepare('INSERT OR IGNORE INTO users(uid, first_seen) VALUES(?, ?)').bind(me.uid, now).run();
   const u = await env.DB.prepare('SELECT first_seen FROM users WHERE uid = ?').bind(me.uid).first();
+  let refRes = '';
+  if (r) { try { refRes = await applyRef(env, me, r, K, u.first_seen); } catch (e) { refRes = 'err'; } }
   const st = await status(env, me.uid);
   const trialUntil = u.first_seen + TRIAL_DAYS * 86400000;
   const trial = !st.pro && now < trialUntil;
@@ -104,7 +135,8 @@ async function account(env, me, K) {
   const used = (await env.DB.prepare('SELECT COUNT(DISTINCT biz) n FROM opens WHERE uid = ?').bind(me.uid).first()).n;
   const admin = String(env.ADMIN_UIDS || '').split(',').map((s) => s.trim()).filter(Boolean).includes(me.uid);
   const gx = (!st.pro && !trial && !admin && used === 0 && await giftBlocked(env, me.uid, K)) ? 'dup' : '';
-  return { ...st, trial, trialUntil, tier: st.pro ? 'pro' : trial ? 'trial' : 'free', limit: gx ? 0 : FREE_GIFT, used, admin, gx };
+  let ref = ''; try { ref = await refCode(env, me.uid, K); } catch (e) {}
+  return { ...st, trial, trialUntil, tier: st.pro ? 'pro' : trial ? 'trial' : 'free', limit: gx ? 0 : FREE_GIFT, used, admin, gx, ref, refRes };
 }
 
 // 연락처 요청. open=false 는 "이미 열린 것만 보여 달라"(열람 건수를 쓰지 않음), open=true 는 "열어 달라".
@@ -265,7 +297,7 @@ export default {
     if (url.pathname === '/me' || url.pathname === '/contacts') {
       if (!env.DB) return J(req, { ok: false, message: 'DB 연결이 없습니다.' }, 500);
       await init(env);
-      if (url.pathname === '/me') return J(req, { ok: true, ...(await account(env, me, await giftKeys(req, url.searchParams.get('d')))) });
+      if (url.pathname === '/me') return J(req, { ok: true, ...(await account(env, me, await giftKeys(req, url.searchParams.get('d')), url.searchParams.get('r'))) });
       let b; try { b = await req.json(); } catch (e) { return J(req, { ok: false, message: '요청이 올바르지 않습니다.' }, 400); }
       const K = await giftKeys(req, b.dev);
       const bizs = [...new Set((b.bizs || []).filter((x) => /^\d{10}$/.test(x)))].slice(0, 60);
