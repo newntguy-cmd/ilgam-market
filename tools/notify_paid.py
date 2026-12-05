@@ -53,7 +53,7 @@ else:
     nr = [e for e in new if h(e) not in owner]
     subj = f"[일감마켓] 지난 1시간 새 결제 {len(new)}건" + ("" if nr else " (형님 계정)")
     body = ("지난 1시간 새로 결제한 회원:\n" + "\n".join(" · " + e + ("" if h(e) not in owner else " (형님 계정)") for e in new)
-            + f"\n\n지금 이용 중인 실제 손님 결제 회원 {len(real)}명 (형님 시험 계정 제외):\n" + ("\n".join(" · " + e for e in real) or " (없음)"))
+            + f"\n\n지금 이용 중인 실제 손님 결제 회원은 모두 {len(real)}명이에요 (형님 시험 계정 제외).")
 body += f"\n\n{now} 기준 · 일감마켓 결제 알림"
 m = MIMEText(body, "plain", "utf-8")
 m["Subject"] = Header(subj, "utf-8"); m["From"] = formataddr(("일감마켓 결제 알림", FROM)); m["To"] = TO
