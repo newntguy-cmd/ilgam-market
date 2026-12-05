@@ -29,7 +29,7 @@
           rows.push(line('대표 전화', ob));
         } else {
           rows.push(line('주소', mk('••• ••••• ••• ••••', r.gx === 'dup' ? '가입 선물은 기기당 한 번이에요' : '일감 마스터에서 확인해요')));
-          rows.push(line('대표 전화', mk('031-•••-••••', '일감 마스터에서 확인해요')));
+          rows.push(line('대표 전화', mk('0••-•••-••••', '일감 마스터에서 확인해요')));
         }
       } else rows.push(line('연락처', txt('등록된 정보가 없습니다')));
       var c0 = document.getElementById('ct0'); if (c0) c0.parentNode.removeChild(c0);

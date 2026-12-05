@@ -205,7 +205,7 @@
   var LOCK_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
   function lockLine(box, label, why, btnText, onBtn, dots) {
     var l = el('div', 'cl lockline'); l.appendChild(el('span', 'k', label));
-    var v = el('span', 'v lockv'); v.innerHTML = LOCK_SVG; v.appendChild(el('span', 'dots', dots || '031-•••-••••')); l.appendChild(v);
+    var v = el('span', 'v lockv'); v.innerHTML = LOCK_SVG; v.appendChild(el('span', 'dots', dots || '0••-•••-••••')); l.appendChild(v);
     l.appendChild(el('span', 'why', why));
     if (btnText) { var b = el('button', 'cp unlock', btnText); b.type = 'button'; b.addEventListener('click', function (e) { e.stopPropagation(); onBtn(); }); l.appendChild(b); }
     box.appendChild(l);
