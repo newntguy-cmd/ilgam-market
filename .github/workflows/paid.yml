@@ -5,8 +5,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-concurrency:
-  group: paid-notify
 jobs:
   paid:
     runs-on: ubuntu-latest
