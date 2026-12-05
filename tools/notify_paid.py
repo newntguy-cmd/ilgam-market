@@ -1,4 +1,4 @@
-"""새 일감 마스터 결제 회원이 생기면 형님 메일로 바로 알립니다. 5분마다 실행됩니다.
+"""새 일감 마스터 결제 회원이 생기면 형님 메일로 바로 알립니다. 1시간마다 실행되고, 새 결제가 있을 때만 보냅니다.
 
 서버의 '이용 중인 결제 회원' 목록을 지난번 목록(소금 친 해시만 캐시에 보관)과 비교합니다.
 처음 실행이면 지금 결제 회원 전체를 한 번 보내 기준점을 잡습니다. 공개 로그에는 이메일을 남기지 않습니다.
@@ -48,10 +48,12 @@ if not first and not new:
 now = datetime.now(timezone(timedelta(hours=9))).strftime("%m월 %d일 %H:%M")
 if first:
     subj = f"[일감마켓] 결제 알림 시작 · 지금 이용 중인 결제 회원 {len(emails)}명"
-    body = "이제부터 새 결제가 들어오면 5분 안에 이 메일로 알려 드려요.\n\n지금 이용 중인 결제 회원:\n" + ("\n".join(" · " + e for e in emails) or " (없음)")
+    body = "이제부터 새 결제가 있으면 1시간마다 결제 리스트를 이 메일로 보내 드려요.\n\n지금 이용 중인 결제 회원:\n" + ("\n".join(" · " + e for e in emails) or " (없음)")
 else:
-    subj = f"[일감마켓] 새 결제 {len(new)}건 · {new[0]}" + ("" if any(h(e) not in owner for e in new) else " (형님 계정)")
-    body = "새로 결제한 회원:\n" + "\n".join(" · " + e for e in new) + f"\n\n지금 이용 중인 실제 손님 결제 회원은 {len(real)}명이에요(형님 시험 계정 제외)."
+    nr = [e for e in new if h(e) not in owner]
+    subj = f"[일감마켓] 지난 1시간 새 결제 {len(new)}건" + ("" if nr else " (형님 계정)")
+    body = ("지난 1시간 새로 결제한 회원:\n" + "\n".join(" · " + e + ("" if h(e) not in owner else " (형님 계정)") for e in new)
+            + f"\n\n지금 이용 중인 실제 손님 결제 회원 {len(real)}명 (형님 시험 계정 제외):\n" + ("\n".join(" · " + e for e in real) or " (없음)"))
 body += f"\n\n{now} 기준 · 일감마켓 결제 알림"
 m = MIMEText(body, "plain", "utf-8")
 m["Subject"] = Header(subj, "utf-8"); m["From"] = formataddr(("일감마켓 결제 알림", FROM)); m["To"] = TO

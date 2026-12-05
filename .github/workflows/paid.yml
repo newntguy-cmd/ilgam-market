@@ -1,0 +1,33 @@
+name: paid-notify
+on:
+  schedule:
+    - cron: "7 * * * *"   # 1시간마다: 새 결제가 있으면 결제 리스트를 형님 메일로
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: paid-notify
+jobs:
+  paid:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 결제 알림 기준 불러오기
+        uses: actions/cache/restore@v4
+        with:
+          path: .paid-seen
+          key: paid-seen-${{ github.run_id }}
+          restore-keys: paid-seen-
+      - name: 새 결제 알림
+        id: paid
+        env:
+          ADMIN_SECRET: ${{ secrets.ADMIN_SECRET }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+        run: python3 tools/notify_paid.py
+      - name: 결제 알림 기준 저장
+        if: steps.paid.outputs.changed == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .paid-seen
+          key: paid-seen-${{ github.run_id }}
