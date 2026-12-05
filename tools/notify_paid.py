@@ -26,7 +26,43 @@ if not (SECRET and os.environ.get("SMTP_USER") and os.environ.get("SMTP_PASS")):
 req = urllib.request.Request(WORKER + "/admin/pro", headers={"X-Admin": SECRET, "User-Agent": "ilgam-market-bot/1.0"})
 with urllib.request.urlopen(req, timeout=30) as r:
     emails = sorted(set(e.strip().lower() for e in (json.loads(r.read().decode("utf-8")).get("emails") or []) if e))
+def orders():
+    """결제 서버에 주문별 목록이 있으면 그걸 씁니다(실결제 1건당 알림 1번). 없으면 None."""
+    try:
+        q = urllib.request.Request(WORKER + "/admin/orders", headers={"X-Admin": SECRET, "User-Agent": "ilgam-market-bot/1.0"})
+        with urllib.request.urlopen(q, timeout=30) as r:
+            d = json.loads(r.read().decode("utf-8"))
+        return d.get("orders") if d.get("ok") else None
+    except Exception:
+        return None
+
+
 h = lambda e: hashlib.sha256((SECRET + ":" + e).encode()).hexdigest()
+OD = os.path.join(os.path.dirname(SEEN), "orders.txt")
+ods = orders()
+if ods is not None:
+    os.makedirs(os.path.dirname(SEEN), exist_ok=True)
+    known = set(open(OD).read().split()) if os.path.exists(OD) else None
+    ownerf = os.path.join(os.path.dirname(SEEN), "owner.txt")
+    owner_h = set(open(ownerf).read().split()) if os.path.exists(ownerf) else set()
+    hh = lambda e: hashlib.sha256((SECRET + ":" + (e or "").lower()).encode()).hexdigest()
+    ids = [o["orderId"] for o in ods]
+    open(OD, "w").write("\n".join(ids))
+    gh = os.environ.get("GITHUB_OUTPUT")
+    newo = [] if known is None else [o for o in ods if o["orderId"] not in known and hh(o["email"]) not in owner_h]
+    if gh: open(gh, "a").write(f"changed={'true' if (known is None or set(ids) != known) else 'false'}\n")
+    print(f"주문 {len(ods)}건, 새 실결제 {len(newo)}건{' (주문 기준 시작)' if known is None else ''}")
+    if not newo: sys.exit(0)
+    KST = timezone(timedelta(hours=9)); PN = {"30": "30일권", "90": "90일권", "180": "180일권", "365": "12개월권"}
+    for o in newo:   # 실결제 1건당 메일 1통
+        t = datetime.fromtimestamp(o["at"] / 1000, KST).strftime("%m월 %d일 %H:%M")
+        mm = MIMEText(f"결제 시각: {t}\n결제자: {o['email']}\n이용권: {PN.get(str(o['plan']), o['plan'])}\n금액: {int(o['amount']):,}원\n수단: {o['method']}\n주문번호: {o['orderId']}\n\n일감마켓 결제 알림", "plain", "utf-8")
+        mm["Subject"] = Header(f"[일감마켓] 실결제 {int(o['amount']):,}원 · {PN.get(str(o['plan']), o['plan'])} · {o['email']}", "utf-8")
+        mm["From"] = formataddr(("일감마켓 결제 알림", FROM)); mm["To"] = TO
+        sm = smtplib.SMTP("smtp.gmail.com", 587, timeout=30); sm.starttls(); sm.login(os.environ["SMTP_USER"], os.environ["SMTP_PASS"]); sm.sendmail(FROM, [TO], mm.as_string()); sm.quit()
+    print("실결제 알림", len(newo), "통")
+    sys.exit(0)
+
 first = not os.path.exists(SEEN)
 seen = set() if first else set(open(SEEN).read().split())
 OWNER = os.path.join(os.path.dirname(SEEN), "owner.txt")   # 형님 본인 시험 결제 계정(2026-12-05 기준 3명)은 손님 수에서 뺍니다

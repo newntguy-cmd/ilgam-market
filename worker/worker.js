@@ -234,6 +234,15 @@ async function admin(req, env, url) {
     } while (cur);
     return J(req, { ok: true, emails: out });
   }
+  if (url.pathname === '/admin/orders') {   // 결제 알림용: 최근 결제 건(주문 하나당 한 줄)
+    const since = Number(url.searchParams.get('since') || 0); const out = []; let cur;
+    do {
+      const l = await env.PRO.list({ prefix: 'order:', cursor: cur }); cur = l.list_complete ? undefined : l.cursor;
+      for (const k of l.keys) { const v = await env.PRO.get(k.name); if (!v) continue; try { const o = JSON.parse(v); if ((o.at || 0) > since) out.push({ orderId: o.orderId, email: o.email || '', amount: o.amount, plan: o.plan, method: o.method || '', at: o.at }); } catch (e) {} }
+    } while (cur);
+    out.sort((a, b) => a.at - b.at);
+    return J(req, { ok: true, orders: out });
+  }
   if (url.pathname === '/admin/count') {
     const c = await env.DB.prepare('SELECT COUNT(*) n FROM contacts').first();
     const u = await env.DB.prepare('SELECT COUNT(*) n FROM users').first();
