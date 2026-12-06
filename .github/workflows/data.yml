@@ -38,6 +38,11 @@ jobs:
           ADMIN_SECRET: ${{ secrets.ADMIN_SECRET }}
         run: python3 tools/push_contacts.py
         continue-on-error: true
+      - name: 뉴스 본문 읽기 도구 준비
+        run: |
+          python3 -m pip install -q --user --break-system-packages pypdf || python3 -m pip install -q --user pypdf || true
+          sudo apt-get install -y -qq poppler-utils >/dev/null 2>&1 || true
+        continue-on-error: true
       - name: 업체별·지역별 전용 페이지·사이트맵 만들기
         run: python3 tools/gen_pages.py
       - name: 연락처 묶음을 공개 파일에서 빼기 (번호는 서버에만 둡니다)
@@ -78,7 +83,7 @@ jobs:
         run: |
           git config user.name "data-bot"
           git config user.email "data-bot@users.noreply.github.com"
-          git add -A data/bf data/public.json data/bids.json data/recent.json data/about.json data/pv.json data/news.json data/today.json news index.html c a o b sitemap.xml 'sitemap-*.xml' robots.txt rss.xml pro.html for
+          git add -A data/bf data/public.json data/bids.json data/recent.json data/about.json data/pv.json data/news.json data/newsb data/today.json news index.html c a o b sitemap.xml 'sitemap-*.xml' robots.txt rss.xml pro.html for
           git diff --cached --quiet || git commit -m "update data"
           git checkout -- . 2>/dev/null || true
           git pull --rebase -X theirs origin main
