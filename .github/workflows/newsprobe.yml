@@ -1,10 +1,12 @@
 name: newsprobe
 on: workflow_dispatch
+permissions: {contents: write}
 jobs:
   p:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/news_probe.py
-      - uses: actions/upload-artifact@v4
-        with: {name: pr, path: /tmp/pr}
+      - run: |
+          cd /tmp/pr && git init -q -b probe && git add -A && git -c user.name=b -c user.email=b@b commit -qm p
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" probe
