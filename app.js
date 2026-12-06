@@ -370,7 +370,7 @@
              : '고른 지역의 새 낙찰을 매일 아침 한 통으로 보내드려요. 여러 지역을 고를 수 있어요.'));
     box.appendChild(l);
     var chips = el('div', 'chips rgchips'); chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', '알림 받을 지역');
-    uniq('rg').filter(function (g) { return g !== '미분류'; }).forEach(function (g) {
+    ['서울', '경기', '인천', '강원', '충북', '충남', '대전', '세종', '전북', '광주·전남', '경북', '대구', '경남', '부산', '울산', '제주'].forEach(function (g) {
       var b = el('button', 'chip', g); b.type = 'button';
       b.setAttribute('aria-pressed', String(RG.indexOf(g) > -1));
       b.addEventListener('click', function () {
@@ -484,6 +484,7 @@
   function uniq(key) {
     var m = {};
     S.items.forEach(function (r) { if (r[key]) m[r[key]] = (m[r[key]] || 0) + 1; });
+    if (key === 'rg') { var RO = ['서울', '경기', '인천', '강원', '충북', '충남', '대전', '세종', '전북', '광주·전남', '경북', '대구', '경남', '부산', '울산', '제주', '미분류']; return RO.filter(function (g) { return m[g]; }).concat(Object.keys(m).filter(function (g) { return RO.indexOf(g) < 0; })); }
     return Object.keys(m).sort(function (a, b) { return m[b] - m[a]; });
   }
 
@@ -511,12 +512,13 @@
     var base = S.items.length ? filtered('region') : [];
     var rc = count(base, function (r) { return r.rg || '미분류'; });
     var all = S.items.length ? filtered('all') : [], rcA = count(all, function (r) { return r.rg || '미분류'; });
-    var regs = Object.keys(rcA).sort(function (a, b) { return a === '서울' ? -1 : b === '서울' ? 1 : a === '미분류' ? 1 : b === '미분류' ? -1 : rcA[b] - rcA[a]; });
+    var RO = ['서울', '경기', '인천', '강원', '충북', '충남', '대전', '세종', '전북', '광주·전남', '경북', '대구', '경남', '부산', '울산', '제주', '미분류'];
+    var regs = RO.filter(function (g) { return g !== '미분류' || rcA[g] != null; }).concat(Object.keys(rcA).filter(function (g) { return RO.indexOf(g) < 0; }));
     var rgItem = function (g) { return { t: g, n: rc[g] || 0, m: rcA[g], on: S.regions.indexOf(g) >= 0, v: g }; };
     chipRow(box, '지역', [{ t: '전체', n: base.length, m: all.length, on: !S.regions.length, v: '' }].concat(regs.filter(function (g) { return g === '서울'; }).map(rgItem), regs.filter(function (g) { return g !== '서울'; }).map(rgItem)), function (it) { S.regions = toggle(S.regions, it.v); });
     if (S.tab === 'st') return;
     var kb = filtered('kind'), kc = count(kb, function (r) { return r.cat; }), kcA = count(all, function (r) { return r.cat; });
-    chipRow(box, '공종', [{ t: '전체', n: kb.length, m: all.length, on: !S.kinds.length, v: '' }].concat(CATORDER.filter(function (c) { return kcA[c] || S.kinds.indexOf(c) >= 0; }).map(function (c) { return { t: c, n: kc[c] || 0, m: kcA[c] || 0, on: S.kinds.indexOf(c) >= 0, v: c }; })), function (it) {
+    chipRow(box, '공종', [{ t: '전체', n: kb.length, m: all.length, on: !S.kinds.length, v: '' }].concat(CATORDER.map(function (c) { return { t: c, n: kc[c] || 0, m: kcA[c] || 0, on: S.kinds.indexOf(c) >= 0, v: c }; })), function (it) {
       if (!it.v) { S.kinds = []; return; }
       S.kinds = toggle(S.kinds, it.v);
     });
@@ -854,6 +856,7 @@
   }
 
   var lastTab = S.tab;
+  function wlCached() { try { var a = JSON.parse(localStorage.getItem('ig_wlrows') || 'null'); return a && a.length ? a : (wlCount() ? null : []); } catch (e) { return null; } }
   function markReady() { if (document.body.classList.contains('rd')) return; requestAnimationFrame(function () { document.body.classList.add('rd'); }); }
   function render() {
     if (lastTab === 'home' && S.tab !== 'home') { document.documentElement.classList.add('ig-seen'); try { sessionStorage.setItem('ig_intro', '1'); } catch (e) {} }
@@ -861,11 +864,12 @@
     syncGnb(); renderChips(); renderAcc();
     document.body.classList.toggle('ph', S.tab === 'home'); document.body.setAttribute('data-tab', S.tab);
     if (S.tab === 'home') { markReady(); return; }
-    if (S.partial && (['win'].indexOf(S.tab) < 0 || S.period === 'all' || S.q.trim())) {   // 최근 7일치로는 부족한 화면: 전체가 올 때까지 잠깐 기다립니다
+    var wlc = S.tab === 'wl' && S.partial ? wlCached() : null;
+    if (S.partial && !wlc && (['win'].indexOf(S.tab) < 0 || S.period === 'all' || S.q.trim())) {   // 최근 7일치로는 부족한 화면: 전체가 올 때까지 잠깐 기다립니다
       pendingRender = true; loadFull();
       var bd = $('board'); if (!bd.querySelector('.ld')) { bd.textContent = ''; bd.appendChild(el('div', 'soon ld', '낙찰 데이터를 불러오는 중이에요')); } return;
     }
-    if (S.items.length) markReady();
+    if (S.items.length || wlc) markReady();
     var tab = TABS.filter(function (t) { return t.id === S.tab; })[0];
     var board = $('board');
     $('title').textContent = tab.id === 'win' || tab.id === 'co' ? '낙찰정보' : tab.label;
@@ -886,6 +890,8 @@
       $('fPeriod').hidden = true;
       $('regionChips').hidden = true; $('fSort').hidden = true;
       var wlist = S.items.filter(function (r) { return WL[r.co]; });
+      if (wlc) { pendingRender = true; loadFull(); var seenId = {}; wlist.forEach(function (r) { seenId[r.id] = 1; }); wlc.forEach(function (r) { if (WL[r.co] && !seenId[r.id]) wlist.push(r); }); }
+      else if (!S.partial) { try { localStorage.setItem('ig_wlrows', JSON.stringify(wlist.slice(0, 400))); } catch (e) {} }
       wlist.sort(function (a, b) { return b.d < a.d ? -1 : b.d > a.d ? 1 : 0; });
       var seenBefore = JSON.stringify(WL);
       var cn = renderCo(wlist, true);
@@ -894,8 +900,7 @@
       $('meta').textContent = wlCount() ? '관심업체 ' + wlCount() + '곳' + (window.IGAUTH && window.IGAUTH.user ? '' : ' · 이 기기에 저장돼요') : '';
       $('title').textContent = '관심업체';
       // 이번에 보여 준 낙찰은 확인한 것으로 기록합니다 (다음 방문부터 NEW가 사라집니다)
-      Object.keys(WL).forEach(function (k) { WL[k].seen = S.maxD; });
-      if (JSON.stringify(WL) !== seenBefore) wlSave();
+      if (!S.partial && S.maxD) { Object.keys(WL).forEach(function (k) { WL[k].seen = S.maxD; }); if (JSON.stringify(WL) !== seenBefore) wlSave(); }
       return;
     }
     $('regionChips').hidden = false; $('fSort').hidden = false; $('dl').hidden = false;
@@ -1017,6 +1022,7 @@
     return fullP;
   }
   function startData() {
+    if (S.tab === 'wl' && wlCached()) { S.partial = true; render(); }
     // 먼저 최근 8일치(가벼운 파일)로 바로 보여 줍니다.
     fetch(RECENT_URL, { cache: 'no-cache' }).then(function (r) {
       if (!r.ok) throw new Error(r.status); return r.json();
