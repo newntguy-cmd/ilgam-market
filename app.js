@@ -18,6 +18,23 @@
 
   var HT = (location.hash || '').slice(1);
   if (['home', 'win', 'co', 'wl', 'bid', 'con'].indexOf(HT) > -1) S.tab = HT;
+  // 메뉴를 옮길 때마다 기록을 남겨, 브라우저 '뒤로'가 사이트를 떠나지 않고 직전 화면(스크롤 위치 포함)으로 돌아가게 합니다.
+  try { history.scrollRestoration = 'manual'; history.replaceState({ tab: S.tab, y: 0 }, ''); } catch (e) {}
+  function goHist(tab) {
+    try {
+      var st = history.state || {};
+      if (st.tab === tab) return;
+      history.replaceState({ tab: st.tab || 'home', y: window.scrollY }, '');
+      history.pushState({ tab: tab, y: 0 }, '', tab === 'home' ? location.pathname : '#' + tab);
+    } catch (e) {}
+  }
+  window.addEventListener('popstate', function (e) {
+    var st = e.state; if (!st || !st.tab) return;
+    if (st.tab === S.tab) return;
+    S.tab = st.tab; S.shown = PAGE;
+    if (typeof render === 'function') render();
+    var y = st.y || 0; [0, 60, 250].forEach(function (t) { setTimeout(function () { window.scrollTo(0, y); }, t); });
+  });
 
   // 관심업체: 이 기기에 저장합니다. { 업체명: { b: 사업자번호, seen: 마지막으로 확인한 낙찰일 } }
   var WL = {};
@@ -306,7 +323,7 @@
     var m = el('div', 'menu'); m.hidden = true;
     m.appendChild(el('div', 'em', A.user.email));
     var w = el('button', null, '★ 내 관심업체'); w.type = 'button';
-    w.addEventListener('click', function () { m.hidden = true; S.tab = 'wl'; try { history.replaceState(null, '', '#wl'); } catch (e) {} render(); });
+    w.addEventListener('click', function () { m.hidden = true; S.tab = 'wl'; goHist('wl'); render(); });
     var o = el('button', null, '로그아웃'); o.type = 'button'; o.addEventListener('click', function () { m.hidden = true; A.logout(); });
     var pl = '일감 마스터 이용권 · 결제 내역'; try { if (ME && ME.tier === 'pro' && ME.until) { var ud = new Date(ME.until); pl = '일감 마스터 · ' + (ud.getMonth() + 1) + '월 ' + ud.getDate() + '일까지'; } } catch (e) {}
     var pr = el('button', null, pl); pr.type = 'button'; pr.addEventListener('click', function () { location.href = 'pro.html'; });
@@ -421,7 +438,7 @@
         if (t.id === 'wl') { b.textContent = '관심업체'; if (wlCount()) b.appendChild(el('i', 'cnt', String(wlCount()))); }
         b.type = 'button';
         b.setAttribute('aria-current', String(S.tab === t.id || (t.id === 'win' && S.tab === 'co')));
-        b.addEventListener('click', function () { var was = S.tab; S.tab = t.id; S.shown = PAGE; try { history.replaceState(null, '', '#' + t.id); } catch (e) {} render(); if (was === 'home' || t.id === 'home') window.scrollTo(0, 0); });
+        b.addEventListener('click', function () { var was = S.tab; S.tab = t.id; S.shown = PAGE; goHist(t.id); render(); if (was === 'home' || t.id === 'home') window.scrollTo(0, 0); });
       }
       
       b.setAttribute('data-tab', t.id);
@@ -713,7 +730,7 @@
         em.appendChild(el('b', null, '아직 담은 업체가 없어요.'));
         em.appendChild(el('p', null, '업체 이름 옆의 ☆를 누르면 여기에 모여요. 새 낙찰이 생기면 NEW로 알려 드려요.'));
         var go = el('button', 'btn', '낙찰 업체 둘러보기'); go.type = 'button';
-        go.addEventListener('click', function () { S.tab = 'co'; S.shown = PAGE; try { history.replaceState(null, '', '#co'); } catch (e) {} render(); });
+        go.addEventListener('click', function () { S.tab = 'co'; S.shown = PAGE; goHist('co'); render(); });
         em.appendChild(go);
       } else em.appendChild(el('b', null, '조건에 맞는 업체가 없어요.'));
       board.appendChild(em); return 0;
@@ -820,7 +837,7 @@
       return Object.keys(m).map(function (k) { m[k].rank = true; return m[k]; }).sort(function (a, b2) { return b2.v - a.v; }).slice(0, 10);
     }
     var tc = scard('낙찰 업체 TOP 10', '낙찰 금액 합계 기준입니다. 눌러서 업체 정보를 봅니다.');
-    tc.appendChild(hbars(agg('co', function (r) { return r.co; }), function (r) { return money(r.v) + ' · ' + r.n + '건'; }, function (r) { S.tab = 'co'; S.q = r.k; S.openCo = r.k; S.period = 'all'; S.shown = PAGE; $('fQ').value = r.k; try { history.replaceState(null, '', '#co'); } catch (e) {} render(); }));
+    tc.appendChild(hbars(agg('co', function (r) { return r.co; }), function (r) { return money(r.v) + ' · ' + r.n + '건'; }, function (r) { S.tab = 'co'; S.q = r.k; S.openCo = r.k; S.period = 'all'; S.shown = PAGE; $('fQ').value = r.k; goHist('co'); render(); }));
     colR.appendChild(tc);
     var td = scard('공사를 많이 내는 발주처 TOP 10', '낙찰 금액 합계 기준입니다.');
     td.appendChild(hbars(agg('dm', function (r) { return r.dm; }), function (r) { return money(r.v) + ' · ' + r.n + '건'; }));
@@ -969,13 +986,13 @@
     var t = e.target.closest && e.target.closest('[data-act]'); if (!t) return;
     var act = t.getAttribute('data-act');
     if (act === 'join') { openLogin('signup'); return; }
-    if (act.indexOf('tab:') === 0) { S.tab = act.slice(4); S.shown = PAGE; try { history.replaceState(null, '', '#' + S.tab); } catch (x) {} render(); window.scrollTo(0, 0); }
+    if (act.indexOf('tab:') === 0) { S.tab = act.slice(4); S.shown = PAGE; goHist(S.tab); render(); window.scrollTo(0, 0); }
   });
   document.querySelector('.brand').addEventListener('click', function (e) {
     e.preventDefault();
     S.tab = 'home'; S.regions = []; S.kinds = []; S.amts = []; S.q = ''; S.sort = 'd'; S.period = 'd3'; S.shown = PAGE;
     $('fRegion').value = '전체'; $('fKind').value = '전체'; $('fQ').value = ''; $('fSort').value = 'd'; $('fPeriod').value = 'd3';
-    try { history.replaceState(null, '', location.pathname); } catch (x) {}
+    goHist('home');
     render(); window.scrollTo(0, 0);
   });
 
