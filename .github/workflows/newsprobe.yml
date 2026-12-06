@@ -5,4 +5,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: which pdftotext || true; python3 tools/news_probe.py
+      - run: python3 tools/news_probe.py
+      - uses: actions/upload-artifact@v4
+        with: {name: pr, path: /tmp/pr}
