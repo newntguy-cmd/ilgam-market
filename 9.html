@@ -1,0 +1,1685 @@
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<!--[if IE 8]> <html lang="ko" class="ie8"> <![endif]-->
+<!--[if IE 9]> <html lang="ko" class="ie9"> <![endif]-->
+<!--[if !IE]><!--> <html lang="ko"> <!--<![endif]-->
+<head>
+	<title>입찰안내 - 전체
+	</title>
+	<meta charset="utf-8">
+	
+	<!--<meta name="description" content="">
+	<meta name="author" content="">	-->
+	<meta name="format-detection" content="telephone=no" />
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+	<meta http-equiv='X-UA-Compatible' content='IE=edge' />
+
+	
+	<link rel="apple-touch-icon" href="/html/images/main/favicon.ico" />
+	<link rel="shortcut icon" href="/html/images/main/favicon.ico" />
+	
+	<!--[if lte IE 10]>
+	<link rel="stylesheet" type="text/css" href="/css/www2019/main_ie10.css" />
+	<![endif]-->
+
+	
+	<!-- Google tag (gtag.js) -->
+	<script async src="https://www.googletagmanager.com/gtag/js?id=G-48QM7S5BVX"></script>
+	<script>
+	  window.dataLayer = window.dataLayer || [];
+	  function gtag(){dataLayer.push(arguments);}
+	  gtag('js', new Date());
+
+	  gtag('config', 'G-48QM7S5BVX');
+	</script>
+	<script type="text/javascript" src="/creator_resource/js/jquery.js"></script>
+	<script type="text/javascript" src="/portal/js/json2.js"></script>
+	<script type="text/javascript" src="/portal/js/mltmbp-common.js"></script>
+	<script type="text/javascript" src="/portal/js/mltmbp-jqcommon.js"></script>
+	<script type="text/javascript" src="/portal/js/mltmbp-dateutil.js"></script>
+	<script type="text/javascript" src="/portal/js/mltmbp-portal-search.js"></script><!-- 검색 -->
+	<script type="text/javascript" src="/portal/js/mltmbp-portal-send_socialmedia.js?d=20160512"></script><!-- 소셜미디어로 보내기 공통 함수 -->
+	
+	<script type="text/javascript" src="/js/lcms1.js"></script>
+	<script type="text/javascript" src="/LCMS/js/dg_calendar.js"></script>
+	<script type="text/javascript" src="/LCMS/js/calendar.js"></script>
+	<script type="text/javascript" src="/js/law.js"></script>
+	<script type="text/javascript" src="/js/common_v2013.js?d=20160106-1041"></script>
+	
+	
+	<!-- 신규추가 -- 2019.10.21 -->
+	<script type="text/javascript" src="/main2018/mltm.js"></script>
+	<script type="text/javascript" src="/search/js/search.js"></script>
+
+	<script type="text/javascript" src="/js/www2023/jquery-1.11.3.min.js"></script>	
+	<link rel="stylesheet" href="/css/www2024/css2024/import.css" />
+	<link rel="stylesheet" type="text/css" href="/css/www2023/style.css" />
+	<link rel="stylesheet" type="text/css" href="/css/www2023/layout.css" />
+	
+	<link rel="stylesheet" href="/css/www2024/js2024/swiper/swiper.css" />
+	<link rel="stylesheet" href="/css/www2024/css2024/import.css" />
+    <link rel="stylesheet" href="/css/www2026/krds_tokens.css" />
+    <link rel="stylesheet" href="/css/www2026/KRDS_style.css" />
+    
+    <script type="text/javascript" src="/js/www2024/js2024/common.js"></script>
+    <script type="text/javascript" src="/js/www2024/js2024/layout.js"></script>
+    <script type="text/javascript" src="/js/www2024/js2024/utill.js"></script>
+    <script type="text/javascript" src="/js/www2024/js2024/main.js"></script>
+    <script type="text/javascript" src="/js/www2024/js2024/jquery.easing.1.3.min.js"></script>
+    <script type="text/javascript" src="/js/www2024/js2024/swiper/swiper.min.js"></script>
+	
+	
+	<script type="text/javascript" src="/js/www2023/search.js"></script>
+
+	<script type="text/javascript" src="/portal/js/jq-plugins/jquery.cookie.js" ></script>
+	<script type="text/javascript" src="/js/www2023/jquery.rwdImageMaps.min.js"></script>
+	<script type="text/javascript" src="/js/www2026/KRDS_script.js"></script>
+
+	<script type="text/javascript">
+	//<![CDATA[
+	//var _MLTMBP_HOSTNAME = window.location.hostname; //(예) 127.0.0.1 or www.mltm.go.kr
+	//var _MLTMBP_COOKIE_NAME	= "mltmbp_portal";
+	//var _MLTMBP_COOKIE_OPTIONS = { expires: 7, path: '/', domain: _MLTMBP_HOSTNAME, secure: false };
+	//xmlDoc = importXML("/xml/www.xml");
+	
+	function showConfirm2() {
+		
+			//if(confirm('실명인증 후, 글 등록이 가능합니다.\n실명인증 페이지로 이동하시겠습니까?')){
+				location.href='/USR/LOGN/m_114/FRM.jsp?flag=3&amp;rtUrl='+ document.authFrm.rtUrl.value;
+			//}
+		
+	}
+	
+	//페이지가 로드될 때 jquery 초기화 함수 호출함.
+	//웹호환성 수정 : 2013.10.18. 김민정
+	function init()
+	{
+		//#1. 상단메뉴바 우측 '자주가는메뉴' 관련
+		//initFavMenuFromCookie();
+		//setFavmenuConfigDialog();
+	
+		//#2. 통합검색 초기화
+		initSearch();
+	
+		//#3. 우측하단 '오늘본 메뉴' 초기화
+		//displayRecentMenuFromCookie(); //@modified tail.inc.jsp 에서 html 렌더링하여 표시(2009-12-16)
+		//addRecentMenu();
+	
+		//#4. 하단 인증서 초기화
+		//initCertificateMarks();
+	
+		//날씨정보를 5초마다 갱신
+		//$("#weatherList").everyTime(5000, function(i) {
+		//	rotateWeather(); //@see -misc
+		//});
+	
+		//화면 확대,     축소 초기화
+		//zoomInit();
+	
+		//국민신문고 화면깨짐 방지 스크립트
+		//epeople_resize();
+	
+		//소셜미디어 보내기 초기화
+		initSendSocialMedia();
+	}
+	
+	
+	// https > http 처리
+	/*
+	if ( ( $(location).attr("href").indexOf('USR/NEWS/m_71/dtl.jsp' ) > 0 ) || ( $(location).attr("href").indexOf('USR/NEWS/m_72/dtl.jsp' ) > 0 ) || ( $(location).attr("href").indexOf('USR/law/m_46/dtl.jsp' ) > 0 ) || ( $(location).attr("href").indexOf('USR/BORD0201/m_34879/DTL.jsp' ) > 0 ) || ( $(location).attr("href").indexOf('USR/BORD0201/m_34722/DTL.jsp' ) > 0 ) || ( $(location).attr("href").indexOf('USR/I0204/m_45/dtl.jsp' ) > 0 ) || ( $(location).attr("href").indexOf('USR/WPGE0201/m_36367/DTL.jsp' ) > 0 )  || ( $(location).attr("href").indexOf('USR/policyData/m_34681/dtl.jsp' ) > 0 )  || ( $(location).attr("href").indexOf('USR/budget/m_90/lst.jsp' ) > 0 )  || ( $(location).attr("href").indexOf('USR/cmit/m_1146/dtl.jsp' ) > 0 ) ) {
+		//alert($(location).attr("href"));
+		if (window.location.protocol != "http:") {
+		    window.location.href = "http:" + window.location.href.substring(window.location.protocol.length);
+		}
+	} */
+	$(document).ready(function(){
+		
+		
+		var $chilrens = $('.file').children('span');
+		for (var i = 0 ; i < $chilrens.length ; i++) {
+			
+			
+			$chilrens.eq(i).children('a').children('img').removeAttr('width');
+			$chilrens.eq(i).children('a').children('img').removeAttr('height');
+			
+			var htm2 = $chilrens.eq(i).children('.attach_viewer').html();
+			$chilrens.eq(i).children('.attach_viewer').remove();
+			
+			
+			var htm3 = $chilrens.eq(i).children('a').children('img').attr('src');
+			if(htm3 == null){
+			    htm3 = $chilrens.eq(i).children('a').children('i').children('img').attr('src');
+			}
+			htm3 = htm3.replace("/dev/board/images/", "/images/www2019/board/");
+			$chilrens.eq(i).children('a').children('img').remove();
+			
+			var tmpAlt = 'alt="첨부문서"' ;
+			if (htm3.indexOf('hwp')>0) tmpAlt = 'alt="hwp"' ;
+			if (htm3.indexOf('pdf')>0) tmpAlt = 'alt="pdf"' ;
+			if (htm3.indexOf('xls')>0) tmpAlt = 'alt="xls"' ;
+			
+			$chilrens.eq(i).children('a').append(
+				'<i><img src="' + htm3 + '" '+ tmpAlt +' /></i>'
+			);
+
+			var htm = $chilrens.eq(i).html();
+		
+			htm = htm.replace("/dev/board/images/", "/images/www2019/board/");
+			
+			if (typeof htm2 == "undefined" || htm2 == null || htm2 == "")
+				htm = htm ;
+			else 
+				htm = htm + htm2 ;
+			
+			
+			$chilrens.eq(i).html(htm);
+		
+			$chilrens.eq(i).children('a').eq(1).addClass("icon_docu");
+			$chilrens.eq(i).children('a').eq(1).children('img').remove();
+			$chilrens.eq(i).children('a').eq(1).text("바로보기");
+		}
+		
+		$chilrens = $('.bd_pagination').children('li');
+		var tmpPageStr = "";
+		//alert($chilrens.length);
+		
+		
+		for (var i = 0 ; i < $chilrens.length ; i++) {
+			
+			var tmpHref ;
+			if ( $chilrens.eq(i).children('a').attr("href") ) {
+				tmpHref = $chilrens.eq(i).children('a').attr("href") ;
+			} else {
+				tmpHref = "#" ;
+			}
+			
+			
+			if (i==0) {
+				tmpPageStr += "<a href='" + tmpHref + "' class='direction first'>처음으로</a>";
+			} else if (i==1) {
+				tmpPageStr += "<a href='" + tmpHref + "' class='direction prev'>이전페이지</a>";
+			} else if (i == ($chilrens.length-2) ) {
+				tmpPageStr += "<a href='" + tmpHref + "' class='direction next'>다음페이지</a>";
+			} else if (i == ($chilrens.length-1) ) {
+				tmpPageStr += "<a href='" + tmpHref + "' class='direction last'>마지막으로</a>";
+			} else {
+			
+				if ( $chilrens.eq(i).attr("class")=="select" ) {
+					tmpPageStr += "<strong>"+$chilrens.eq(i).children('a').text()+"</strong>";
+				} else {
+			
+					if ( $chilrens.eq(i).children('a').attr("href") ) {
+						//tmpPageStr += "<a href='" + $chilrens.eq(i).children('a').attr("href") + "'>"+(i-1)+"</a>";
+						tmpPageStr += "<a href='" + $chilrens.eq(i).children('a').attr("href") + "'>"+$chilrens.eq(i).children('a').text()+"</a>";
+					} else {
+						//tmpPageStr += "<strong>"+(i-1)+"</strong>";
+						tmpPageStr += $chilrens.eq(i).children('span').html() ;
+					}
+				}
+			}
+			if ( i == ($chilrens.length-1) ) {
+				$('.bd_pagination').html(tmpPageStr);
+			}
+		}
+
+	});
+	//]]>
+	</script>	
+</head>
+<body onload="init();">
+
+<div class="skiptoContent">
+	<a href="#cont-body">본문 바로가기</a>
+</div>
+
+<!-- wrap s -->
+<div id="wrap" class="wrap">
+	<!-- header -->
+	
+
+
+<script>
+/*
+if (document.location.protocol == 'https:') {
+        document.location.href = document.location.href.replace('https:', 'http:');
+ }
+*/
+window.addEventListener("keydown", function (event){
+	if(event.keyCode == 9) {
+		$("#gnb").removeClass("fixed");
+	}
+});
+
+function enterkey(){
+	if(window.event.keyCode == 13){
+	location.href='/portal.do';
+	}
+}
+</script>
+<div class="krds_wrapper">
+	<header id="krds_header">
+	    <div class="krds_header_banner">
+	        <div class="krds_inner">
+	            <div class="krds_gov_id">
+	                <img src="/images/www2026/eg_logo.png" alt="정부 로고">
+	                <span>이 누리집은 대한민국 공식 전자정부 누리집입니다.</span>
+	            </div>
+	        </div>
+	    </div>
+	
+	    <div class="krds_header_mid">
+	        <div class="krds_inner">
+	            <!-- Left: Logo -->
+	            <h1 class="krds_logo">
+	                <a href="/portal.do">
+	                    <picture>
+	                        <source media="(max-width: 768px)" srcset="/images/www2026/logo.png">
+	                        <img src="/images/www2026/logo.png" alt="국토교통부 Ministry of Land, Infrastructure and Transport">
+	                    </picture>
+	                </a>
+	            </h1>
+	
+	            <!-- Right: Utilities & Tools -->
+	            <div class="krds_mid_right">
+	                <!-- 2-1: Utils & SNS -->
+	                <div class="krds_mid_row1">
+	                    <div class="krds_util_menu">
+	                        <!-- Rendered by KRDS_script.js (Children/Youth, English) -->
+	                    </div>
+	                    <div class="krds_pc_sns krds_sns_dropdown">
+	                        <button type="button" class="krds_btn_sns_toggle" title="소셜 메뉴 바로가기 펼치기">소셜 메뉴 바로가기</button>
+	                        <div class="krds_sns_list">
+	                            <ul>
+	                                <li>
+	                                	<a href="https://www.youtube.com/korealand" target="_blank" rel="noopener noreferrer" title="새 창">
+	                                		<img src="/images/www2026/icon/ico_youtube.svg" alt="유튜브"> 
+	                                		<span>유튜브</span>
+	                                	</a>
+	                                </li>
+	                                <li>
+	                                	<a href="https://www.instagram.com/molit.go.kr/" target="_blank" rel="noopener noreferrer" title="새창">
+	                                 	<img src="/images/www2026/icon/ico_instagram.svg" alt="인스타그램">
+	                                     <span>인스타그램</span>
+	                                    </a>
+	                                </li>
+	                                <li>
+	                                	<a href="https://blog.naver.com/mltmkr" target="_blank" rel="noopener noreferrer" title="새 창">
+	                                		<img src="/images/www2026/icon/ico_blog.svg" alt="블로그"> 
+	                                		<span>블로그</span>
+	                                	</a>
+	                                </li>
+	                                <li>
+	                                	<a href="https://www.facebook.com/landkorea" target="_blank" rel="noopener noreferrer" title="새 창">
+	                                		<img src="/images/www2026/icon/ico_facebook.svg" alt="페이스북">
+	                                        <span>페이스북</span>
+	                                    </a>
+	                                </li>
+	                                <li>
+	                                	<a href="https://twitter.com/korea_land" target="_blank" rel="noopener noreferrer" title="새 창">
+	                                 	<img src="/images/www2026/icon/ico_sns_x.svg" alt="X"> 
+	                                 	<span>X</span>
+	                                	</a>
+	                                </li>
+	                                <li>
+	                                	<a href="https://story.kakao.com/ch/molit" target="_blank" rel="noopener noreferrer" title="새 창">
+	                                		<img src="/images/www2026/icon/ico_kakao.svg" alt="카카오스토리">
+	                                        <span>카카오스토리</span>
+	                                    </a>
+	                                </li>
+	                            </ul>
+	                        </div>
+	                    </div>
+	                </div>
+	
+	                <!-- 2-2: Search & Sitemap -->
+	                <div class="krds_mid_row2">
+	                    <button type="button" class="krds_btn_search" title="통합검색">
+	                        <img src="/images/www2026/icon/ico_sch.svg" alt="통합검색" style="width: 24px; height: 24px;">
+	                        <span>통합검색</span>
+	                    </button>
+	                    <button type="button" class="krds_btn_allmenu" title="전체메뉴">
+	                        <img src="/images/www2026/icon/ico_all.svg" alt="전체메뉴" style="width: 24px; height: 24px;">
+	                        <span>전체메뉴</span>
+	                    </button>
+	                </div>
+	                <div class="krds_modal_search_wrap" id="krds_modalSearch" aria-hidden="true" style="display: none;" tabindex="-1">
+					    <button type="button" class="krds_btn_search_close" aria-label="닫기">
+					        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="1.5">
+					            <path d="M18 6L6 18M6 6l12 12"></path>
+					        </svg>
+					    </button>
+					    <div class="krds_search_inner">
+					        <label for="krds_globalSearch" class="krds_search_label">검색어를 입력해주세요</label>
+					        <div class="krds_search_input_box">
+					            <input type="text" name="searchWord" title="검색어를 입력하세요" id="krds_globalSearch" class="krds_search_input" style="ime-mode:active;" placeholder="검색어를 입력해주세요." onkeypress="return searchWordKeyPress(event);">
+					            <!-- X Clear Button (Hidden by default) -->
+					            <button type="button" class="krds_btn_search_clear" id="krds_btnSearchClear" aria-label="검색어 지우기">
+					                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2">
+					                    <path d="M18 6L6 18M6 6l12 12"></path>
+					                </svg>
+					            </button>
+					            <button type="button" onclick="searchSubmit();" class="krds_btn_search_submit" aria-label="검색">
+					                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+					                    <circle cx="11" cy="11" r="8"></circle>
+					                    <path d="M21 21L16.65 16.65"></path>
+					                </svg>
+					            </button>
+					        </div>
+					    </div>
+					</div>
+	            </div>
+	        </div>
+	    </div>
+	
+	    <!-- 3. Bottom Area (GNB) -->
+	    <div class="krds_header_bot">
+	        <div class="krds_inner">
+	            <nav class="krds_gnb_wrap">
+	                <ul class="krds_gnb">
+	                    <!-- Dynamic Content Rendered by KRDS_script.js -->
+	                </ul>
+	            </nav>
+	        </div>
+	    </div>
+	</header>
+
+	<div class="krds_mobile_menu_wrap" id="krds_mobileMenu">
+	    <div class="krds_mobile_menu_container">
+	        <div class="krds_m_header">
+	            <h2 class="krds_m_logo"><img src="/images/www2026/logo.png" alt="국토교통부"></h2>
+	            <button type="button" class="krds_btn_close" id="krds_btnCloseMenu">✕<span
+	                    class="blind">닫기</span></button>
+	        </div>
+	
+	        <div class="krds_m_util">
+	            <div class="krds_m_util_links">
+	                <!-- Rendered by KRDS_script.js -->
+	            </div>
+	            <div class="krds_m_sns krds_sns_dropdown">
+	                <button type="button" class="krds_btn_sns_toggle" title="소셜 메뉴 바로가기 펼치기">소셜 메뉴 바로가기</button>
+	                <div class="krds_sns_list">
+	                    <ul>
+	                        <li>
+	                        	<a href="https://www.youtube.com/korealand" target="_blank" title="새 창">
+	                        		<img src="/images/www2026/icon/ico_youtube.svg" alt="유튜브"> 
+	                        		<span>유튜브</span>
+	                        	</a>
+	                        </li>
+	                        <li>
+	                        	<a href="https://www.instagram.com/molit.go.kr/" target="_blank" title="새창">
+	                        		<img src="/images/www2026/icon/ico_instagram.svg" alt="인스타그램"> 
+	                        		<span>인스타그램</span>
+	                        	</a>
+	                        </li>
+	                        <li>
+	                        	<a href="https://blog.naver.com/mltmkr" target="_blank" title="새 창">
+	                        		<img src="/images/www2026/icon/ico_blog.svg" alt="블로그"> 
+	                        		<span>블로그</span>
+	                        	</a>
+	                        </li>
+	                        <li>
+	                        	<a href="https://www.facebook.com/landkorea" target="_blank" title="새 창">
+	                        		<img src="/images/www2026/icon/ico_facebook.svg" alt="페이스북"> 
+	                        		<span>페이스북</span>
+	                        	</a>
+	                        </li>
+	                        <li>
+	                        	<a href="https://twitter.com/korea_land" target="_blank" title="새 창">
+	                        		<img src="/images/www2026/icon/ico_sns_x.svg" alt="X"> 
+	                        		<span>X (twitter)</span>
+	                        	</a>
+	                        </li>
+	                        <li>
+	                        	<a href="https://story.kakao.com/ch/molit" target="_blank" title="새 창">
+	                        		<img src="/images/www2026/icon/ico_kakao.svg" alt="카카오스토리"> 
+	                        		<span>카카오스토리</span>
+	                        	</a>
+	                        </li>
+	                    </ul>
+	                </div>
+	            </div>
+	        </div>
+	
+	        <nav class="krds_m_gnb_area">
+	            <!-- Dynamic Content Rendered by KRDS_script.js -->
+	        </nav>
+	    </div>
+	</div>	
+						
+<script type="text/javascript">
+function escapeHtml(str) {
+    if (typeof str !== 'string') {
+		return str;
+    }
+
+    const entityMap = {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#x27;',
+      '/': '&#x2F;'
+    };
+
+    // &, <, >, ", ', / 문자를 글로벌(/g)로 찾아 치환
+    return str.replace(/[&<>"'/]/g, (match) => entityMap[match]);
+}
+function searchSubmit() {
+    var searchWord = escapeHtml(document.getElementById('krds_globalSearch').value);
+    var searchType = '통합검색';
+
+    // URL 생성
+    var searchUrl = '/search/search2023.jsp?search_type=' 
+                    + encodeURIComponent(searchType)
+                    + '&searchWord=' + encodeURIComponent(searchWord)
+                    + '&query=' + encodeURIComponent(searchWord)
+                    + '&ADM_NM=';
+
+    // 새로운 URL로 이동
+    window.location.href = searchUrl;
+}
+
+function searchWordKeyPress(event) {
+    if (event.key === 'Enter') {
+        searchSubmit();
+        return false;
+    }
+    return true;
+}
+</script>
+		<!-- //header -->
+	<!-- //header -->
+	
+	<!-- sub visual common -->
+	<div class="wrap-visual-sub"></div>
+	<!-- //sub visual common -->
+	
+	<!-- container -->
+	<section id="wrap-container">
+		<!-- remote -->
+		<div class="wrap-remote">
+
+<!-- Gnb 현재 메뉴 -->
+		<script type="text/javascript">
+			$('#gnb .depth1 > li:nth-child(1) > a').addClass('on');
+		</script>
+
+
+			<h2 class="remote-tit"><i>뉴스·소식</i></h2>
+			<nav class="wrap-snb">
+				<ul class="snb">
+				
+
+							<!-- 1단계 메뉴 -->
+							
+							<li class="" aria-expanded="false">
+							
+								<a href="#left" >
+									<i>보도자료</i>
+								</a>	
+					
+							
+							
+							<!-- 2단계 메뉴 -->
+							<ul style="display:none">
+
+														
+									<li
+									
+									>
+									
+									
+									<a href="
+									
+										/USR/NEWS/m_71/lst.jsp?cate=1"
+									
+									
+									
+										>
+									
+										<i>
+											전체
+										</i>
+									</a>								
+								</li>
+																
+									<li
+									
+									>
+									
+									
+									<a href="
+									
+									/USR/NEWS/m_71/lst.jsp?search_section=p_sec_9"
+									
+									
+									
+										>
+									
+										<i>
+											국토도시
+										</i>
+									</a>								
+								</li>
+																
+									<li
+									
+									>
+									
+									
+									<a href="
+									
+									/USR/NEWS/m_71/lst.jsp?search_section=p_sec_2"
+									
+									
+									
+										>
+									
+										<i>
+											주택토지
+										</i>
+									</a>								
+								</li>
+																
+									<li
+									
+									>
+									
+									
+									<a href="
+									
+									/USR/NEWS/m_71/lst.jsp?search_section=p_sec_3"
+									
+									
+									
+										>
+									
+										<i>
+											건설
+										</i>
+									</a>								
+								</li>
+																
+									<li
+									
+									>
+									
+									
+									<a href="
+									
+									/USR/NEWS/m_71/lst.jsp?search_section=p_sec_5"
+									
+									
+									
+										>
+									
+										<i>
+											교통물류
+										</i>
+									</a>								
+								</li>
+																
+									<li
+									
+									>
+									
+									
+									<a href="
+									
+									/USR/NEWS/m_71/lst.jsp?search_section=p_sec_7"
+									
+									
+									
+										>
+									
+										<i>
+											항공
+										</i>
+									</a>								
+								</li>
+																
+									<li
+									
+									>
+									
+									
+									<a href="
+									
+									/USR/NEWS/m_71/lst.jsp?search_section=p_sec_12"
+									
+									
+									
+										>
+									
+										<i>
+											모빌리티자동차
+										</i>
+									</a>								
+								</li>
+																
+									<li
+									
+									>
+									
+									
+									<a href="
+									
+									/USR/NEWS/m_71/lst.jsp?search_section=p_sec_4"
+									
+									
+									
+										>
+									
+										<i>
+											도로철도
+										</i>
+									</a>								
+								</li>
+																
+									<li
+									
+									>
+									
+									
+									<a href="
+									
+									/USR/NEWS/m_71/lst.jsp?search_section=p_sec_1"
+									
+									
+									
+										>
+									
+										<i>
+											일반
+										</i>
+									</a>								
+								</li>
+								
+						</ul>
+
+					</li>
+
+
+							<!-- 1단계 메뉴 -->
+							
+							<li class="" aria-expanded="false">
+							
+								<a href="#left" >
+									<i>참고 · 설명자료</i>
+								</a>	
+					
+							
+							
+							<!-- 2단계 메뉴 -->
+							<ul style="display:none">
+
+														
+									<li
+									
+									>
+									
+									
+									<a href="
+									
+										/USR/NEWS/m_72/lst.jsp?cate=2"
+									
+									
+									
+										>
+									
+										<i>
+											전체
+										</i>
+									</a>								
+								</li>
+																
+									<li
+									
+									>
+									
+									
+									<a href="
+									
+									/USR/NEWS/m_72/lst.jsp?search_section=p_sec_9"
+									
+									
+									
+										>
+									
+										<i>
+											국토도시
+										</i>
+									</a>								
+								</li>
+																
+									<li
+									
+									>
+									
+									
+									<a href="
+									
+									/USR/NEWS/m_72/lst.jsp?search_section=p_sec_2"
+									
+									
+									
+										>
+									
+										<i>
+											주택토지
+										</i>
+									</a>								
+								</li>
+																
+									<li
+									
+									>
+									
+									
+									<a href="
+									
+									/USR/NEWS/m_72/lst.jsp?search_section=p_sec_3"
+									
+									
+									
+										>
+									
+										<i>
+											건설
+										</i>
+									</a>								
+								</li>
+																
+									<li
+									
+									>
+									
+									
+									<a href="
+									
+									/USR/NEWS/m_72/lst.jsp?search_section=p_sec_5"
+									
+									
+									
+										>
+									
+										<i>
+											교통물류
+										</i>
+									</a>								
+								</li>
+																
+									<li
+									
+									>
+									
+									
+									<a href="
+									
+									/USR/NEWS/m_72/lst.jsp?search_section=p_sec_7"
+									
+									
+									
+										>
+									
+										<i>
+											항공
+										</i>
+									</a>								
+								</li>
+																
+									<li
+									
+									>
+									
+									
+									<a href="
+									
+									/USR/NEWS/m_72/lst.jsp?search_section=p_sec_12"
+									
+									
+									
+										>
+									
+										<i>
+											모빌리티자동차
+										</i>
+									</a>								
+								</li>
+																
+									<li
+									
+									>
+									
+									
+									<a href="
+									
+									/USR/NEWS/m_72/lst.jsp?search_section=p_sec_4"
+									
+									
+									
+										>
+									
+										<i>
+											도로철도
+										</i>
+									</a>								
+								</li>
+																
+									<li
+									
+									>
+									
+									
+									<a href="
+									
+									/USR/NEWS/m_72/lst.jsp?search_section=p_sec_1"
+									
+									
+									
+										>
+									
+										<i>
+											일반
+										</i>
+									</a>								
+								</li>
+								
+						</ul>
+
+					</li>
+
+
+							<!-- 1단계 메뉴 -->
+							
+							<li class="" aria-expanded="false">
+							
+								<a href="#left" >
+									<i>디지털자료</i>
+								</a>	
+					
+							
+							
+							<!-- 2단계 메뉴 -->
+							<ul style="display:none">
+
+														
+									<li
+									
+									>
+									
+									
+									<a href="
+									
+										/USR/cyberPhoto/m_23639/lst.jsp?kind=ph_sec_04"
+									
+									
+									
+										>
+									
+										<i>
+											포토뉴스
+										</i>
+									</a>								
+								</li>
+																
+									<li
+									
+									>
+									
+									
+									<a href="
+									
+										/USR/NEWS/m_35045/lst.jsp?cate=7"
+									
+									
+									
+										>
+									
+										<i>
+											카드뉴스
+										</i>
+									</a>								
+								</li>
+																
+									<li
+									
+									>
+									
+									
+									<a href="
+									
+									/USR/dca/m_37110/ist.jsp"
+									
+									
+									
+										>
+									
+										<i>
+											콘텐츠 아카이브
+										</i>
+									</a>								
+								</li>
+								
+						</ul>
+
+					</li>
+
+
+							<!-- 1단계 메뉴 -->
+							
+							<li class="" title="">
+							
+								<a href="/USR/BORD0201/m_69/BRD.jsp" >
+									<i>공지사항</i>
+								</a>	
+					
+							
+					</li>
+
+
+							<!-- 1단계 메뉴 -->
+							
+							<li class="" title="">
+							
+								<a href="/USR/INSA/m_79/lst.jsp" >
+									<i>인사발령</i>
+								</a>	
+					
+							
+					</li>
+
+
+							<!-- 1단계 메뉴 -->
+							
+							<li class="" aria-expanded="false">
+							
+								<a href="#left" >
+									<i>일자리정보</i>
+								</a>	
+					
+							
+							
+							<!-- 2단계 메뉴 -->
+							<ul style="display:none">
+
+														
+									<li
+									
+									>
+									
+									
+									<a href="
+									
+									/USR/BORD0201/m_81/BRD.jsp"
+									
+									
+									
+										>
+									
+										<i>
+											채용정보
+										</i>
+									</a>								
+								</li>
+																
+									<li
+									
+									>
+									
+									
+									<a href="
+									
+										/USR/BORD0201/m_80/BRD.jsp?cate=개방형직위"
+									
+									
+									
+										>
+									
+										<i>
+											개방형직위
+										</i>
+									</a>								
+								</li>
+																
+									<li
+									
+									>
+									
+									
+									<a href="
+									
+										/USR/BORD0201/m_34679/BRD.jsp?cate=공모직위"
+									
+									
+									
+										>
+									
+										<i>
+											공모직위
+										</i>
+									</a>								
+								</li>
+																
+									<li
+									
+									>
+									
+									
+									<a href="
+									
+										/USR/BORD0201/m_34680/BRD.jsp?cate=산하기관채용"
+									
+									
+									
+										>
+									
+										<i>
+											산하기관채용
+										</i>
+									</a>								
+								</li>
+								
+						</ul>
+
+					</li>
+
+
+							<!-- 1단계 메뉴 -->
+							
+							<li class="" title="">
+							
+								<a href="/USR/BORD0201/m_82/BRD.jsp" >
+									<i>자격시험안내</i>
+								</a>	
+					
+							
+					</li>
+
+
+							<!-- 1단계 메뉴 -->
+							
+							<li class="is-on" title="선택됨">
+							
+								<a href="/USR/tender/m_83/lst.jsp" >
+									<i>입찰안내</i>
+								</a>	
+					
+							
+					</li>
+
+
+							<!-- 1단계 메뉴 -->
+							
+							<li class="" title="">
+							
+								<a href="/USR/standard/m_34775/lst.jsp" >
+									<i>사전규격공고</i>
+								</a>	
+					
+							
+					</li>
+
+
+							<!-- 1단계 메뉴 -->
+							
+							<li class="" title="">
+							
+								<a href="/USR/awardTarget/m_84/lst.jsp" >
+									<i>정부포상</i>
+								</a>	
+					
+							
+					</li>
+
+
+
+
+
+
+
+
+
+
+				</ul>
+				
+			</div>
+			
+<script type="text/javascript">
+	var lnbtext = $('#lnb .active > ul > li > a > i').text().replaceAll("\t", "").replaceAll("\n", "");
+	
+</script>
+
+			<div class="wrap-content">
+				<div class="wrap-breadcrumb">
+					<ul class="breadcrumb">
+						<li class='home'><a href="/portal.do" target="_self">Home</a></li><li><a href="/USR/NEWS/m_71/lst.jsp" target="_self">뉴스·소식</a></li><li class='on' title='선택됨'><a href="#" target="_self">입찰안내</a></li>
+					</ul>
+				</div>
+				<div class="cont-head">            
+					<h3><i>입찰안내</i></h3>
+					<button title="새 창 열림" class="print" onclick="window.open('/print_portal_2016.jsp?src_folder=content-area' + '&' + 'minwon', 'printPage', 'scrollbars=yes width=642 height=600');return false;" ><i>프린트</i></button>
+				</div>        
+				<article id="cont-body" class="cont-body">
+					
+
+
+
+
+
+
+
+
+
+
+
+<script type="text/javascript" language="javascript">
+//<![CDATA[
+function showDeptPOP(){
+	var dd = window.open('/LCMS/COMMON/POP.jsp?sForm=frmMain&PramCD=DEPT_UPCODE&PramNM=DEPARTMENT&TopDept=&SELECTYN=Y','POP_SEARCH','width=479,height=500,scrollbars=1,resizable=0');
+}
+
+function showTagPop(){
+	var dd = window.open('/LCMS/searchTag/m_126/pop','POP_SEARCH','width=479,height=500,scrollbars=1,resizable=0','TagPop','');
+}
+var iFile_cnt =4;
+
+function doAdd_File(no){
+	var num = 0;
+	num = iFile_cnt + no;
+
+	if(num < 1){
+//		alert('첨부파일이 하나는 있어야 합니다');
+		return;
+	}
+	if(num > 5){
+		alert('첨부파일은 최대 5개입니다');
+		return;
+	}
+	iFile_cnt += no;
+	var dd;
+	if(no > 0){
+		dd = document.getElementById('FILENAME' + iFile_cnt);
+		dd.style.display = 'block';
+	}else{
+		dd = document.getElementById('FILENAME' + (iFile_cnt+1));
+		dd.style.display = 'none';
+	}
+}
+var iFile_due_cnt =1;
+
+function doAdd_Due(no){
+	var num = 0;
+	num = iFile_due_cnt + no;
+
+	if(num < 1){
+//		alert('첨부파일이 하나는 있어야 합니다');
+		return;
+	}
+	if(num > 5){
+		alert('마감명은 최대 5개입니다');
+		return;
+	}
+	iFile_due_cnt += no;
+	var dd;
+	if(no > 0){
+		dd = document.getElementById('SUBMIT_TLT' + iFile_due_cnt);
+		dd.style.display = 'block';
+	}else{
+		dd = document.getElementById('SUBMIT_TLT' + (iFile_due_cnt+1));
+		dd.style.display = 'none';
+	}
+}
+
+//달력 날형식 변경
+__format ="-";
+
+	function setViewYN(YN){
+		var dd = '';
+
+		if(YN == 'VIEW'){
+			dd = '보이도록';
+		}else if(YN == 'HIDDEN'){
+			dd = '숨김';
+		}else{
+			dd = '삭제';
+		}
+
+		if(confirm("선택된 자료를 " + dd + "하시겠습니까?")){
+			var frm = document.frmMain;
+			frm.PROC.value = "VEW";
+			frm.method = "POST";
+			frm.VIEW.value = YN;
+			frm.method = "POST";
+			frm.action = "./prc.jsp";
+			frm.submit();
+		}
+	}
+
+	function doEdit(){
+		if(doCheck()){
+			var frm = document.frmMain;
+			frm.encoding="multipart/form-data";
+			frm.action = "./prc.jsp";
+			frm.method = "POST";
+			frm.PROC.value = "UDT";
+			if(confirm("변경하시겠습니까?")){
+				frm.submit();
+			}
+		}
+	}
+
+	function doInsert(){
+		if(doCheck()){
+			var frm = document.frmMain;
+			frm.encoding="multipart/form-data";
+			frm.action = "./prc.jsp";
+			frm.method = "POST";
+			frm.PROC.value = "INS";
+			if(confirm("추가하시겠습니까?")){
+				frm.submit();
+			}
+		}
+	}
+	function doCheck(){
+		var frm = document.frmMain;
+		if(frm.CONSNAME.value== ''){
+			alert('공사명을 입력해주세요');
+			frm.CONSNAME.focus();
+			return false;
+		}
+		if(frm.TENDERID.value== ''){
+			alert('입찰공고번호를 입력해주세요');
+			frm.TENDERID.focus();
+			return false;
+		}
+		if(frm.DEPARTMENT.value== ''){
+			alert('담당부서을 입력해주세요');
+			frm.DEPARTMENT.focus();
+			return false;
+		}
+		if(frm.TENDERDAY.value== ''){
+			alert('입찰일을 입력해주세요');
+			frm.TENDERDAY.focus();
+			return false;
+		}
+		if(frm.RDATE.value== ''){
+			alert('등록일을 입력해주세요');
+			frm.RDATE.focus();
+			return false;
+		}
+		if(frm.EMAIL.value== ''){
+			alert('이메일을 입력해주세요');
+			frm.EMAIL.focus();
+			return false;
+		}
+ 		var file_1 = frm.FILENAME1.value;
+		var file_2 = frm.FILENAME2.value;
+		var file_3 = frm.FILENAME3.value;
+		var file_4 = frm.FILENAME4.value;
+		var file_5 = frm.FILENAME5.value;
+		var ext = f_extension(file_1);
+		var ext2 = f_extension(file_2);
+		var ext3 = f_extension(file_3);
+		var ext4 = f_extension(file_4);
+		var ext5 = f_extension(file_5);
+
+		if( (ext == 'php3') || (ext == 'php') || (ext == 'PHP3') || (ext == 'PHP') || (ext == 'phtml') || (ext == 'asp') ||  (ext == 'ASP') || (ext == 'pl') || (ext == 'inc') || (ext == 'cgi') || (ext == 'jsp') || (ext == 'JSP') || (ext == 'html') || (ext == 'HTML')  || (ext == 'htm') || (ext == 'HTM')  || (ext == 'txt')){
+			alert('확장자가 jsp,php,asp,cgi,inc,pl,htm,txt등인 파일은 업로드 할 수 없습니다.');
+			frm.FILENAME1.focus();
+			return false;
+		}
+		if( (ext2 == 'php3') || (ext2 == 'php') || (ext2 == 'PHP3') || (ext2 == 'PHP') || (ext2 == 'phtml') || (ext2 == 'asp') || (ext2 == 'ASP') || (ext2 == 'pl') || (ext2 == 'inc') || (ext2 == 'cgi') || (ext2 == 'jsp') || (ext2 == 'JSP') || (ext2 == 'html') || (ext2 == 'HTML')  || (ext2 == 'htm') || (ext2 == 'HTM') || (ext2 == 'txt') ){
+			alert('확장자가 jsp,php,asp,cgi,inc,pl,htm,txt등인 파일은 업로드 할 수 없습니다.');
+			frm.FILENAME2.focus();
+			return false;
+		}
+
+		if( (ext3 == 'php3') || (ext3 == 'php') || (ext3 == 'PHP3') || (ext3 == 'PHP') || (ext3 == 'phtml') || (ext3 == 'asp') || (ext3 == 'ASP') || (ext3 == 'pl') || (ext3 == 'inc') || (ext3 == 'cgi') || (ext3 == 'jsp') || (ext3 == 'JSP') || (ext3 == 'html') || (ext3 == 'HTML')  || (ext3 == 'htm') || (ext3 == 'HTM') || (ext3 == 'txt') ){
+			alert('확장자가 jsp,php,asp,cgi,inc,pl,htm,txt등인 파일은 업로드 할 수 없습니다.');
+			frm.FILENAME3.focus();
+			return false;
+		}
+
+		if( (ext4 == 'php3') || (ext4 == 'php') || (ext4 == 'PHP3') || (ext4 == 'PHP') || (ext4 == 'phtml') || (ext4 == 'asp') || (ext4 == 'ASP') || (ext4 == 'pl') || (ext4 == 'inc') || (ext4 == 'cgi') || (ext4 == 'jsp') || (ext4 == 'JSP') || (ext4 == 'html') || (ext4 == 'HTML')  || (ext4 == 'htm') || (ext4 == 'HTM') || (ext4 == 'txt') ){
+			alert('확장자가 jsp,php,asp,cgi,inc,pl,htm,txt등인 파일은 업로드 할 수 없습니다.');
+			frm.FILENAME4.focus();
+			return false;
+		}
+
+		if( (ext5 == 'php3') || (ext5 == 'php') || (ext5 == 'PHP3') || (ext5 == 'PHP') || (ext5 == 'phtml') || (ext5 == 'asp') || (ext5 == 'ASP') || (ext5 == 'pl') || (ext5 == 'inc') || (ext5 == 'cgi') || (ext5 == 'jsp') || (ext5 == 'JSP') || (ext5 == 'html') || (ext5 == 'HTML')  || (ext5 == 'htm') || (ext5 == 'HTM') || (ext5 == 'txt') ){
+			alert('확장자가 jsp,php,asp,cgi,inc,pl,htm,txt등인 파일은 업로드 할 수 없습니다.');
+			frm.FILENAME5.focus();
+			return false;
+		}
+
+		return true;
+	}
+
+	function f_extension(fullpath) {
+		var str1=fullpath.split('\\');
+		var i=str1.length;
+		var fullfilename=str1[--i];
+		var str2=fullfilename.split('.');
+		return str2[1];
+	}
+
+	// 이메일 유효성 체크
+	function CheckEtcEmail() {
+		var f = document.mainFrm;
+		var email = f.email.value;
+		if (email.search(/(\w+)@(\w+)\.(\w+)/) == -1) {
+			return false;
+		}
+		var emailIndex = email.indexOf("\@");
+		var emailVender = email.substring(emailIndex+1);
+		return true;
+	}
+
+	// 전화번호 형식의 문자열인지 검사
+	function IsPhoneFormat(data){
+		var str = '-()1234567890';
+		var tag;
+
+		for (var i = 0; i < data.length; i++){
+			tag = false;
+
+			for(var j = 0; j < str.length ; j++)
+				if(data.substring( i, i+1) == str.substring( j, j+1))  tag = true;
+			if(!tag) return false;
+		}
+		return true;
+	}
+
+	// textarea 글자수 제한
+	function chkLength(len){
+		if(len > 2000){
+			alert("현재 "+len+"자가 입력되었습니다.\n\n본문의 내용은 2000자 까지만 등록이 가능합니다.\n\n내용이 많을 경우 파일을 첨부하시기 바랍니다.");
+			return false
+		}
+		return true;
+	}
+
+	function ZipWindow(ref,what) {
+		var window_left = (screen.width-640)/2;
+		var window_top = (screen.height-480)/2;
+		window.open(ref,'zipWin','width=415,height=300,status=no,top=' + window_top + ',left=' + window_left + '');
+	}
+
+//]]>
+document.title='용역긴급입찰재공고(입체지적을 통한 국토의 등록범위 확대 기술개발 전략 수립 연구)'+" 입찰안내 상세보기";
+</script>
+
+<!-- Contents Start -->
+
+
+
+<!--게시판-->
+<!-- 게시판 : 상세보기 -->
+<div class="bd_view">
+	<h4 class="tit_h5"><i>입찰안내사항</i></h4>
+	<ul class="bd_view_tbl_info">
+		<li class="full"><em>공사명</em><span>용역긴급입찰재공고(입체지적을 통한 국토의 등록범위 확대 기술개발 전략 수립 연구)</span></li>
+		<li class="full"><em>등록일시</em><span>2026/12/02</span></li>
+		<li><em>공사/용역/물품</em><span>선택없음</span></li>
+		<li><em>계약구분</em><span>선택없음</span></li>
+		<li><em>입찰공고번호</em><span>국토교통부 제2026-1594호</span></li>
+		<li><em>도로/하천/항만/용역/항공</em><span>선택없음</span></li>
+		<li><em>입찰장소</em><span></span></li>
+		<li><em>입찰일시</em><span>2026-12-02 08:44</span></li>
+		<li><em>담당부서</em><span>운영지원과</span></li>
+		<li><em>담당자</em><span>백현화</span></li>
+		<li class="full"><em>연락처</em><span>044-201-3182,1</span></li><!--
+		<li>
+			<em>이메일</em>
+			<span>
+				<a href="mailto:"></a>
+			</span>
+		</li>	-->
+	</ul>
+	<!-- 첨부파일 -->
+	<ul class="bd_view_tbl_info file">
+		
+		<li class="full">
+			<em>첨부파일1</em>
+			<span>
+				<a  title="&#51077;&#52272;&#44277;&#44256;&#47928;(&#51077;&#52404;&#51648;&#51201;&#51012;_&#53685;&#54620;_&#44397;&#53664;&#51032;_&#46321;&#47197;&#48276;&#50948;_&#54869;&#45824;_&#44592;&#49696;&#44060;&#48156;_&#51204;&#47029;_&#49688;&#47549;_&#50672;&#44396;)(&#51116;&#44277;&#44256;).hwpx" href="/LCMS/DWN.jsp?fold=tender&amp;fileName=%EC%9E%85%EC%B0%B0%EA%B3%B5%EA%B3%A0%EB%AC%B8%28%EC%9E%85%EC%B2%B4%EC%A7%80%EC%A0%81%EC%9D%84_%ED%86%B5%ED%95%9C_%EA%B5%AD%ED%86%A0%EC%9D%98_%EB%93%B1%EB%A1%9D%EB%B2%94%EC%9C%84_%ED%99%95%EB%8C%80_%EA%B8%B0%EC%88%A0%EA%B0%9C%EB%B0%9C_%EC%A0%84%EB%9E%B5_%EC%88%98%EB%A6%BD_%EC%97%B0%EA%B5%AC%29%28%EC%9E%AC%EA%B3%B5%EA%B3%A0%29.hwpx"><i><img src='/images/www2019/board/ico_hwpx.gif' alt='HWPX'></i>&nbsp;&#51077;&#52272;&#44277;&#44256;&#47928;(&#51077;&#52404;&#51648;&#51201;&#51012;_&#53685;&#54620;_&#44397;&#53664;&#51032;_&#46321;&#47197;&#48276;&#50948;_&#54869;&#45824;_&#44592;&#49696;&#44060;&#48156;_&#51204;&#47029;_&#49688;&#47549;_&#50672;&#44396;)(&#51116;&#44277;&#44256;).hwpx</a>
+				<a href='/USR/viewer.do?mode=pc&type=tender&id=32773&num=1' target='_blank' class='icon_docu' title='입찰공고문(입체지적을_통한_국토의_등록범위_확대_기술개발_전략_수립_연구)(재공고).hwpx 파일 미리보기 새창열림'>바로보기</a>
+			</span>
+		</li>
+		
+		
+		<li class="full">
+			<em>첨부파일2</em>
+			<span>
+				<a  title="&#51077;&#52272;&#44277;&#44256;&#47928;(&#51077;&#52404;&#51648;&#51201;&#51012;_&#53685;&#54620;_&#44397;&#53664;&#51032;_&#46321;&#47197;&#48276;&#50948;_&#54869;&#45824;_&#44592;&#49696;&#44060;&#48156;_&#51204;&#47029;_&#49688;&#47549;_&#50672;&#44396;)(&#51116;&#44277;&#44256;).pdf" href="/LCMS/DWN.jsp?fold=tender&amp;fileName=%EC%9E%85%EC%B0%B0%EA%B3%B5%EA%B3%A0%EB%AC%B8%28%EC%9E%85%EC%B2%B4%EC%A7%80%EC%A0%81%EC%9D%84_%ED%86%B5%ED%95%9C_%EA%B5%AD%ED%86%A0%EC%9D%98_%EB%93%B1%EB%A1%9D%EB%B2%94%EC%9C%84_%ED%99%95%EB%8C%80_%EA%B8%B0%EC%88%A0%EA%B0%9C%EB%B0%9C_%EC%A0%84%EB%9E%B5_%EC%88%98%EB%A6%BD_%EC%97%B0%EA%B5%AC%29%28%EC%9E%AC%EA%B3%B5%EA%B3%A0%29.pdf"><i><img src='/images/www2019/board/ico_pdf.gif' alt='PDF'></i>&nbsp;&#51077;&#52272;&#44277;&#44256;&#47928;(&#51077;&#52404;&#51648;&#51201;&#51012;_&#53685;&#54620;_&#44397;&#53664;&#51032;_&#46321;&#47197;&#48276;&#50948;_&#54869;&#45824;_&#44592;&#49696;&#44060;&#48156;_&#51204;&#47029;_&#49688;&#47549;_&#50672;&#44396;)(&#51116;&#44277;&#44256;).pdf</a>
+				<a href='/USR/viewer.do?mode=pc&type=tender&id=32773&num=2' target='_blank' class='icon_docu' title='입찰공고문(입체지적을_통한_국토의_등록범위_확대_기술개발_전략_수립_연구)(재공고).pdf 파일 미리보기 새창열림'>바로보기</a>
+			</span>
+		</li>
+		
+		
+		<li class="full">
+			<em>첨부파일3</em>
+			<span>
+				<a  title="&#51228;&#50504;&#50836;&#52397;&#49436;(&#51077;&#52404;&#51648;&#51201;&#51012;_&#53685;&#54620;_&#44397;&#53664;&#51032;_&#46321;&#47197;&#48276;&#50948;_&#54869;&#45824;_&#44592;&#49696;&#44060;&#48156;_&#51204;&#47029;_&#49688;&#47549;_&#50672;&#44396;)(1).hwpx" href="/LCMS/DWN.jsp?fold=tender&amp;fileName=%EC%A0%9C%EC%95%88%EC%9A%94%EC%B2%AD%EC%84%9C%28%EC%9E%85%EC%B2%B4%EC%A7%80%EC%A0%81%EC%9D%84_%ED%86%B5%ED%95%9C_%EA%B5%AD%ED%86%A0%EC%9D%98_%EB%93%B1%EB%A1%9D%EB%B2%94%EC%9C%84_%ED%99%95%EB%8C%80_%EA%B8%B0%EC%88%A0%EA%B0%9C%EB%B0%9C_%EC%A0%84%EB%9E%B5_%EC%88%98%EB%A6%BD_%EC%97%B0%EA%B5%AC%29%281%29.hwpx"><i><img src='/images/www2019/board/ico_hwpx.gif' alt='HWPX'></i>&nbsp;&#51228;&#50504;&#50836;&#52397;&#49436;(&#51077;&#52404;&#51648;&#51201;&#51012;_&#53685;&#54620;_&#44397;&#53664;&#51032;_&#46321;&#47197;&#48276;&#50948;_&#54869;&#45824;_&#44592;&#49696;&#44060;&#48156;_&#51204;&#47029;_&#49688;&#47549;_&#50672;&#44396;)(1).hwpx</a>
+				<a href='/USR/viewer.do?mode=pc&type=tender&id=32773&num=3' target='_blank' class='icon_docu' title='제안요청서(입체지적을_통한_국토의_등록범위_확대_기술개발_전략_수립_연구)(1).hwpx 파일 미리보기 새창열림'>바로보기</a>
+			</span>
+		</li>
+		
+		
+		<li class="full">
+			<em>첨부파일4</em>
+			<span>
+				<a  title="&#51228;&#50504;&#50836;&#52397;&#49436;(&#51077;&#52404;&#51648;&#51201;&#51012;_&#53685;&#54620;_&#44397;&#53664;&#51032;_&#46321;&#47197;&#48276;&#50948;_&#54869;&#45824;_&#44592;&#49696;&#44060;&#48156;_&#51204;&#47029;_&#49688;&#47549;_&#50672;&#44396;)(1).pdf" href="/LCMS/DWN.jsp?fold=tender&amp;fileName=%EC%A0%9C%EC%95%88%EC%9A%94%EC%B2%AD%EC%84%9C%28%EC%9E%85%EC%B2%B4%EC%A7%80%EC%A0%81%EC%9D%84_%ED%86%B5%ED%95%9C_%EA%B5%AD%ED%86%A0%EC%9D%98_%EB%93%B1%EB%A1%9D%EB%B2%94%EC%9C%84_%ED%99%95%EB%8C%80_%EA%B8%B0%EC%88%A0%EA%B0%9C%EB%B0%9C_%EC%A0%84%EB%9E%B5_%EC%88%98%EB%A6%BD_%EC%97%B0%EA%B5%AC%29%281%29.pdf"><i><img src='/images/www2019/board/ico_pdf.gif' alt='PDF'></i>&nbsp;&#51228;&#50504;&#50836;&#52397;&#49436;(&#51077;&#52404;&#51648;&#51201;&#51012;_&#53685;&#54620;_&#44397;&#53664;&#51032;_&#46321;&#47197;&#48276;&#50948;_&#54869;&#45824;_&#44592;&#49696;&#44060;&#48156;_&#51204;&#47029;_&#49688;&#47549;_&#50672;&#44396;)(1).pdf</a>
+				<a href='/USR/viewer.do?mode=pc&type=tender&id=32773&num=4' target='_blank' class='icon_docu' title='제안요청서(입체지적을_통한_국토의_등록범위_확대_기술개발_전략_수립_연구)(1).pdf 파일 미리보기 새창열림'>바로보기</a>
+			</span>
+		</li>
+		
+		
+		
+	</ul>
+	<ul class="bd_view_tbl_info">
+		<li class="full"><em>적격심사대상업체</em><span>&nbsp;</span></li>
+		<li class="full">
+			<em>마감일시</em>
+			<span>
+				
+				
+				
+				
+					
+			</span>
+		</li>
+		<li><em>제안설명회장소</em><span></span></li>
+		<li><em>제안서제출장소</em><span></span></li>
+		<li><em>가격평가일시</em><span></span></li>
+		<li><em>가격평가장소</em><span></span></li>
+		<li class="full"><em>기술평가기간</em><span> ~ </span></li>
+		<li class="full"><em>유의사항 및 참고사항</em><span>&nbsp;</span></li>
+	</ul>
+</div>
+
+<!-- 버튼 -->
+<p class="btn_area right">
+	<a href="./lst.jsp" class="btn_st large bg_gray_dark"><i>목록</i></a>
+</p>
+
+<!-- 다음글/이전글 -->
+
+<ul class="bd_view_tbl_info page_lst">
+	
+	<li class="full">
+		<em>이전글</em>
+		<span><a href="./mng.jsp?ID=32772">용역긴급입찰공고(공공건설임대주택 표준건축비 개선방안 연구)</a></span>
+	</li>
+	
+</ul>
+
+
+	<!--
+	<dl class="bbs_area01">
+		<dt>공사명</dt>
+		<dd class="w01">용역긴급입찰재공고(입체지적을 통한 국토의 등록범위 확대 기술개발 전략 수립 연구)&nbsp;</dd>
+
+		<dt>등록일시</dt>
+		<dd class="w01">2026/12/02&nbsp;</dd>
+
+		<dt class="w02">공사/용역/물품</dt>
+		<dd class="w03">선택없음&nbsp;</dd>
+
+		<dt class="w02">계약구분</dt>
+		<dd class="w03">선택없음&nbsp;</dd>
+
+		<dt class="w02 h02">입찰공고번호</dt>
+		<dd class="w03 h_auto">국토교통부 제2026-1594호&nbsp;</dd>
+
+		<dt class="w02 h02">도로/하천/항만/용역</dt>
+		<dd class="w03 pt01">선택없음&nbsp;</dd>
+
+		<dt class="w02">입찰장소</dt>
+		<dd class="w03">&nbsp;</dd>
+
+		<dt class="w02">입찰일시</dt>
+		<dd class="w03">2026/12/02 08:44&nbsp;</dd>
+
+		<dt class="w02">담당부서</dt>
+		<dd class="w03">운영지원과&nbsp;</dd>
+		<dt class="w02">담당자</dt>
+		<dd class="w03">백현화&nbsp;</dd>
+		<dt class="w02">연락처</dt>
+		<dd class="w03">044-201-3182,1&nbsp;</dd>
+		<dt class="w02">이메일</dt>
+		<dd class="w03">
+		
+			<a href="mailto:qor0437@molit.go.kr"><img src="/images/common/bt_email.gif" alt="이메일" /></a>
+		
+		</dd>
+		
+		<dt>첨부파일1</dt>
+		<dd class="w01">
+			<a  title="&#51077;&#52272;&#44277;&#44256;&#47928;(&#51077;&#52404;&#51648;&#51201;&#51012;_&#53685;&#54620;_&#44397;&#53664;&#51032;_&#46321;&#47197;&#48276;&#50948;_&#54869;&#45824;_&#44592;&#49696;&#44060;&#48156;_&#51204;&#47029;_&#49688;&#47549;_&#50672;&#44396;)(&#51116;&#44277;&#44256;).hwpx" href="/LCMS/DWN.jsp?fold=tender&amp;fileName=%EC%9E%85%EC%B0%B0%EA%B3%B5%EA%B3%A0%EB%AC%B8%28%EC%9E%85%EC%B2%B4%EC%A7%80%EC%A0%81%EC%9D%84_%ED%86%B5%ED%95%9C_%EA%B5%AD%ED%86%A0%EC%9D%98_%EB%93%B1%EB%A1%9D%EB%B2%94%EC%9C%84_%ED%99%95%EB%8C%80_%EA%B8%B0%EC%88%A0%EA%B0%9C%EB%B0%9C_%EC%A0%84%EB%9E%B5_%EC%88%98%EB%A6%BD_%EC%97%B0%EA%B5%AC%29%28%EC%9E%AC%EA%B3%B5%EA%B3%A0%29.hwpx"><i><img src='/images/www2019/board/ico_hwpx.gif' alt='HWPX'></i>&nbsp;&#51077;&#52272;&#44277;&#44256;&#47928;(&#51077;&#52404;&#51648;&#51201;&#51012;_&#53685;&#54620;_&#44397;&#53664;&#51032;_&#46321;&#47197;&#48276;&#50948;_&#54869;&#45824;_&#44592;&#49696;&#44060;&#48156;_&#51204;&#47029;_&#49688;&#47549;_&#50672;&#44396;)(&#51116;&#44277;&#44256;).hwpx</a>
+		</dd>
+		
+		
+		<dt>첨부파일2</dt>
+		<dd class="w01"><a  title="&#51077;&#52272;&#44277;&#44256;&#47928;(&#51077;&#52404;&#51648;&#51201;&#51012;_&#53685;&#54620;_&#44397;&#53664;&#51032;_&#46321;&#47197;&#48276;&#50948;_&#54869;&#45824;_&#44592;&#49696;&#44060;&#48156;_&#51204;&#47029;_&#49688;&#47549;_&#50672;&#44396;)(&#51116;&#44277;&#44256;).pdf" href="/LCMS/DWN.jsp?fold=tender&amp;fileName=%EC%9E%85%EC%B0%B0%EA%B3%B5%EA%B3%A0%EB%AC%B8%28%EC%9E%85%EC%B2%B4%EC%A7%80%EC%A0%81%EC%9D%84_%ED%86%B5%ED%95%9C_%EA%B5%AD%ED%86%A0%EC%9D%98_%EB%93%B1%EB%A1%9D%EB%B2%94%EC%9C%84_%ED%99%95%EB%8C%80_%EA%B8%B0%EC%88%A0%EA%B0%9C%EB%B0%9C_%EC%A0%84%EB%9E%B5_%EC%88%98%EB%A6%BD_%EC%97%B0%EA%B5%AC%29%28%EC%9E%AC%EA%B3%B5%EA%B3%A0%29.pdf"><i><img src='/images/www2019/board/ico_pdf.gif' alt='PDF'></i>&nbsp;&#51077;&#52272;&#44277;&#44256;&#47928;(&#51077;&#52404;&#51648;&#51201;&#51012;_&#53685;&#54620;_&#44397;&#53664;&#51032;_&#46321;&#47197;&#48276;&#50948;_&#54869;&#45824;_&#44592;&#49696;&#44060;&#48156;_&#51204;&#47029;_&#49688;&#47549;_&#50672;&#44396;)(&#51116;&#44277;&#44256;).pdf</a></dd>
+		
+		
+		<dt>첨부파일3</dt>
+		<dd class="w01"><a  title="&#51228;&#50504;&#50836;&#52397;&#49436;(&#51077;&#52404;&#51648;&#51201;&#51012;_&#53685;&#54620;_&#44397;&#53664;&#51032;_&#46321;&#47197;&#48276;&#50948;_&#54869;&#45824;_&#44592;&#49696;&#44060;&#48156;_&#51204;&#47029;_&#49688;&#47549;_&#50672;&#44396;)(1).hwpx" href="/LCMS/DWN.jsp?fold=tender&amp;fileName=%EC%A0%9C%EC%95%88%EC%9A%94%EC%B2%AD%EC%84%9C%28%EC%9E%85%EC%B2%B4%EC%A7%80%EC%A0%81%EC%9D%84_%ED%86%B5%ED%95%9C_%EA%B5%AD%ED%86%A0%EC%9D%98_%EB%93%B1%EB%A1%9D%EB%B2%94%EC%9C%84_%ED%99%95%EB%8C%80_%EA%B8%B0%EC%88%A0%EA%B0%9C%EB%B0%9C_%EC%A0%84%EB%9E%B5_%EC%88%98%EB%A6%BD_%EC%97%B0%EA%B5%AC%29%281%29.hwpx"><i><img src='/images/www2019/board/ico_hwpx.gif' alt='HWPX'></i>&nbsp;&#51228;&#50504;&#50836;&#52397;&#49436;(&#51077;&#52404;&#51648;&#51201;&#51012;_&#53685;&#54620;_&#44397;&#53664;&#51032;_&#46321;&#47197;&#48276;&#50948;_&#54869;&#45824;_&#44592;&#49696;&#44060;&#48156;_&#51204;&#47029;_&#49688;&#47549;_&#50672;&#44396;)(1).hwpx</a></dd>
+		
+		
+		<dt>첨부파일4</dt>
+		<dd class="w01"><a  title="&#51228;&#50504;&#50836;&#52397;&#49436;(&#51077;&#52404;&#51648;&#51201;&#51012;_&#53685;&#54620;_&#44397;&#53664;&#51032;_&#46321;&#47197;&#48276;&#50948;_&#54869;&#45824;_&#44592;&#49696;&#44060;&#48156;_&#51204;&#47029;_&#49688;&#47549;_&#50672;&#44396;)(1).pdf" href="/LCMS/DWN.jsp?fold=tender&amp;fileName=%EC%A0%9C%EC%95%88%EC%9A%94%EC%B2%AD%EC%84%9C%28%EC%9E%85%EC%B2%B4%EC%A7%80%EC%A0%81%EC%9D%84_%ED%86%B5%ED%95%9C_%EA%B5%AD%ED%86%A0%EC%9D%98_%EB%93%B1%EB%A1%9D%EB%B2%94%EC%9C%84_%ED%99%95%EB%8C%80_%EA%B8%B0%EC%88%A0%EA%B0%9C%EB%B0%9C_%EC%A0%84%EB%9E%B5_%EC%88%98%EB%A6%BD_%EC%97%B0%EA%B5%AC%29%281%29.pdf"><i><img src='/images/www2019/board/ico_pdf.gif' alt='PDF'></i>&nbsp;&#51228;&#50504;&#50836;&#52397;&#49436;(&#51077;&#52404;&#51648;&#51201;&#51012;_&#53685;&#54620;_&#44397;&#53664;&#51032;_&#46321;&#47197;&#48276;&#50948;_&#54869;&#45824;_&#44592;&#49696;&#44060;&#48156;_&#51204;&#47029;_&#49688;&#47549;_&#50672;&#44396;)(1).pdf</a></dd>
+		
+		
+		<dt class="h02">적격심사대상업체</dt>
+		<dd class="w01 pt01">&nbsp;&nbsp;</dd>
+		<dt>마감일시</dt>
+		<dd class="w01">
+		
+
+		
+
+		
+
+		
+
+		
+		</dd>
+		<dt class="w02">제안설명회장소</dt>
+		<dd class="w03">&nbsp;</dd>
+		<dt class="w02">제안서제출장소</dt>
+		<dd class="w03">&nbsp;</dd>
+		<dt class="w02">가격평가일시</dt>
+		<dd class="w03">&nbsp;</dd>
+		<dt class="w02">가격평가장소</dt>
+		<dd class="w03">&nbsp;</dd>
+		<dt>기술평가기간</dt>
+		<dd class="w01"> ~ &nbsp;</dd>
+		<dt class="h02">유의사항 및 참고사항</dt>
+		<dd class="w01 pt01 h_auto">&nbsp;&nbsp;</dd>
+		
+	</dl> -->
+
+
+
+
+
+	<!-- 버튼영역시작 -->
+	<ul class="bbs_button">
+		<li class="w200 tl">&nbsp;</li>
+		<li class="w200 tc">&nbsp;</li>
+		<li class="w200 tr">
+			<!-- <a href="./lst.jsp"><img  alt="목록" src="/images/place/common/bt_list.gif" /></a> -->
+		
+		</li>
+	</ul>
+
+	<!-- 버튼영역끝 -->
+	<!-- 이전글 다음글 시작 -->
+	<!-- 	<dl class="bbs_area02">
+	
+			<dt>이전글</dt>
+			<dd class="w01"><a href="./mng.jsp?ID=32772">용역긴급입찰공고(공공건설임대주택 표준건축비 개선방안 연구)</a>&nbsp;</dd>
+	
+		</dl> -->
+	<!-- 이전글 다음글 끝 -->
+
+
+
+<!--게시판 끝-->
+
+<input type="hidden" name="PROC" />
+<input type="hidden" name="CHK_NO" value="32773" />
+<input type="hidden" name="VIEW" />
+<input type="hidden" name="TYPE" value="VIEW" />
+<input type="hidden" name="ID" value="32773" />
+<input type="hidden" name="SITEDEPTID" value="" />
+<input type="hidden" name="DC_NUM" value="" />
+<input type="hidden" name="HOMEPAGENAME" value="1613000" />
+
+
+<!-- Contents End -->
+
+
+
+
+
+
+
+
+
+
+
+	
+
+
+					</article>
+				</div>
+				
+			</div>
+		</div>
+		<!-- //content -->
+	</div>
+	<!-- //container_wrap -->
+
+	<!-- footer -->
+	 <footer id="krds_footer">	<!-- 0. Related Sites Bar (MTC Style with Modal) -->	<div class="krds_related_site_wrap">	    <div class="krds_inner">	        <ul class="org-site">	            <li>	                <button type="button" class="krds-site-btn krds-modal-open" data-target="layer-site01"	                    aria-haspopup="dialog">	                    <span>주요사이트 바로가기</span>	                </button>	            </li>	            <li>	                <button type="button" class="krds-site-btn krds-modal-open" data-target="layer-site02"	                    aria-haspopup="dialog">	                    <span>소속기관 바로가기</span>	                </button>	            </li>	            <li>	                <button type="button" class="krds-site-btn krds-modal-open" data-target="layer-site03"	                    aria-haspopup="dialog">	                    <span>산하기관 바로가기</span>	                </button>	            </li>	        </ul>	    </div>	</div>		<!-- Modals -->	<!-- Modal 1: Related Sites -->	<div id="layer-site01" class="krds-wrap-modal full-modal" role="dialog" aria-modal="true"	    aria-labelledby="title-site01">	    <div class="modal-header-hidden">	        <h2 id="title-site01">주요사이트 바로가기</h2>	    </div>	    <div class="modal-body site-popup" tabindex="0">	        <div class="inner">	            <strong class="site-tit">주요사이트 바로가기</strong>	            <div class="krds-site-box">	                <ul>	                    <li><a href="https://data.molit.go.kr" target="_blank" title="데이터통합채널">데이터통합채널</a></li>	                    <li><a href="https://stat.molit.go.kr" target="_blank" title="통계누리">통계누리</a></li>	                    <li><a href="https://www.xn--vf4b41gp9bm8g.kr/" target="_blank" title="뉴:홈">뉴:홈</a></li>	                    <li><a href="https://www.renthome.go.kr" target="_blank" title="렌트홈">렌트홈</a></li>	                    <li><a href="https://www.myhome.go.kr" target="_blank" title="마이홈">마이홈</a></li>	                    <li><a href="https://onestop.khug.or.kr:18080/index.html" target="_blank" title="안심전세">안심전세</a></li>	                    <li><a href="https://rt.molit.go.kr" target="_blank" title="실거래공개">실거래공개</a></li>	                    <li><a href="https://www.realtyprice.kr" target="_blank" title="공시가격 알리미">공시가격 알리미</a></li>	                    <li><a href="https://www.car365.go.kr" target="_blank" title="자동차365">자동차365</a></li>	                    <li><a href="/USR/dca/m_37110/ist.jsp" target="_blank" title="콘텐츠 아카이브">콘텐츠 아카이브</a></li>	                    <li><a href="https://www.prism.go.kr/homepage" target="_blank" title="정책연구관리시스템 PRISM">정책연구관리시스템 PRISM</a></li>	                </ul>	            </div>	        </div>	        <button type="button" class="krds-modal-close" aria-label="닫기">×</button>	    </div>	    <div class="krds-modal-dimmed"></div>	</div>		<!-- Modal 2: Affiliated Organizations -->	<div id="layer-site02" class="krds-wrap-modal full-modal" role="dialog" aria-modal="true"	    aria-labelledby="title-site02">	    <div class="modal-header-hidden">	        <h2 id="title-site02">소속기관 바로가기</h2>	    </div>	    <div class="modal-body site-popup" tabindex="0">	        <div class="inner">	            <strong class="site-tit">소속기관 바로가기</strong>	            <div class="krds-site-box">	                <ul>	                    <li><a href="https://www.molit.go.kr/mtc/intro.do" target="_blank" title="대도시권광역교통위원회">대도시권광역교통위원회</a></li>	                    <li><a href="https://tilit.molit.go.kr/intro.do" target="_blank" title="국토교통인재개발원">국토교통인재개발원</a></li>	                    <li><a href="https://www.molit.go.kr/srocm/intro.do" target="_blank" title="서울지방국토관리청">서울지방국토관리청</a></li>	                    <li><a href="https://www.molit.go.kr/wrocm/intro.do" target="_blank" title="원주지방국토관리청">원주지방국토관리청</a></li>	                    <li><a href="https://www.molit.go.kr/drocm/intro.do" target="_blank" title="대전지방국토관리청">대전지방국토관리청</a></li>	                    <li><a href="https://www.molit.go.kr/irocm/intro.do" target="_blank" title="익산지방국토관리청">익산지방국토관리청</a></li>	                    <li><a href="https://www.molit.go.kr/brocm/intro.do" target="_blank" title="부산지방국토관리청">부산지방국토관리청</a></li>	                    <li><a href="https://www.molit.go.kr/sroa/intro.do" target="_blank" title="서울지방항공청">서울지방항공청</a></li>	                    <li><a href="https://www.molit.go.kr/broa/intro.do" target="_blank" title="부산지방항공청">부산지방항공청</a></li>	                    <li><a href="https://www.molit.go.kr/jroa/intro.do" target="_blank" title="제주지방항공청">제주지방항공청</a></li>	                    <li><a href="https://www.molit.go.kr/atmo/intro.do" target="_blank" title="항공교통본부">항공교통본부</a></li>	                    <li><a href="https://www.molit.go.kr/iatcro/intro.do" target="_blank" title="인천항공교통관제소">인천항공교통관제소</a></li>	                    <li><a href="https://oclt.molit.go.kr/intro.do" target="_blank" title="중앙토지수용위원회">중앙토지수용위원회</a></li>	                    <!-- <li><a href="https://araib.molit.go.kr/intro.do" target="_blank" title="항공철도사고조사위원회">항공철도사고조사위원회</a></li> -->	                    <li><a href="https://police.molit.go.kr/intro.do" target="_blank" title="철도특별사법경찰대">철도특별사법경찰대</a></li>	                    <li><a href="https://www.ngii.go.kr" target="_blank" title="국토지리정보원">국토지리정보원</a></li>	                </ul>	            </div>	        </div>	        <button type="button" class="krds-modal-close" aria-label="닫기">×</button>	    </div>	    <div class="krds-modal-dimmed"></div>	</div>		<!-- Modal 3: San-ha Organizations -->	<div id="layer-site03" class="krds-wrap-modal full-modal" role="dialog" aria-modal="true"	    aria-labelledby="title-site03">	    <div class="modal-header-hidden">	        <h2 id="title-site03">산하기관 바로가기</h2>	    </div>	    <div class="modal-body site-popup" tabindex="0">	        <div class="inner">	            <strong class="site-tit">산하기관 바로가기</strong>	            <div class="krds-site-box">	                <ul>	                    <li><a href="https://www.airport.co.kr/" target="_blank" title="한국공항공사">한국공항공사</a></li>	                    <li><a href="https://www.airport.kr/" target="_blank" title="인천국제공항공사">인천국제공항공사</a></li>	                    <li><a href="https://www.lh.or.kr/" target="_blank" title="한국토지주택공사">한국토지주택공사</a></li>	                    <li><a href="https://www.ex.co.kr/" target="_blank" title="한국도로공사">한국도로공사</a></li>	                    <li><a href="https://www.korail.com/" target="_blank" title="한국철도공사">한국철도공사</a></li>	                    <li><a href="https://www.reb.or.kr/reb/main.do" target="_blank" title="한국부동산원">한국부동산원</a></li>	                    <li><a href="https://www.khug.or.kr/" target="_blank" title="주택도시보증공사">주택도시보증공사</a></li>	                    <li><a href="https://www.jdcenter.com/" target="_blank" title="제주국제자유도시개발센터">제주국제자유도시개발센터</a></li>	                    <li><a href="https://www.kr.or.kr/" target="_blank" title="국가철도공단">국가철도공단</a></li>	                    <li><a href="https://www.kotsa.or.kr/main.do" target="_blank" title="한국교통안전공단">한국교통안전공단</a></li>	                    <li><a href="https://www.kalis.or.kr/" target="_blank" title="국토안전관리원">국토안전관리원</a></li>	                    <li><a href="https://www.kaia.re.kr/" target="_blank" title="국토교통과학기술진흥원">국토교통과학기술진흥원</a></li>	                    <li><a href="https://www.lx.or.kr/" target="_blank" title="한국국토정보공사">한국국토정보공사</a></li>	                    <li><a href="https://www.kohom.or.kr/web/main/index.do" target="_blank" title="주택관리공단">주택관리공단</a></li>	                    <li><a href="https://www.koraillogis.com/" target="_blank" title="코레일로지스">코레일로지스</a></li>	                    <li><a href="https://www.korailtravel.com/" target="_blank" title="코레일관광개발">코레일관광개발</a></li>	                    <li><a href="https://www.korailnetworks.com/" target="_blank" title="코레일네트웍스">코레일네트웍스</a></li>	                    <li><a href="https://www.korailretail.com/" target="_blank" title="코레일유통">코레일유통</a></li>	                    <li><a href="https://www.korailtech.com/main/mainPage.do" target="_blank" title="코레일테크">코레일테크</a></li>	                    <li><a href="https://www.srail.co.kr" target="_blank" title="주식회사 에스알">주식회사 에스알</a></li>	                    <li><a href="https://www.kiast.or.kr/kr/index.do" target="_blank" title="항공안전기술원">항공안전기술원</a></li>	                    <li><a href="https://www.kindkorea.or.kr" target="_blank" title="해외인프라도시개발지원공사">해외인프라도시개발지원공사</a></li>	                    <li><a href="https://www.sdco.or.kr/" target="_blank" title="새만금개발공사">새만금개발공사</a></li>	                    <li><a href="https://www.kicte.or.kr/portal/index/mainInitAction.do" target="_blank" title="건설기술교육원">건설기술교육원</a></li>	                    <li><a href="https://www.aviation.or.kr" target="_blank" title="국립항공박물관">국립항공박물관</a></li>	                    <li><a href="https://exservice.co.kr/main/" target="_blank" title="한국도로공사서비스">한국도로공사서비스</a></li>	                    <li><a href="http://www.siqms.or.kr" target="_blank" title="공간정보품질관리원">공간정보품질관리원</a></li>	                    <li><a href="https://www.kcesi.or.kr/index.do" target="_blank" title="대한건설기계안전관리원">대한건설기계안전관리원</a></li>	                    <li><a href="https://www.tacss.or.kr" target="_blank" title="자동차손해배상진흥원">자동차손해배상진흥원</a></li>	                    <li><a href="https://www.g-airport.or.kr/kor/index.do" target="_blank" title="가덕도신공항건설공단">가덕도신공항건설공단</a></li>	                    <li><a href="http://www.spacen.or.kr/main.do" target="_blank" title="공간정보산업진흥원">공간정보산업진흥원</a></li>	                </ul>	            </div>	        </div>	        <button type="button" class="krds-modal-close" aria-label="닫기">×</button>	    </div>	    <div class="krds-modal-dimmed"></div>	</div>	<div class="krds_footer_inner">	    <div class="krds_inner">	        <!-- 1. Top Logo -->	        <div class="krds_f_logo">	            <img src="/images/www2026/logo.png" alt="국토교통부">	        </div>		        <!-- 2. Middle Info & Family Sites -->	        <div class="krds_f_middle_wrap">	            <div class="krds_f_info">	                <div class="krds_f_info_item">						<strong>정부민원안내콜센터</strong> <span>국번없이 110(ARS 1번)</span>	                </div>	                <div class="krds_f_info_item">	                    <strong>주소</strong> <span>(30103) 세종특별자치시 도움6로 11 국토교통부</span>	                </div>	            </div>		            <div class="krds_f_family_wrap">		            </div>	        </div>		        <hr class="krds_f_divider">		        <!-- 3. Bottom Links, Copy, Marks -->	        <div class="krds_f_bottom_wrap">	            <div class="krds_f_bottom_left">	                <ul class="krds_f_links">	                    <li><a href="/USR/WPGE0201/m_122/DTL.jsp" class="krds_privacy">개인정보처리방침</a></li>	                    <li><a href="/USR/WPGE0201/m_119/DTL.jsp">이용안내</a></li>	                    <li><a href="/USR/WPGE0201/m_121/DTL.jsp">저작권정책</a></li>	                    <li><a href="/USR/WPGE0201/m_35153/DTL.jsp">오시는길</a></li>	                    <li><a href="/survey/list.jsp" target="_blank">고객만족도조사</a></li>	                    <li><a href="https://data.molit.go.kr/systemQuality/list?system_id=S0056"	                            target="_blank">품질오류신고 및 확인</a></li>	                    <li><a href="/USR/commentImprove/m_120/lst.jsp?mode=write">누리집 개선의견</a></li>	                </ul>	                <p class="krds_f_copy">Copyright © Ministry of Land, Infrastructure and Transport. All Rights reserved.</p>	            </div>	            <div class="krds_f_bottom_right">	                <ul class="krds_footer-logo">	                    <li class="krds_gow-symbol">	                    	<a href="https://www.mois.go.kr/frt/sub/popup/p_taegugki_banner/screen.do" target="_blank" title="새창">국가상징<br>알아보기</a>	                    </li>	                    <li class="krds_acc-mark">	                    	<a href="https://www.wa.or.kr/waMark/status_new.asp" target="_blank" title="새창">웹접근성<br>품질마크 인증</a>	                    </li>	                </ul>	            </div>	        </div>	    </div></footer>	<!-- AceCounter Log Gathering Script V.8.0.2019080601 --><script language='javascript'>	var _AceGID=(function(){var Inf=['gtp5.acecounter.com','8080','AH6A47309598944','AW','0','NaPm,Ncisy','ALL','0']; var _CI=(!_AceGID)?[]:_AceGID.val;var _N=0;var _T=new Image(0,0);if(_CI.join('.').indexOf(Inf[3])<0){ _T.src ="https://"+Inf[0]+'/?cookie'; _CI.push(Inf);  _N=_CI.length; } return {o: _N,val:_CI}; })();	var _AceCounter=(function(){var G=_AceGID;var _sc=document.createElement('script');var _sm=document.getElementsByTagName('script')[0];if(G.o!=0){var _A=G.val[G.o-1];var _G=(_A[0]).substr(0,_A[0].indexOf('.'));var _C=(_A[7]!='0')?(_A[2]):_A[3];var _U=(_A[5]).replace(/\,/g,'_');_sc.src='https:'+'//cr.acecounter.com/Web/AceCounter_'+_C+'.js?gc='+_A[2]+'&py='+_A[4]+'&gd='+_G+'&gp='+_A[1]+'&up='+_U+'&rd='+(new Date().getTime());_sm.parentNode.insertBefore(_sc,_sm);return _sc.src;}})();</script><!-- AceCounter Log Gathering Script End -->
+	<!-- //footer -->
+</div>
+<!-- wrap e -->
+
+</body>
+</html>
+
+
