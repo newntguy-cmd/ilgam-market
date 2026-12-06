@@ -854,16 +854,18 @@
   }
 
   var lastTab = S.tab;
+  function markReady() { if (document.body.classList.contains('rd')) return; requestAnimationFrame(function () { document.body.classList.add('rd'); }); }
   function render() {
     if (lastTab === 'home' && S.tab !== 'home') { document.documentElement.classList.add('ig-seen'); try { sessionStorage.setItem('ig_intro', '1'); } catch (e) {} }
     lastTab = S.tab;
     syncGnb(); renderChips(); renderAcc();
     document.body.classList.toggle('ph', S.tab === 'home'); document.body.setAttribute('data-tab', S.tab);
-    if (S.tab === 'home') return;
+    if (S.tab === 'home') { markReady(); return; }
     if (S.partial && (['win'].indexOf(S.tab) < 0 || S.period === 'all' || S.q.trim())) {   // 최근 7일치로는 부족한 화면: 전체가 올 때까지 잠깐 기다립니다
       pendingRender = true; loadFull();
       var bd = $('board'); if (!bd.querySelector('.ld')) { bd.textContent = ''; bd.appendChild(el('div', 'soon ld', '낙찰 데이터를 불러오는 중이에요')); } return;
     }
+    if (S.items.length) markReady();
     var tab = TABS.filter(function (t) { return t.id === S.tab; })[0];
     var board = $('board');
     $('title').textContent = tab.id === 'win' || tab.id === 'co' ? '낙찰정보' : tab.label;
@@ -985,6 +987,8 @@
   document.addEventListener('click', function (e) {
     var t = e.target.closest && e.target.closest('[data-act]'); if (!t) return;
     var act = t.getAttribute('data-act');
+    if (t.tagName === 'A') e.preventDefault();
+    if (act === 'free') act = (window.IGAUTH && window.IGAUTH.user) || document.documentElement.classList.contains('ig-in') ? 'tab:win' : 'join';
     if (act === 'join') { openLogin('signup'); return; }
     if (act.indexOf('tab:') === 0) { S.tab = act.slice(4); S.shown = PAGE; goHist(S.tab); render(); window.scrollTo(0, 0); }
   });

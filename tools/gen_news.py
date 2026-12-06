@@ -213,12 +213,22 @@ window.addEventListener('popstate',function(){if(!V.hidden){fromPop=true;close()
 var sx,sy,ox,oy,drag=false;H.addEventListener('pointerdown',function(e){if(e.target.closest('.vx'))return;drag=true;sx=e.clientX;sy=e.clientY;ox=dx;oy=dy;H.setPointerCapture(e.pointerId)});
 H.addEventListener('pointermove',function(e){if(!drag)return;dx=ox+e.clientX-sx;dy=Math.max(-60,oy+e.clientY-sy);V.style.transform='translate(calc(-50% + '+dx+'px),'+dy+'px)'});
 H.addEventListener('pointerup',function(){drag=false})})()</script>"""
+    sd_html, sdd = '<li><b>불러오는 중이에요</b></li>', '금액이 큰 낙찰 현장'
+    try:
+        rj = json.load(open(os.path.join(ROOT, "data", "recent.json"), encoding="utf-8")).get("items", [])
+        mx = max((x.get("d", "") for x in rj), default="")
+        top = sorted([x for x in rj if x.get("d") == mx and x.get("amt") and x.get("co")], key=lambda x: -x["amt"])[:3]
+        if top:
+            sd_html = "".join('<li><b>' + e(x["nm"]) + '</b>' + ('<a href="/c/' + e(x["b"]) + '/">' + e(x["co"]) + '</a>' if x.get("b") else '<span class="co">' + e(x["co"]) + '</span>') + '<span>' + f'{x["amt"] / 1e8:.1f}' + '억 · ' + e(x.get("rg") or "") + '</span></li>' for x in top)
+            sdd = f"{int(mx[5:7])}월 {int(mx[8:10])}일 낙찰 중 금액이 큰 현장"
+    except Exception as ex:
+        print("큰 낙찰 미리 채우기 실패", ex)
     body = f'''<main class="wrap"><p class="crumb"><a href="/">홈</a> › 건설뉴스</p>
 <h1>건설뉴스</h1>
 <p class="sum">국토교통부가 올린 보도자료와 입찰안내 중 건설과 관련된 소식 · {upd} 기준</p>
 <div class="nt"><div><b>{ntd}건</b><span>{ntl}</span></div><div><b>{nb}건</b><span>입찰안내</span></div><div><b>{npr}건</b><span>보도자료</span></div></div>
 <div class="nw"><section class="card"><div class="nf" role="group" aria-label="종류"><button type="button" data-k="전체" aria-pressed="true">전체</button><button type="button" data-k="입찰안내" aria-pressed="false">입찰안내</button><button type="button" data-k="보도자료" aria-pressed="false">보도자료</button></div>{rows}</section>
-<aside class="side"><h2>오늘의 큰 낙찰</h2><p class="s" id="sdd">금액이 큰 낙찰 현장</p><ol id="sd"><li><b>불러오는 중이에요</b></li></ol><a class="go" href="/#win">낙찰 현장 전체 보기</a></aside></div>
+<aside class="side"><h2>오늘의 큰 낙찰</h2><p class="s" id="sdd">{sdd}</p><ol id="sd">{sd_html}</ol><a class="go" href="/#win">낙찰 현장 전체 보기</a></aside></div>
 <p class="note">※ 국토교통부가 공개한 보도자료·입찰안내(공공누리 제1유형)를 읽기 쉽게 정리했어요. 정확한 내용은 국토교통부 원문으로 확인해 주세요. 저작권은 해당 기관에 있으며, 일감마켓은 내용을 수정하거나 보증하지 않는 정보서비스입니다.</p>{js}</main>{vjs}'''
     title = "건설뉴스 · 국토교통부 보도자료·입찰안내 | 일감마켓"
     desc = "국토교통부가 올린 보도자료와 입찰안내 중 건설·주택·인프라 관련 소식을 매일 모아 보여 드립니다. 제목을 누르면 본문을 바로 읽을 수 있어요."
@@ -230,7 +240,7 @@ H.addEventListener('pointerup',function(){drag=false})})()</script>"""
 <link rel="canonical" href="{url}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="일감마켓"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{site}/og.png">
 <link rel="icon" type="image/svg+xml" href="/img/icon.svg">
-<meta name="theme-color" content="#2d3134"><link rel="stylesheet" href="/page.css"><link rel="stylesheet" href="/btn3d.css?v=230"><style>{css}</style>
+<meta name="theme-color" content="#2d3134"><link rel="stylesheet" href="/page.css"><link rel="stylesheet" href="/btn3d.css?v=231"><style>{css}</style>
 <link rel="preload" href="/fonts/NotoSansKR-sub.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/font.css?v=1"></head>
 <body>{HEADER.replace('aria-current="true"', '')}
 {band(body)}

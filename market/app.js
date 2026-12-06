@@ -181,7 +181,7 @@ function postCard(p){
   return b;
 }
 const CORNER={team:['같이 입찰할 업체를 찾으세요?','공고를 올려 두시면, 지역·실적이 맞는 업체가 연락해요.','업체 찾아요','<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.6 6 5.5"/></svg>'],sell:['팔고 싶은 물건이 있으신가요?','올려 두시면, 필요한 업체가 연락해요.','팔아볼게요','<svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>'],need:['필요한 물품이 있으신가요?','올려 두시면, 파는 업체가 연락해요.','견적 부탁드려요','<svg viewBox="0 0 24 24"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21H17.5a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 17h4"/></svg>']};
-function renderCorner(){const c=$('corner');if(!c)return;const k=CORNER[S.corner]||CORNER.sell;c.textContent='';const ic=el('span','ci');ic.innerHTML=k[3];ic.setAttribute('aria-hidden','true');const d=el('div','ct');d.append(el('h2',null,k[0]),el('p',null,k[1]));d.append(el('p','cn','이 코너의 거래에서는 결제가 발생하지 않으며 PG(결제대행)를 사용하지 않습니다. 거래는 이용자끼리 직접 하며, 일감마켓은 낙찰을 주관⁠·⁠시행하지 않는 정보서비스입니다.'));c.append(ic,d,btn(k[2],null,()=>{S.wtype=S.corner;go('write');}));}
+function renderCorner(){document.documentElement.classList.remove('mk-alt');const c=$('corner');if(!c)return;const k=CORNER[S.corner]||CORNER.sell;c.textContent='';const ic=el('span','ci');ic.innerHTML=k[3];ic.setAttribute('aria-hidden','true');const d=el('div','ct');d.append(el('h2',null,k[0]),el('p',null,k[1]));d.append(el('p','cn','이 코너의 거래에서는 결제가 발생하지 않으며 PG(결제대행)를 사용하지 않습니다. 거래는 이용자끼리 직접 하며, 일감마켓은 낙찰을 주관⁠·⁠시행하지 않는 정보서비스입니다.'));c.append(ic,d,btn(k[2],null,()=>{S.wtype=S.corner;go('write');}));}
 function renderFeed(){
   renderCorner();
   $('fq').placeholder=S.type==='team'?'공고명·지역·업종으로 찾기':'찾는 물건을 검색하세요';
@@ -192,13 +192,13 @@ function renderFeed(){
   ['',...(S.type==='team'?TCATS:CATS)].forEach(k=>{const b=btn(k||'모든 분류',null,()=>{S.cat=k;renderFeed();});b.setAttribute('aria-pressed',String(S.cat===k));c.append(b);});
   if(S.type==='team'){const rs=el('select','regsel');rs.setAttribute('aria-label','지역');const o0=el('option',null,'모든 지역');o0.value='';rs.append(o0);REGS.forEach(r=>{const o=el('option',null,r);o.value=r;rs.append(o);});rs.value=S.region||'';rs.addEventListener('change',()=>{S.region=rs.value;renderFeed();});c.prepend(rs);}
   const ls=$('flist');ls.textContent='';
-  if(S.loading){for(let i=0;i<4;i++)ls.append(el('div','skel'));$('fcnt').textContent='불러오는 중…';$('fmore').hidden=true;$('fdone').hidden=true;return;}
+  if(S.loading){let n=4;try{n=Math.max(1,Math.min(6,+localStorage.getItem('mk_n_'+S.type)||1))}catch(e){}for(let i=0;i<n;i++)ls.append(el('div','skel'));let cnt='';try{cnt=localStorage.getItem('mk_c_'+S.type)||''}catch(e){}$('fcnt').textContent=cnt;$('fmore').hidden=true;$('fdone').hidden=false;$('fdone').textContent=S.type==='team'?'협정 완료 글도 보기':'거래완료 글도 보기';return;}
   $('fdone').hidden=false;$('fdone').textContent=S.type==='team'?(S.closed?'협정 완료 글 숨기기':'협정 완료 글도 보기'):(S.closed?'거래완료 글 숨기기':'거래완료 글도 보기');
   if(S.loadErr){
     const e=el('div','empty card');e.append(el('div',null,'글을 불러오지 못했어요.'),el('br'),btn('다시 시도','primary',loadFeed));
     ls.append(e);$('fcnt').textContent='';$('fmore').hidden=true;return;
   }
-  const v=visible();$('fcnt').textContent=v.length?v.length+'개의 글':'';
+  const v=visible();$('fcnt').textContent=v.length?v.length+'개의 글':'';try{if(!S.cat&&!S.closed&&!($('fq').value||'').trim()){localStorage.setItem('mk_n_'+S.type,String(Math.min(6,v.length)));localStorage.setItem('mk_c_'+S.type,$('fcnt').textContent)}}catch(e){}
   if(!v.length){
     const e=el('div','empty card');
     if(S.q||S.cat||S.region){e.append(el('div',null,'조건에 맞는 글이 없어요. 조건을 바꿔 보세요.'));}

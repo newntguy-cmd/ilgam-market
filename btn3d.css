@@ -986,3 +986,5 @@ html body .ab-flow .fl i{margin:0 auto 14px!important}
 html body .ab-flow .fl li+li:before{left:-44px!important;top:50%!important;width:32px!important;height:2px!important;margin:-1px 0 0!important;border:0!important;border-radius:2px!important;box-shadow:none!important;background:linear-gradient(90deg,rgba(184,143,62,.25),#b88f3e)!important}
 html body .ab-flow .fl li+li:after{left:-19px!important;top:50%!important;width:9px!important;height:9px!important;margin-top:-5.5px!important;border-top:2px solid #b88f3e!important;border-right:2px solid #b88f3e!important;transform:rotate(45deg)!important}
 @media (max-width:760px){html body .ab-flow .fl{gap:44px!important}html body .ab-flow .fl li+li:before{left:50%!important;top:-34px!important;width:2px!important;height:24px!important;margin:0 0 0 -1px!important;background:linear-gradient(180deg,rgba(184,143,62,.25),#b88f3e)!important}html body .ab-flow .fl li+li:after{left:50%!important;top:-17px!important;margin:0 0 0 -4.5px!important;transform:rotate(135deg)!important}}
+
+.acc:not(.ok),.tcta:not(.ok){visibility:hidden}
