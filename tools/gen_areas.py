@@ -100,7 +100,7 @@ def build(d, out, site, linked):
         crumb = " › ".join(f'<a href="{h}">{e(t)}</a>' for h, t in parent)
         body = f'''<main class="wrap"><p class="crumb">{crumb}</p>
 <h1>{e(label)} 낙찰 현장</h1>
-<p class="sum">최근 낙찰 <b>{len(rows):,}건</b> · 낙찰 업체 <b>{cos:,}곳</b> · 합계 <b>{money(total)}</b> · {md(lo)}~{md(hi)} 기준</p>
+<p class="sum">최근 낙찰 <b>{len(rows):,}건</b> · 낙찰 업체 <b>{cos:,}곳</b> · 합계 <b>{money(total)}</b> · 평균 <b>{money(total / len(rows))}</b> · 최대 <b>{money(max(r["amt"] for r in rows))}</b> · {md(lo)}~{md(hi)} 기준</p>
 {(CTA) if rg else ''}
 {('<section class="card"><h2>더 좁혀 보기</h2><p class="chips">' + chip + '</p></section>') if chip else ''}
 <section class="card"><h2>최근 낙찰</h2><table><tbody>{trs}</tbody></table>{'<p class="note">최근 ' + str(ROWS) + '건만 보여 드려요. 전체 목록은 일감마켓에서 확인할 수 있어요.</p>' if len(rows) > ROWS else ''}</section>
