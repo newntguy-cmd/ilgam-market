@@ -196,10 +196,10 @@ function dlab(d){var x=new Date(d+'T00:00:00');return (x.getMonth()+1)+'월 '+x.
 function render(j,li){var h='<h2 id="nvT">'+E(j.t)+'</h2><div class="vm"><i>국토교통부</i>'+(j.dept?'<span>'+E(j.dept)+'</span>':'')+'<span>'+dlab(j.d)+'</span>'+(j.when?'<span>보도시점 '+E(j.when)+'</span>':'')+'</div>';
 if(j.sub&&j.sub.length)h+='<div class="vs">'+j.sub.map(function(x){return '<p>'+E(x)+'</p>'}).join('')+'</div>';
 var p=j.p||[],t='',kv='';p.forEach(function(r){if(r[0]==='kv')kv+='<dt>'+E(r[1])+'</dt><dd>'+E(r[2])+'</dd>';else if(r[0]==='h')t+='<h3>'+E(r[1])+'</h3>';else t+='<p class="'+r[0]+'">'+E(r[1])+'</p>'});
-if(kv)t='<dl>'+kv+'</dl><p class="nt">입찰에 참가하시기 전에 공고문 원문을 꼭 확인해 주세요.</p>'+t;
-if(!t||j.bad)t+='<p class="nt">본문은 원문 문서에서 확인해 주세요.</p>';
+if(kv)t='<dl>'+kv+'</dl><p class="nt">입찰에 참가하시기 전에 국토교통부 원문 공고문을 꼭 확인해 주세요.</p>'+t;
+if(!t||j.bad)t+='<p class="nt">본문은 국토교통부 원문에서 확인해 주세요.</p>';
 B.innerHTML=h+'<div class="vt">'+t+'</div>';B.scrollTop=0;
-F.innerHTML='<span>출처: 국토교통부 '+E(j.s)+' · 공공누리 제1유형</span>'+(j.pdf||j.l?'<a href="'+E(j.pdf||j.l)+'" target="_blank" rel="noopener">원문 문서 보기</a>':'')}
+F.innerHTML='<span>출처: 국토교통부 '+E(j.s)+' · 공공누리 제1유형</span>'+(j.l?'<a href="'+E(j.l)+'" target="_blank" rel="noopener">국토교통부 원문 보기</a>':'')}
 function open(li){last=li;var id=li.dataset.id,t=li.querySelector('.ntt').textContent,k=li.dataset.k;document.getElementById('nvK').textContent=k;document.getElementById('nvD').textContent=li.closest('ul').previousElementSibling.firstChild.textContent.replace(/^(오늘|어제) /,'');
 B.innerHTML='<h2 id="nvT">'+E(t)+'</h2><div class="vl">본문을 불러오는 중이에요</div>';F.innerHTML='';
 if(V.hidden){V.hidden=false;try{history.pushState({nv:1},'')}catch(x){}}
@@ -219,7 +219,7 @@ H.addEventListener('pointerup',function(){drag=false})})()</script>"""
 <div class="nt"><div><b>{ntd}건</b><span>{ntl}</span></div><div><b>{nb}건</b><span>입찰안내</span></div><div><b>{npr}건</b><span>보도자료</span></div></div>
 <div class="nw"><section class="card"><div class="nf" role="group" aria-label="종류"><button type="button" data-k="전체" aria-pressed="true">전체</button><button type="button" data-k="입찰안내" aria-pressed="false">입찰안내</button><button type="button" data-k="보도자료" aria-pressed="false">보도자료</button></div>{rows}</section>
 <aside class="side"><h2>오늘의 큰 낙찰</h2><p class="s" id="sdd">금액이 큰 낙찰 현장</p><ol id="sd"><li><b>불러오는 중이에요</b></li></ol><a class="go" href="/#win">낙찰 현장 전체 보기</a></aside></div>
-<p class="note">※ 국토교통부가 공개한 보도자료·입찰안내(공공누리 제1유형)를 읽기 쉽게 정리했어요. 정확한 내용은 원문 문서로 확인해 주세요. 저작권은 해당 기관에 있으며, 일감마켓은 내용을 수정하거나 보증하지 않는 정보서비스입니다.</p>{js}</main>{vjs}'''
+<p class="note">※ 국토교통부가 공개한 보도자료·입찰안내(공공누리 제1유형)를 읽기 쉽게 정리했어요. 정확한 내용은 국토교통부 원문으로 확인해 주세요. 저작권은 해당 기관에 있으며, 일감마켓은 내용을 수정하거나 보증하지 않는 정보서비스입니다.</p>{js}</main>{vjs}'''
     title = "건설뉴스 · 국토교통부 보도자료·입찰안내 | 일감마켓"
     desc = "국토교통부가 올린 보도자료와 입찰안내 중 건설·주택·인프라 관련 소식을 매일 모아 보여 드립니다. 제목을 누르면 본문을 바로 읽을 수 있어요."
     url = f"{site}/news/"
