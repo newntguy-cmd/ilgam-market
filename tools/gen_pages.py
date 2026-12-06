@@ -297,6 +297,35 @@ try:
             import html as _hl
             _lis = "".join('<li><span class="hf-rg">%s</span><span class="hf-t">%s</span><b class="hf-a">%s</b></li>' % (_hl.escape(x["rg"]), _hl.escape(x["nm"]), _won(x["amt"])) for x in _it[:6])
             _h = _re.sub(r'(<ul class="hf-l" id="hfL">).*?(</ul>)', lambda m: m.group(1) + _lis + m.group(2), _h, count=1, flags=_re.S)
+            # '오늘' 띠(마감 입찰·최근 낙찰)도 처음부터 채워 둡니다. 화면이 열린 뒤 띠가 튀어나와 아래를 밀지 않게.
+            try:
+                import datetime as _dt
+                _k = _dt.datetime.utcnow() + _dt.timedelta(hours=9)
+                _td, _hm = _k.strftime("%Y-%m-%d"), _k.strftime("%H:%M")
+                _tm = (_k + _dt.timedelta(days=1)).strftime("%Y-%m-%d")
+                _tj = json.load(open(os.path.join(OUT, "data", "today.json"), encoding="utf-8")).get("t") or {}
+                _by = {}
+                for _kk, _vv in _tj.items():
+                    _dd, _hh = _kk[:10], _kk[11:]
+                    if _dd > _td or (_dd == _td and _hh > _hm):
+                        _by[_dd] = _by.get(_dd, 0) + _vv
+                _cnt = {}
+                for x in (_rc.get("items") or []):
+                    _cnt[x.get("d")] = _cnt.get(x.get("d"), 0) + 1
+                _mx = max([d for d, c in _cnt.items() if d and c >= 100] or [""])
+                if _by and _mx:
+                    _d0 = sorted(_by)[0]
+                    _wd = "월화수목금토일"[_dt.date.fromisoformat(_d0).weekday()]
+                    _lab = "오늘 마감하는 입찰" if _d0 == _td else "내일 마감하는 입찰" if _d0 == _tm else "%d월 %d일(%s) 마감 입찰" % (int(_d0[5:7]), int(_d0[8:10]), _wd)
+                    _its = [x for x in (_rc.get("items") or []) if x.get("d") == _mx]
+                    _ncos = len({x.get("co") for x in _its if x.get("co")})
+                    _h = _re.sub(r'<div class="td" id="td" hidden', '<div class="td" id="td"', _h, count=1)
+                    _h = _re.sub(r'(id="tdA">)[^<]*(<)', lambda m: m.group(1) + "{:,}".format(_by[_d0]) + m.group(2), _h, count=1)
+                    _h = _re.sub(r'(id="tdAl">)[^<]*(<)', lambda m: m.group(1) + _lab + m.group(2), _h, count=1)
+                    _h = _re.sub(r'(id="tdB">)[^<]*(<)', lambda m: m.group(1) + "{:,}".format(len(_its)) + m.group(2), _h, count=1)
+                    _h = _re.sub(r'<span id="tdBl"[^>]*>[^<]*(<)', lambda m: '<span id="tdBl" style="white-space:pre-line">%d월 %d일 낙찰\n업체 %s곳' % (int(_mx[5:7]), int(_mx[8:10]), "{:,}".format(_ncos)) + m.group(1), _h, count=1)
+            except Exception as _e3:
+                print("오늘 띠 미리 채우기 실패", _e3)
     except Exception as _e2:
         print("실시간 낙찰 미리 채움 건너뜀:", _e2)
     # 일감 마스터 화면 첫 줄과 하도급 화면 숫자도 처음부터 채워 둔다
