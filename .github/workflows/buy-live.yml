@@ -1,0 +1,35 @@
+name: buy-live
+on:
+  schedule:
+    - cron: "11 * * * *"   # 상시 작업이 끊겼을 때 다시 켜는 안전장치
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: buy-live
+  cancel-in-progress: false
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - name: 매입·팀 이용권 문의를 30초마다 확인해 바로 메일로 전달
+        env:
+          ADMIN_SECRET: ${{ secrets.ADMIN_SECRET }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          start=$(date +%s)
+          queued=0
+          while [ $(( $(date +%s) - start )) -lt 20400 ]; do
+            python3 tools/send_buy.py || true
+            # 끝나기 약 25분 전에 다음 작업을 미리 대기열에 올려 끊김 없이 이어 갑니다.
+            if [ $queued -eq 0 ] && [ $(( $(date +%s) - start )) -gt 18900 ]; then
+              gh workflow run buy-live.yml -R "$GITHUB_REPOSITORY" || true
+              queued=1
+            fi
+            sleep 30
+          done
