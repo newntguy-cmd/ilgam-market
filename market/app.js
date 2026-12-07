@@ -676,7 +676,7 @@ onAuthStateChanged(auth,async u=>{
 });
 
 /* 낙찰 사이트에서 넘어온 글쓰기: 제목과 내용만 채워 주고, 올리기 전에 직접 고치고 고릅니다 */
-const QP=new URLSearchParams(location.search);{const c=QP.get('c');S.corner=c==='need'?'need':c==='sell'?'sell':'team';S.type=S.corner;S.wtype=S.corner;}
+const QP=new URLSearchParams(location.search);{const c=QP.get('c');S.corner=c==='need'?'need':c==='team'?'team':'sell';S.type=S.corner;S.wtype=S.corner;}
 if(QP.get('title')||QP.get('body')){S.pre={title:(QP.get('title')||'').slice(0,80),body:(QP.get('body')||'').slice(0,3000)};if(QP.get('type')==='sell')S.wtype='sell';}
-go(S.pre?'write':'feed');loadBids();
+go(S.pre?'write':'feed');
 loadFeed();
