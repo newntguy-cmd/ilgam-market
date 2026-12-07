@@ -115,7 +115,7 @@ def build(bids, out, site, org_ok=None, oslug=None):
             ol = f'/o/{quote(oslug(r["dm"]))}/' if (oslug and r.get("dm") in org_ok) else ""
             det.append({"id": r["id"], "nm": r["nm"], "og": r.get("og") or "", "dm": r.get("dm") or "", "kind": r.get("kind") or "", "rg": r.get("rg") or "", "ar": r.get("ar") or "",
                         "pr": money(r["pr"]) if r.get("pr") else "", "cl": r["cl"][:16], "op": (r.get("op") or "")[:16], "m": r.get("m") or "", "pd": r.get("pd") or "", "ol": ol,
-                        "dd": dd[0] if dd else "", "al": (f'/a/{quote(r["rg"])}/' if r.get("rg") and r["rg"] not in ("미분류", "기타") and os.path.isdir(os.path.join(out, "a", r["rg"])) else "")})
+                        "dd": dd[0] if dd else "", "al": (f'/a/{quote(re.sub(r"[·ㆍ\s/]+", "-", r["rg"]))}/' if r.get("rg") and r["rg"] not in ("미분류", "기타") and os.path.isdir(os.path.join(out, "a", re.sub(r"[·ㆍ\s/]+", "-", r["rg"]))) else "")})
             org = e(r.get("og") or r.get("dm") or "")
             kind = f' · {e(r["kind"])}' if r.get("kind") else ""
             ctb = '<span class="ctb m">물품</span>' if r.get("ct") == "물품" else '<span class="ctb">공사</span>' 

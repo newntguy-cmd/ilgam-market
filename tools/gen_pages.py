@@ -117,7 +117,7 @@ def related(biz):
         return ""
     lab = f"{e(g)} {e(k)} 낙찰 업체" if k else f"{e(g)} 낙찰 업체"
     li = "".join(f'<li><a href="/c/{b}/"><b>{e(_SUM[b][0])}</b><span>낙찰 {_SUM[b][4]}건 · {money(_SUM[b][3])}</span></a></li>' for b in out)
-    return f'<section class="card rel"><h2>같은 {lab}</h2><ul class="rel-l">{li}</ul><p class="more"><a href="/a/{quote(g)}/">{e(g)} 낙찰 현장 전체 보기</a></p></section>'
+    return f'<section class="card rel"><h2>같은 {lab}</h2><ul class="rel-l">{li}</ul><p class="more"><a href="/a/{quote(re.sub(r"[·ㆍ\s/]+", "-", g))}/">{e(g)} 낙찰 현장 전체 보기</a></p></section>'
 for biz, rows in by.items():
     rows.sort(key=lambda r: (r["d"], r["amt"]), reverse=True)
     name = rows[0]["co"]
