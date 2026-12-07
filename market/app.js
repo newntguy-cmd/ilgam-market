@@ -209,7 +209,7 @@ function renderFeed(){
   if(!v.length&&!(S.type==='team'&&S.bids&&S.bids.length&&!S.q&&!S.cat&&!S.region)){
     const e=el('div','empty card');
     if(S.q||S.cat||S.region){e.append(el('div',null,'조건에 맞는 글이 없어요. 조건을 바꿔 보세요.'));}
-    else{const EM={sell:['아직 올라온 판매 글이 없어요','남는 자재·장비, 사진 한 장이면 첫 글이 돼요.','팔아볼게요'],need:['아직 올라온 견적 요청이 없어요','필요한 물품을 적어 두면 판매자가 먼저 견적을 보내요.','견적 받아볼게요'],team:['아직 올라온 공고가 없어요','첫 공고를 올리면 지역·실적이 맞는 업체가 가장 먼저 봐요.','업체 찾아요']}[S.type]||['아직 올라온 글이 없어요','',''];
+    else{const EM={sell:['현장 구석에 남은 자재, 누가 찾고 있을지도 몰라요','사진 한 장, 한 줄이면 끝. 필요한 업체가 먼저 연락해요.','팔아볼게요'],need:['찾는 물건, 올려 두면 판매자가 먼저 견적을 보내와요','발품 대신 한 줄. 가격 비교는 받은 견적으로.','견적 받아볼게요'],team:['아직 올라온 공고가 없어요','첫 공고를 올리면 지역·실적이 맞는 업체가 가장 먼저 봐요.','업체 찾아요']}[S.type]||['아직 올라온 글이 없어요','',''];
       e.append(el('b','et',EM[0]));if(EM[1])e.append(el('p','ep',EM[1]));if(EM[2])e.append(btn(EM[2],'eg',()=>{S.wtype=S.type;go('write');}));}
     ls.append(e);
   }
