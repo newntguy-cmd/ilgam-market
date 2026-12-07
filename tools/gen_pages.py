@@ -101,11 +101,31 @@ for _b, (_n, _g, _k, _t, _c) in _SUM.items():
         _BYRK.setdefault((_g, ""), []).append(_b)
 for _v in _BYRK.values():
     _v.sort(key=lambda b: -_SUM[b][3])
+_POS = {key: {b: i for i, b in enumerate(v)} for key, v in _BYRK.items()}
+# 지금 자료에는 없지만 페이지가 남아 있는 업체(지난 낙찰 업체): 다른 업체 페이지에서 2곳씩 돌아가며 링크합니다.
+_OLD = []
+_cd = os.path.join(OUT, "c")
+if os.path.isdir(_cd):
+    for _n in sorted(os.listdir(_cd)):
+        if re.fullmatch(r"\d{10}", _n) and _n not in _SUM:
+            try:
+                _m = re.search(r"<h1[^>]*>([^<]+)", open(os.path.join(_cd, _n, "index.html"), encoding="utf-8").read())
+                if _m:
+                    _OLD.append((_n, html.unescape(_m.group(1)).strip()))
+            except Exception:
+                pass
+_IDX = {b: i for i, b in enumerate(sorted(_SUM))}
 def related(biz):
     n, g, k, t, c = _SUM[biz]
     if not g:
         return ""
-    out = [b for b in _BYRK.get((g, k), []) if b != biz][:12]
+    # 금액 큰 업체 4곳 + 목록에서 바로 옆 업체 4곳: 작은 업체 페이지도 다른 페이지에서 링크를 받아 검색에 잡히게 합니다.
+    _lst = _BYRK.get((g, k), [])
+    _pos = _POS.get((g, k), {}).get(biz, 0)
+    _nb = [_lst[(_pos + j) % len(_lst)] for j in range(1, 7)] if len(_lst) > 1 else []
+    out = [b for b in _lst[:6] if b != biz][:4]
+    out += [b for b in _nb if b != biz and b not in out]
+    out += [b for b in _lst if b != biz and b not in out][:12 - len(out)]
     if len(out) < 8:
         out += [b for b in _BYRK.get((g, ""), []) if b != biz and b not in out][:12 - len(out)]
     _seen, _u = {n}, []
@@ -117,7 +137,12 @@ def related(biz):
         return ""
     lab = f"{e(g)} {e(k)} 낙찰 업체" if k else f"{e(g)} 낙찰 업체"
     li = "".join(f'<li><a href="/c/{b}/"><b>{e(_SUM[b][0])}</b><span>낙찰 {_SUM[b][4]}건 · {money(_SUM[b][3])}</span></a></li>' for b in out)
-    return f'<section class="card rel"><h2>같은 {lab}</h2><ul class="rel-l">{li}</ul><p class="more"><a href="/a/{quote(re.sub(r"[·ㆍ\s/]+", "-", g))}/">{e(g)} 낙찰 현장 전체 보기</a></p></section>'
+    _ol = ""
+    if _OLD:
+        _i = _IDX.get(biz, 0) * 2
+        _pick = [_OLD[(_i + j) % len(_OLD)] for j in range(2)]
+        _ol = '<p class="more">지난 낙찰 업체 ' + ' · '.join(f'<a href="/c/{b}/">{e(n)}</a>' for b, n in _pick) + '</p>'
+    return f'<section class="card rel"><h2>같은 {lab}</h2><ul class="rel-l">{li}</ul>{_ol}<p class="more"><a href="/a/{quote(re.sub(r"[·ㆍ\s/]+", "-", g))}/">{e(g)} 낙찰 현장 전체 보기</a></p></section>'
 for biz, rows in by.items():
     rows.sort(key=lambda r: (r["d"], r["amt"]), reverse=True)
     name = rows[0]["co"]
