@@ -188,6 +188,17 @@ import gen_bids
 _bp = os.path.join(ROOT, "data", "bids.json")
 BID_URLS = gen_bids.build(json.load(open(_bp, encoding="utf-8")), OUT, SITE, ORG_OK, gen_orgs.oslug) if os.path.exists(_bp) else []
 print(f"입찰공고 페이지 {len(BID_URLS)}개")
+
+# 직거래장터 '같이 입찰해요'에 보여 줄, 마감이 가까운 실제 공고 (나라장터 공개 자료)
+def _mk_bids():
+    import datetime as _dt
+    now = (_dt.datetime.utcnow() + _dt.timedelta(hours=9)).strftime("%Y-%m-%d %H:%M")
+    its = [x for x in json.load(open(_bp, encoding="utf-8"))["items"] if x.get("ct") == "공사" and x.get("cl", "") > now and x.get("rg")]
+    its.sort(key=lambda x: x["cl"])
+    out = [{"nm": x["nm"], "dm": x.get("dm", ""), "rg": x["rg"], "kind": x.get("kind", ""), "cl": x["cl"], "pr": x.get("pr") or 0} for x in its[:14]]
+    json.dump(out, open(os.path.join(OUT, "market", "bids.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+if os.path.exists(_bp):
+    _mk_bids()
 import gen_news
 NEWS_URLS = gen_news.build(OUT, SITE)
 print("건설 뉴스 페이지 완료")

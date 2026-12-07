@@ -147,6 +147,7 @@ $('tme').addEventListener('click',()=>{if(!S.user)S.authMode='login';go('me');})
 /* ---------- 장터(목록) ---------- */
 function feedCache(){try{const j=JSON.parse(localStorage.getItem('mk_feed')||'null');if(j&&Array.isArray(j.p)&&Date.now()-j.t<6*3600e3)return j.p.map(x=>{const s=x.createdAt&&x.createdAt.seconds;x.createdAt=s?{toMillis:()=>s*1000}:null;return x;});}catch(e){}return null;}
 function saveFeed(){try{const a=S.posts.slice(0,20).map(p=>({id:p.id,type:p.type,cat:p.cat,title:p.title,region:p.region,share:p.share,deadline:p.deadline,status:p.status,authorId:p.authorId,authorName:p.authorName,pc:p.pc,thumb:p.thumb&&p.thumb.length<400?p.thumb:'',createdAt:p.createdAt&&p.createdAt.toMillis?{seconds:Math.floor(p.createdAt.toMillis()/1000)}:null,items:new Array((p.items||[]).length).fill(0)}));const s=JSON.stringify({t:Date.now(),p:a});if(s.length<120000)localStorage.setItem('mk_feed',s);}catch(e){}}
+async function loadBids(){try{const r=await fetch('/market/bids.json',{cache:'no-cache'});if(r.ok){S.bids=await r.json();renderFeed();}}catch(e){}}
 async function loadFeed(){
   S.loadErr=false;
   const cc=!S.posts.length&&S.limit<=40?feedCache():null;
@@ -213,6 +214,15 @@ function renderFeed(){
     ls.append(e);
   }
   v.forEach(p=>ls.append(postCard(p)));
+  if(S.type==='team'&&S.bids&&S.bids.length&&!S.q&&!S.cat&&!S.loading){
+    const hd=el('div','bidhd');hd.append(el('b',null,'지금 마감이 가까운 공고'),el('span',null,'나라장터 공개 공고 · 같이 입찰할 업체를 찾는 데 참고하세요'));ls.append(hd);
+    S.bids.filter(b=>!S.region||b.rg===S.region).forEach(b=>{
+      const c=el('button','post');c.type='button';const tx=el('div','tx');const r=el('div','row');
+      r.append(el('span','tag team','나라장터'),el('span','tag cat',b.rg));if(b.kind)r.append(el('span','tag cat',b.kind));
+      const dl=dleft(b.cl.slice(0,10));if(dl)r.append(el('span','tag end',dl));
+      tx.append(r,el('h3',null,b.nm),el('div','by',(b.dm||'')+(b.pr?' · 추정 '+(b.pr>=1e8?(b.pr/1e8).toFixed(1)+'억':Math.round(b.pr/1e4).toLocaleString()+'만')+'원':'')));
+      c.append(tx);c.addEventListener('click',()=>{location.href='/b/'+encodeURIComponent(b.rg.replace(/[·ㆍ\s\/]+/g,'-'))+'/';});ls.append(c);});
+  }
   $('fmore').hidden=!S.more;
 }
 $('fq').addEventListener('input',e=>{S.q=e.target.value.trim();renderFeed();});
@@ -668,5 +678,5 @@ onAuthStateChanged(auth,async u=>{
 /* 낙찰 사이트에서 넘어온 글쓰기: 제목과 내용만 채워 주고, 올리기 전에 직접 고치고 고릅니다 */
 const QP=new URLSearchParams(location.search);{const c=QP.get('c');S.corner=c==='need'?'need':c==='team'?'team':'sell';S.type=S.corner;S.wtype=S.corner;}
 if(QP.get('title')||QP.get('body')){S.pre={title:(QP.get('title')||'').slice(0,80),body:(QP.get('body')||'').slice(0,3000)};if(QP.get('type')==='sell')S.wtype='sell';}
-go(S.pre?'write':'feed');
+go(S.pre?'write':'feed');loadBids();
 loadFeed();
