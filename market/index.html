@@ -308,7 +308,7 @@ body>.appbar{display:none}body[data-tool] >.appbar{display:block}
 /* 넓은 화면: 홈페이지와 같은 1200px 폭, 글 카드는 격자로 */
 #v-feed{max-width:1200px;padding-left:24px;padding-right:24px;gap:18px}
 #v-write,#v-me,#v-tool{max-width:760px}
-#v-feed .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+#v-feed .list{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
 #v-feed .post{height:100%}
 #v-feed .empty{grid-column:1/-1;padding:56px 20px}
 #v-feed .search{min-height:56px;font-size:17px}
@@ -432,6 +432,6 @@ html.mk-alt #corner .ct,html.mk-alt #corner button,html.mk-alt #fcat{visibility:
 <div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-label="사진 크게 보기"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script type="module" src="app.js?v=20261207b"></script>
+<script type="module" src="app.js?v=20261207c"></script>
 <script src="/cs.js?v=11J" defer></script><script src="/ga.js" defer></script><script src="/submenu.js?v=13" defer></script><script src="/acc.js?v=4" defer></script></body>
 </html>
