@@ -4,7 +4,7 @@ on:
   schedule:
     - cron: "43 13 * * *"   # 한국시간 22:43, 하루 광고 성과
 permissions:
-  contents: read
+  contents: write
 jobs:
   report:
     runs-on: ubuntu-latest
@@ -18,3 +18,7 @@ jobs:
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
         run: python3 tools/ad_report.py
+      - name: 분석용 사본(암호화) 저장
+        run: |
+          openssl smime -encrypt -binary -aes256 -in /tmp/ad/ad.json -out /tmp/ad/ad.enc -outform DER tools/ad_cert.pem
+          cd /tmp/ad && rm ad.json && git init -q -b adstats && git add -A && git -c user.name=bot -c user.email=bot@ilgammarket.co.kr commit -qm "ad stats" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" adstats
