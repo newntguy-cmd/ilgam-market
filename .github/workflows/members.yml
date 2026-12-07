@@ -2,7 +2,7 @@ name: member-list
 on:
   workflow_dispatch:
   schedule:
-    - cron: "57 14 * * *"   # 한국시간 23:57, 하루 마감 가입자 명단
+    - cron: "57 23 * * 0"   # 한국시간 월요일 08:57, 가입자 명단 (주 1회)
 permissions:
   contents: read
 jobs:
