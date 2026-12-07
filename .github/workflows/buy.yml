@@ -19,25 +19,6 @@ jobs:
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
         run: python3 tools/send_buy.py
-      - name: 결제 알림 기준 불러오기
-        uses: actions/cache/restore@v4
-        with:
-          path: .paid-seen
-          key: paid-seen-${{ github.run_id }}
-          restore-keys: paid-seen-
-      - name: 새 결제 알림
-        id: paid
-        env:
-          ADMIN_SECRET: ${{ secrets.ADMIN_SECRET }}
-          SMTP_USER: ${{ secrets.SMTP_USER }}
-          SMTP_PASS: ${{ secrets.SMTP_PASS }}
-        run: python3 tools/notify_paid.py
-      - name: 결제 알림 기준 저장
-        if: steps.paid.outputs.changed == 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: .paid-seen
-          key: paid-seen-${{ github.run_id }}
       - name: 가입 알림 기준 불러오기
         uses: actions/cache/restore@v4
         with:
