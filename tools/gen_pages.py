@@ -217,7 +217,7 @@ print(f"입찰공고 페이지 {len(BID_URLS)}개")
 import gen_news
 NEWS_URLS = gen_news.build(OUT, SITE)
 print("건설 뉴스 페이지 완료")
-core = [f"  <url><loc>{SITE}/</loc></url>", f"  <url><loc>{SITE}/pro.html</loc></url>", f"  <url><loc>{SITE}/buy.html</loc></url>", f"  <url><loc>{SITE}/help.html</loc></url>", f"  <url><loc>{SITE}/for/subcontract.html</loc></url>"] + NEWS_URLS
+core = [f"  <url><loc>{SITE}/</loc></url>", f"  <url><loc>{SITE}/pro.html</loc></url>", f"  <url><loc>{SITE}/buy.html</loc></url>", f"  <url><loc>{SITE}/help.html</loc></url>", f"  <url><loc>{SITE}/for/subcontract.html</loc></url>", f"  <url><loc>{SITE}/for/sales.html</loc></url>"] + NEWS_URLS
 comp = [f"  <url><loc>{SITE}/c/{b}/</loc><lastmod>{made[b][1]}</lastmod></url>" for b in sorted(made)] + [f"  <url><loc>{SITE}/c/{b}/</loc></url>" for b in KEPT]
 urls = core + list(AREA_URLS) + list(ORG_URLS) + list(BID_URLS) + comp  # 핵심 페이지와 지역 페이지가 첫 파일에 오도록
 # 사이트맵 인덱스: 파일 하나에 3,000개씩 나눕니다(네이버⁠·⁠구글 모두 대량 URL은 인덱스를 권장)
@@ -367,25 +367,25 @@ try:
         print("일감 마스터 첫 줄 채움 건너뜀:", _e3)
     try:
         import time as _tm
-        _sp = os.path.join(OUT, "for", "subcontract.html")
-        if os.path.exists(_sp):
-            _sh = open(_sp, encoding="utf-8").read()
-            _lim = _tm.strftime("%Y-%m-%d", _tm.localtime(_tm.time() - 7 * 86400))
-            _wk = [x for x in (_rc.get("items") or []) if ("공사" in (x.get("kind") or "") or "공사" in (x.get("nm") or "")) and (x.get("d") or "") >= _lim]
-            _sh = _re.sub(r'(id="scW">)[^<]*(<)', lambda m: m.group(1) + "{:,}건".format(len(_wk)) + m.group(2), _sh)
-            _sh = _re.sub(r'(id="scB">)[^<]*(<)', lambda m: m.group(1) + "{:,}곳".format(sum(1 for x in _wk if (x.get("amt") or 0) >= 1e9)) + m.group(2), _sh)
-            def _m2(n):
-                n = float(n or 0)
-                if n >= 1e8:
-                    e = n / 1e8; return ("{:,}".format(round(e)) if e >= 100 else "%.1f" % e) + "억"
-                return "{:,}만".format(round(n / 1e4))
-            _top = sorted(_wk, key=lambda x: -(x.get("amt") or 0))[:8]
-            _rows = "".join('<div class="sc-r"><span class="g">%s</span><div class="t"><b>%s</b><span>%s</span></div><span class="a">%s</span></div>' % (
-                _hl.escape(x.get("rg") or ""), _hl.escape(_re.sub(r"\s*입찰\s*공고$", "", x.get("nm") or "")),
-                _hl.escape(x.get("co") or "") + ((" · " + _hl.escape((x.get("kind") or "")[:-1] if (x.get("kind") or "").endswith("업") else (x.get("kind") or ""))) if x.get("kind") else ""), _m2(x.get("amt"))) for x in _top)
-            if _rows:
-                _sh = _re.sub(r'(<div class="sc-l" id="scL">).*?(</div>\n<p class="sc-note">)', lambda m: m.group(1) + _rows + m.group(2), _sh, count=1, flags=_re.S)
-            open(_sp, "w", encoding="utf-8").write(_sh)
+        for _sp in (os.path.join(OUT, "for", "subcontract.html"), os.path.join(OUT, "for", "sales.html")):
+          if os.path.exists(_sp):
+              _sh = open(_sp, encoding="utf-8").read()
+              _lim = _tm.strftime("%Y-%m-%d", _tm.localtime(_tm.time() - 7 * 86400))
+              _wk = [x for x in (_rc.get("items") or []) if ("공사" in (x.get("kind") or "") or "공사" in (x.get("nm") or "")) and (x.get("d") or "") >= _lim]
+              _sh = _re.sub(r'(id="scW">)[^<]*(<)', lambda m: m.group(1) + "{:,}건".format(len(_wk)) + m.group(2), _sh)
+              _sh = _re.sub(r'(id="scB">)[^<]*(<)', lambda m: m.group(1) + "{:,}곳".format(sum(1 for x in _wk if (x.get("amt") or 0) >= 1e9)) + m.group(2), _sh)
+              def _m2(n):
+                  n = float(n or 0)
+                  if n >= 1e8:
+                      e = n / 1e8; return ("{:,}".format(round(e)) if e >= 100 else "%.1f" % e) + "억"
+                  return "{:,}만".format(round(n / 1e4))
+              _top = sorted(_wk, key=lambda x: -(x.get("amt") or 0))[:8]
+              _rows = "".join('<div class="sc-r"><span class="g">%s</span><div class="t"><b>%s</b><span>%s</span></div><span class="a">%s</span></div>' % (
+                  _hl.escape(x.get("rg") or ""), _hl.escape(_re.sub(r"\s*입찰\s*공고$", "", x.get("nm") or "")),
+                  _hl.escape(x.get("co") or "") + ((" · " + _hl.escape((x.get("kind") or "")[:-1] if (x.get("kind") or "").endswith("업") else (x.get("kind") or ""))) if x.get("kind") else ""), _m2(x.get("amt"))) for x in _top)
+              if _rows:
+                  _sh = _re.sub(r'(<div class="sc-l" id="scL">).*?(</div>\n<p class="sc-note">)', lambda m: m.group(1) + _rows + m.group(2), _sh, count=1, flags=_re.S)
+              open(_sp, "w", encoding="utf-8").write(_sh)
     except Exception as _e4:
         print("하도급 화면 채움 건너뜀:", _e4)
     open(_ip, "w", encoding="utf-8").write(_h)
