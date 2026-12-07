@@ -206,7 +206,7 @@ function renderFeed(){
     ls.append(e);$('fcnt').textContent='';$('fmore').hidden=true;return;
   }
   const v=visible();$('fcnt').textContent=v.length?v.length+'개의 글':'';try{if(!S.cat&&!S.closed&&!($('fq').value||'').trim()){localStorage.setItem('mk_n_'+S.type,String(Math.min(6,v.length)));localStorage.setItem('mk_c_'+S.type,$('fcnt').textContent)}}catch(e){}
-  if(!v.length){
+  if(!v.length&&!(S.type==='team'&&S.bids&&S.bids.length&&!S.q&&!S.cat&&!S.region)){
     const e=el('div','empty card');
     if(S.q||S.cat||S.region){e.append(el('div',null,'조건에 맞는 글이 없어요. 조건을 바꿔 보세요.'));}
     else{const EM={sell:['아직 올라온 판매 글이 없어요','남는 자재·장비, 사진 한 장이면 첫 글이 돼요.','팔아볼게요'],need:['아직 올라온 견적 요청이 없어요','필요한 물품을 적어 두면 판매자가 먼저 견적을 보내요.','견적 받아볼게요'],team:['아직 올라온 공고가 없어요','첫 공고를 올리면 지역·실적이 맞는 업체가 가장 먼저 봐요.','업체 찾아요']}[S.type]||['아직 올라온 글이 없어요','',''];
@@ -215,7 +215,7 @@ function renderFeed(){
   }
   v.forEach(p=>ls.append(postCard(p)));
   if(S.type==='team'&&S.bids&&S.bids.length&&!S.q&&!S.cat&&!S.loading){
-    const hd=el('div','bidhd');hd.append(el('b',null,'지금 마감이 가까운 공고'),el('span',null,'나라장터 공개 공고 · 같이 입찰할 업체를 찾는 데 참고하세요'));ls.append(hd);
+    const hd=el('div','bidhd');hd.append(el('b',null,'지금 마감이 가까운 공고'),el('span',null,'나라장터 공개 공고 · 같이 입찰할 업체를 찾는 데 참고하세요'));if(!v.length)hd.append(btn('업체 찾아요','eg',()=>{S.wtype='team';go('write');}));ls.append(hd);
     S.bids.filter(b=>!S.region||b.rg===S.region).forEach(b=>{
       const c=el('button','post');c.type='button';const tx=el('div','tx');const r=el('div','row');
       r.append(el('span','tag team','나라장터'),el('span','tag cat',b.rg));if(b.kind)r.append(el('span','tag cat',b.kind));
