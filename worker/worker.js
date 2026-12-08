@@ -1,7 +1,9 @@
 // 일감마켓 결제 확인 서버 (Cloudflare Workers, 무료)
 // 환경변수: TOSS_SECRET (토스 시크릿 키), ADMIN_SECRET (연락처 적재용 비밀값)
 // 저장소: KV 바인딩 PRO (프로 기간·결제), D1 바인딩 DB (사용자 첫 접속일·법인 연락처·하루 열람 기록)
-const TRIAL_DAYS = 0;    // 맛보기 없음: 연락처는 결제한 일감 마스터에게만 공개
+const TRIAL_DAYS = 7;    // 가입하면 7일 체험: 일감 마스터와 같지만 전화·주소는 하루 TRIAL_DAILY곳까지
+const TRIAL_DAILY = 20;
+const TRIAL_START = Date.UTC(2026, 11, 8, 8, 40);   // 체험 시작 시각. 이전에 가입한 무료 회원도 이때부터 7일 체험
 const FREE_GIFT = 10;    // 가입 선물: 무료 회원이 대표 전화·주소를 열 수 있는 업체 수(계정당 총 10곳, 소진되면 일감 마스터)
 const PLANS = { '30': { amount: 49900, days: 30 }, '90': { amount: 129900, days: 90 }, '180': { amount: 239000, days: 180 }, '365': { amount: 399000, days: 365 } };
 const PROMO_END = Date.UTC(2026, 11, 31, 15, 0, 0);   // 연말 혜택: 2026-12-31 23:59(한국시간)까지 12개월권 결제 시 30일 더
@@ -143,14 +145,17 @@ async function account(env, me, K, r) {
   let refRes = '';
   if (r) { try { refRes = await applyRef(env, me, r, K, u.first_seen); } catch (e) { refRes = 'err'; } }
   const st = await status(env, me.uid);
-  const trialUntil = u.first_seen + TRIAL_DAYS * 86400000;
+  const trialUntil = Math.max(u.first_seen, TRIAL_START) + TRIAL_DAYS * 86400000;
   const trial = !st.pro && now < trialUntil;
   const day = today();
-  const used = (await env.DB.prepare('SELECT COUNT(DISTINCT biz) n FROM opens WHERE uid = ?').bind(me.uid).first()).n;
+  const tEnd = new Date(trialUntil + 9 * 3600000).toISOString().slice(0, 10);   // 체험이 끝난 날부터 가입 선물 10곳을 새로 셉니다
+  const used = trial
+    ? (await env.DB.prepare('SELECT COUNT(DISTINCT biz) n FROM opens WHERE uid = ? AND day = ?').bind(me.uid, day).first()).n
+    : (await env.DB.prepare('SELECT COUNT(DISTINCT biz) n FROM opens WHERE uid = ? AND day >= ?').bind(me.uid, TRIAL_DAYS ? tEnd : '0').first()).n;
   const admin = String(env.ADMIN_UIDS || '').split(',').map((s) => s.trim()).filter(Boolean).includes(me.uid);
   const gx = (!st.pro && !trial && !admin && used === 0 && await giftBlocked(env, me.uid, K)) ? 'dup' : '';
   let ref = ''; try { ref = await refCode(env, me.uid, K); } catch (e) {}
-  return { ...st, trial, trialUntil, tier: st.pro ? 'pro' : trial ? 'trial' : 'free', limit: gx ? 0 : FREE_GIFT, used, admin, gx, ref, refRes, hasProfile };
+  return { ...st, trial, trialUntil, tier: st.pro ? 'pro' : trial ? 'trial' : 'free', limit: trial ? TRIAL_DAILY : gx ? 0 : FREE_GIFT, used, admin, gx, ref, refRes, hasProfile };
 }
 
 // 연락처 요청. open=false 는 "이미 열린 것만 보여 달라"(열람 건수를 쓰지 않음), open=true 는 "열어 달라".
@@ -161,7 +166,17 @@ async function contacts(env, me, bizs, open, K) {
   const got = await env.DB.prepare('SELECT biz, tel, addr FROM contacts WHERE biz IN (' + qs(bizs.length) + ')').bind(...bizs).all();
   const have = {}; for (const r of got.results) have[r.biz] = r;
   const out = {};
-  if (A.tier !== 'free') {                       // 프로·체험: 전부 공개
+  if (A.tier === 'trial' && !A.admin) {          // 체험: 한 번 연 업체는 계속 보이고, 새로 여는 건 하루 TRIAL_DAILY곳까지
+    const prev = await env.DB.prepare('SELECT DISTINCT biz FROM opens WHERE uid = ? AND biz IN (' + qs(bizs.length) + ')').bind(me.uid, ...bizs).all();
+    const was = new Set(prev.results.map((r) => r.biz));
+    let used = A.used; const ins = [];
+    for (const b of bizs) {
+      if (!have[b]) continue;
+      if (was.has(b)) out[b] = { t: have[b].tel || '', a: have[b].addr || '' };
+      else if (open && used < TRIAL_DAILY) { used++; ins.push(env.DB.prepare('INSERT OR IGNORE INTO opens(uid, day, biz) VALUES(?, ?, ?)').bind(me.uid, day, b)); out[b] = { t: have[b].tel || '', a: have[b].addr || '' }; }
+    }
+    if (ins.length) await env.DB.batch(ins);
+  } else if (A.tier !== 'free') {                // 프로: 전부 공개
     const ins = [];
     for (const b of bizs) if (have[b]) { out[b] = { t: have[b].tel || '', a: have[b].addr || '' }; if (open) ins.push(env.DB.prepare('INSERT OR IGNORE INTO opens(uid, day, biz) VALUES(?, ?, ?)').bind(me.uid, day, b)); }
     if (ins.length) await env.DB.batch(ins);

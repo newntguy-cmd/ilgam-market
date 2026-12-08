@@ -265,6 +265,7 @@
     if (!A || !A.user || !ME) { t.hidden = true; return; }
     t.hidden = false; t.className = 'tier ' + ME.tier;
     if (ME.tier === 'pro') { var d = new Date(ME.until); t.textContent = '일감 마스터 · ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일까지'; }
+    else if (ME.tier === 'trial' && ME.trialUntil) { var e = new Date(ME.trialUntil - 1); t.textContent = '일감 마스터 체험 · ' + (e.getMonth() + 1) + '월 ' + e.getDate() + '일까지'; }
     else t.textContent = '영업 리스트 보기 · 일감 마스터';
   }
   var LOCK_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
@@ -292,6 +293,10 @@
       return;
     }
     if (CTNONE[biz]) { row('연락처', '등록된 정보가 없어요'); return; }
+    if (CTLOCK[biz] && ME && ME.tier === 'trial') {
+      lockLine(box, '주소', '체험은 하루 ' + (ME.limit || 20) + '곳까지 열려요', null, null, '••• ••••• ••• ••••');
+      lockLine(box, '대표 전화', '오늘 체험 열람을 모두 썼어요 · 내일 다시 열려요', '전화번호 보기', function () { location.href = 'pro.html'; }); return;
+    }
     if (CTLOCK[biz] || (ME && ME.tier === 'free')) {
       var left = ME && ME.limit ? Math.max(0, ME.limit - (ME.used || 0)) : 0;
       if (left > 0) {
