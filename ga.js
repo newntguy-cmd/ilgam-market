@@ -12,9 +12,9 @@
   if (document.prerendering) document.addEventListener('prerenderingchange', go, { once: true }); else go();
 })();
 /* 광고 유입 측정: 첫 유입 경로를 기억하고, 가입·결제 때 네이버 광고 전환으로 알립니다.
-   NAVER_WA: 네이버 검색광고 > 도구 > 프리미엄로그분석의 '공통 인증키'(계정 생기면 채움) */
+   NAVER_WA: 네이버 광고 > 도구 > 전환 추적 관리의 '네이버 공통키' */
 (function () {
-  var NAVER_WA = '';
+  var NAVER_WA = 's_1fb7e6596f1';
   try {
     var q = new URLSearchParams(location.search), src = q.get('utm_source') || (q.get('NaPm') ? 'naver' : '') || (q.get('gclid') ? 'google' : '');
     if (!src && document.referrer) {   // 광고 꼬리표가 없으면 어디서 왔는지(검색·블로그·밴드 등)만 기록
@@ -28,11 +28,19 @@
     if (!NAVER_WA) return;
     if (window.wcs) return cb();
     var s = document.createElement('script'); s.src = 'https://wcs.naver.net/wcslog.js'; s.async = true;
-    s.onload = function () { window.wcs_add = window.wcs_add || {}; wcs_add.wa = NAVER_WA; cb(); }; document.head.appendChild(s);
+    s.onload = function () { window.wcs_add = window.wcs_add || {}; wcs_add['wa'] = NAVER_WA; cb(); }; document.head.appendChild(s);
   }
-  wcs(function () { if (window.wcs_do) wcs_do(); });
-  window.igConv = function (type, value) {
-    wcs(function () { try { var _nasa = { cnv: wcs.cnv(type === 'purchase' ? '1' : '2', String(value || 1)) }; window._nasa = _nasa; wcs_do(_nasa); } catch (e) {} });
+  // 모든 페이지: 방문(PV) 기록 — 네이버 전환추적 가이드 방식(공통키 + 1차 도메인 쿠키)
+  wcs(function () { try { wcs.inflow('ilgammarket.co.kr'); } catch (e) {} if (window.wcs_do) wcs_do(); });
+  // 전환: 가입(sign_up) · 결제 완료(purchase, 금액·주문번호) · 팀 이용권 문의(lead)
+  window.igConv = function (type, value, id) {
+    var t = type === 'signup' ? 'sign_up' : type;
+    wcs(function () { try {
+      window.wcs_add = window.wcs_add || {}; wcs_add['wa'] = NAVER_WA;
+      var _conv = { type: t };
+      if (t === 'purchase') { _conv.value = String(value || 0); if (id) _conv.id = String(id); }
+      wcs.trans(_conv);
+    } catch (e) {} });
   };
 })();
 
