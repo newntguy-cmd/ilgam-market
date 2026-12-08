@@ -41,6 +41,12 @@ for c in call("/ncc/campaigns"):
         for k in call("/ncc/keywords", {"nccAdgroupId": g["nccAdgroupId"]}):
             kws.append({"id": k["nccKeywordId"], "kw": k["keyword"], "grp": g["name"], "on": not k.get("userLock"), "bid": k.get("bidAmt") or g.get("bidAmt")})
 ids = [k["id"] for k in kws]
+camp_ids, ad_ids, ad_name = [], [], {}
+for c in call("/ncc/campaigns"):
+    camp_ids.append(c["nccCampaignId"])
+    for g in call("/ncc/adgroups", {"nccCampaignId": c["nccCampaignId"]}):
+        for a in call("/ncc/ads", {"nccAdgroupId": g["nccAdgroupId"]}) or []:
+            ad_ids.append(a["nccAdId"]); ad_name[a["nccAdId"]] = (a.get("ad") or {}).get("headline", "")
 st_today = stats(ids, today, today) if ids else {}
 st_all = stats(ids, since, today) if ids else {}
 print("키워드", len(kws), "개 성과 받음")
@@ -82,4 +88,15 @@ if os.environ.get("FORCE_MAIL") == "1":   # 형님 지시: 정기 보고 메일 
     print("광고 보고 메일 보냄")
 # 분석용 사본: 공개 저장소이므로 Claude 공개키로 암호화한 파일만 남깁니다.
 os.makedirs("/tmp/ad", exist_ok=True)
-json.dump({"at": kst.strftime("%Y-%m-%d %H:%M"), "since": since, "rows": rows}, open("/tmp/ad/ad.json", "w", encoding="utf-8"), ensure_ascii=False)
+days = []
+d0 = dt.date.fromisoformat(since)
+while d0 <= kst.date():
+    ds = d0.isoformat()
+    try:
+        cs = stats(camp_ids, ds, ds); as_ = stats(ad_ids, ds, ds)
+        days.append({"day": ds, "camp": {k: v for k, v in (list(cs.values())[0] if cs else {}).items() if k != "id"},
+                     "ads": [{"headline": ad_name.get(i, ""), "imp": v.get("impCnt", 0), "clk": v.get("clkCnt", 0), "cost": v.get("salesAmt", 0)} for i, v in as_.items()]})
+    except Exception as e:
+        days.append({"day": ds, "err": str(e)[:80]})
+    d0 += dt.timedelta(days=1)
+json.dump({"at": kst.strftime("%Y-%m-%d %H:%M"), "since": since, "rows": rows, "days": days}, open("/tmp/ad/ad.json", "w", encoding="utf-8"), ensure_ascii=False)
