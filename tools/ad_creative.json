@@ -2,12 +2,12 @@
  "url": "https://ilgammarket.co.kr/for/sales.html?utm_source=naver&utm_medium=cpc&utm_campaign=powerlink_v2",
  "ads": [
   {
-   "headline": "낙찰현장 매일 아침 7:30",
-   "description": "어제 낙찰된 공사현장을 지역·공종별로 정리해 매일 아침 메일로 보내드려요."
+   "headline": "낙찰현장, 매일 아침 알림",
+   "description": "어제 낙찰된 공사현장을 지역별, 공종별로 정리해 매일 아침 메일로 보내드려요."
   },
   {
    "headline": "새 공사현장, 하루 먼저",
-   "description": "오늘 낙찰된 현장을 지역·공종별로 한눈에. 건설 납품·영업 담당자용 낙찰 정보."
+   "description": "오늘 낙찰된 현장을 지역별, 공종별로 한눈에. 건설 납품 영업 담당자용 정보."
   }
  ],
  "extensions": [
@@ -15,7 +15,7 @@
    "type": "SUB_LINKS",
    "adExtension": [
     {
-     "name": "오늘 낙찰 현장",
+     "name": "오늘 낙찰",
      "final": "https://ilgammarket.co.kr/?utm_source=naver&utm_medium=cpc&utm_campaign=sublink#win"
     },
     {
@@ -31,13 +31,6 @@
      "final": "https://ilgammarket.co.kr/pro.html?utm_source=naver&utm_medium=cpc&utm_campaign=sublink"
     }
    ]
-  },
-  {
-   "type": "PROMOTION",
-   "adExtension": {
-    "basicText": "매일 아침 7:30 새 낙찰 알림",
-    "additionalText": "내 지역·공종만 골라 받기"
-   }
   }
  ]
 }
