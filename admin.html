@@ -72,7 +72,7 @@ function draw(d){
   var M=d.members||[];window.__mem=M;
   if(M.length){var fd=function(ms){var t=new Date(ms);return t.getFullYear()+'.'+(t.getMonth()+1)+'.'+t.getDate()};
     h+='<section class="box mem"><h2>가입자 명단 '+M.length+'명 <span style="font-size:13px;color:var(--mute);font-weight:400">아이디를 누르면 누구인지 보여요</span></h2><table><tr><th>가입일</th><th>이름</th><th>휴대폰</th><th>아이디</th><th>상태</th></tr>'
-    +M.map(function(m,i){var live=m.until>Date.now();return '<tr><td>'+fd(m.at)+'</td><td>'+esc(m.name||'-')+'</td><td>'+esc(m.phone?m.phone.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3'):'-')+'</td><td><a class="id" data-i="'+i+'">'+esc(m.email||m.uid.slice(0,8))+'</a>'+(OWN(m)&&!m.admin?' <span class="tg o">형님 계정</span>':'')+'</td><td>'+(m.admin?'<span class="tg o">관리자</span> ':'')+(live?'<span class="tg p">결제 회원</span>':'<span class="tg f">무료</span>')+'</td></tr>'}).join('')+'</table></section>'}
+    +M.map(function(m,i){var live=m.until>Date.now();return '<tr><td>'+fd(m.at)+'</td><td>'+esc(m.name||'-')+'</td><td>'+esc(m.phone?m.phone.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3'):'-')+'</td><td><a class="id" data-i="'+i+'">'+esc(m.email||m.uid.slice(0,8))+'</a>'+(OWN(m)&&!m.admin?' <span class="tg o">'+((m.email||'').toLowerCase()==='inokhoney@naver.com'?'형님 가족':'형님 계정')+'</span>':'')+'</td><td>'+(m.admin?'<span class="tg o">관리자</span> ':'')+(live?'<span class="tg p">결제 회원</span>':'<span class="tg f">무료</span>')+'</td></tr>'}).join('')+'</table></section>'}
   else h+='<section class="box mem"><h2>가입자 명단</h2><p style="font-size:14px;color:var(--mute)">결제 서버 반영 후부터 여기에 이름·회사·연락처와 함께 나와요.</p></section>';
   $('dash').innerHTML=h;$('dash').hidden=false;$('tools').hidden=false;
 }
