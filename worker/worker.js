@@ -44,14 +44,21 @@ async function whoami(req) {
   } catch (e) { return null; }
 }
 
-async function isFirst(env, uid) {           // 결제 내역이 하나도 없으면 첫 결제
+async function isFirst(env, uid, proVal) {  // 결제 내역이 하나도 없으면 첫 결제
+  // KV 'list'는 하루 1,000회 무료 한도라 화면마다 부르지 않습니다: 이용권이 한 번도 없던 계정은 곧바로 첫 결제,
+  // 있던 계정만 'paid:' 표시를 읽고, 표시가 없을 때 한 번만 목록을 확인해 그 결과를 저장합니다.
+  if (!proVal) return true;
+  const f = await env.PRO.get('paid:' + uid);
+  if (f !== null) return f !== '1';
   const l = await env.PRO.list({ prefix: 'ord:' + uid + ':', limit: 1 });
-  return l.keys.length === 0;
+  const paid = l.keys.length > 0;
+  await env.PRO.put('paid:' + uid, paid ? '1' : '0', paid ? {} : { expirationTtl: 86400 });
+  return !paid;
 }
 async function status(env, uid) {
   const v = await env.PRO.get('pro:' + uid);
   const until = v ? Number(v) : 0;
-  return { pro: until > Date.now(), until, first: await isFirst(env, uid), firstPrice: FIRST_30, listPrice: PLANS['30'].amount };
+  return { pro: until > Date.now(), until, first: await isFirst(env, uid, v), firstPrice: FIRST_30, listPrice: PLANS['30'].amount };
 }
 
 // ---- D1: 계정 상태·연락처 -------------------------------------------------
@@ -383,6 +390,7 @@ export default {
       const rec = { uid: me.uid, email: me.email, orderId, paymentKey, amount, plan: m[1], method: d.method || '', receipt, card, approvedAt: d.approvedAt || '', at: Date.now() };
       await env.PRO.put('order:' + orderId, JSON.stringify(rec));
       await env.PRO.put('ord:' + me.uid + ':' + String(rec.at).padStart(14, '0'), JSON.stringify(rec));
+      await env.PRO.put('paid:' + me.uid, '1');
       return J(req, { ok: true, pro: true, until, receipt });
     }
     return J(req, { ok: false, message: 'not found' }, 404);
