@@ -27,6 +27,9 @@ for c in camps:
         r = call("PUT", f"/ncc/campaigns/{c['nccCampaignId']}", {"fields": "budget"}, c2)
         print("하루 예산", "반영" if r else "실패")
     for g in call("GET", "/ncc/adgroups", {"nccCampaignId": c["nccCampaignId"]}) or []:
+        if plan.get("groupBudget") and g.get("dailyBudget") != plan["groupBudget"]:
+            g2 = dict(g); g2["useDailyBudget"] = True; g2["dailyBudget"] = plan["groupBudget"]
+            print("광고그룹 하루 예산", "반영" if call("PUT", f"/ncc/adgroups/{g['nccAdgroupId']}", {"fields": "budget"}, g2) else "실패")
         kws = call("GET", "/ncc/keywords", {"nccAdgroupId": g["nccAdgroupId"]}) or []
         have = {k["keyword"]: k for k in kws}
         ok = 0
