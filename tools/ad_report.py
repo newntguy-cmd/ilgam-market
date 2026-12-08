@@ -77,7 +77,7 @@ m = MIMEText(body, "html", "utf-8")
 m["Subject"] = Header(f"[일감마켓] 네이버 광고 {kst.strftime('%m.%d')} · 클릭 {T['tclk']} · {won(T['tcost'])}", "utf-8")
 m["From"] = formataddr(("일감마켓 보고서", FROM)); m["To"] = TO
 # 메일은 주 1회(월요일)만 보냅니다. 매일은 분석용 사본만 남깁니다.
-if kst.weekday() == 0 or os.environ.get("FORCE_MAIL") == "1":
+if os.environ.get("FORCE_MAIL") == "1":   # 형님 지시: 정기 보고 메일 없음(가입·매출 때만 알림)
     s = smtplib.SMTP("smtp.gmail.com", 587, timeout=30); s.starttls(); s.login(os.environ["SMTP_USER"], os.environ["SMTP_PASS"]); s.sendmail(FROM, [TO], m.as_string()); s.quit()
     print("광고 보고 메일 보냄")
 # 분석용 사본: 공개 저장소이므로 Claude 공개키로 암호화한 파일만 남깁니다.

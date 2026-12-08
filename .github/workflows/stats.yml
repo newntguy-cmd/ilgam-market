@@ -1,8 +1,6 @@
 name: member-stats
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "53 23 * * 0"   # 한국시간 월요일 08:53, 지난주 숫자와 결제 보고서 (주 1회)
 permissions:
   contents: read
 jobs:
