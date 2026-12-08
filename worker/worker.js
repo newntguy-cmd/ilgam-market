@@ -394,5 +394,26 @@ export default {
       return J(req, { ok: true, pro: true, until, receipt });
     }
     return J(req, { ok: false, message: 'not found' }, 404);
+  },
+
+  // 정시 알람: 깃허브 무료 예약이 밀려도 새벽 수집과 아침 갱신이 제시간에 돌게 합니다.
+  //  05:00 수집 시작 / 06:40 오늘 갱신 안 됐으면 수집 다시 / 07:10 오늘 갱신 안 됐으면 사이트 갱신(메일 포함) 실행
+  async scheduled(ev, env, ctx) {
+    if (!env.GH_TOKEN) return;
+    const gh = (repo, wf) => fetch(`https://api.github.com/repos/newntguy-cmd/${repo}/actions/workflows/${wf}/dispatches`, {
+      method: 'POST', body: JSON.stringify({ ref: 'main' }),
+      headers: { Authorization: 'Bearer ' + env.GH_TOKEN, Accept: 'application/vnd.github+json', 'User-Agent': 'ilgam-alarm', 'Content-Type': 'application/json' } });
+    const fresh = async () => {
+      try {
+        const r = await fetch('https://ilgammarket.co.kr/data/recent.json?t=' + Date.now(), { cf: { cacheTtl: 0 } });
+        const t = (await r.text()).slice(0, 80); const m = t.match(/"updated":"(\d{4}-\d{2}-\d{2})/);
+        const kst = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+        return !!(m && m[1] === kst);
+      } catch (e) { return false; }
+    };
+    const c = ev.cron;
+    if (c === '0 20 * * *') ctx.waitUntil(gh('remarket-bids', 'collect.yml'));
+    else if (c === '40 21 * * *') { if (!(await fresh())) ctx.waitUntil(gh('remarket-bids', 'collect.yml')); }
+    else if (c === '10 22 * * *') { if (!(await fresh())) ctx.waitUntil(gh('ilgam-market', 'data.yml')); }
   }
 };
