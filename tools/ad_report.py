@@ -23,7 +23,7 @@ def call(path, params=None):
 kst = dt.datetime.utcnow() + dt.timedelta(hours=9)
 today = kst.strftime("%Y-%m-%d")
 since = os.environ.get("SINCE") or "2026-12-07"
-FIELDS = '["impCnt","clkCnt","salesAmt","ccnt"]'
+FIELDS = '["impCnt","clkCnt","salesAmt","ccnt","avgRnk"]'
 
 
 def stats(ids, s, u):
@@ -93,9 +93,11 @@ d0 = dt.date.fromisoformat(since)
 while d0 <= kst.date():
     ds = d0.isoformat()
     try:
-        cs = stats(camp_ids, ds, ds); as_ = stats(ad_ids, ds, ds)
+        cs = stats(camp_ids, ds, ds); as_ = stats(ad_ids, ds, ds); ks = stats(ids, ds, ds) if ids else {}
+        kn = {k["id"]: k["kw"] for k in kws}
         days.append({"day": ds, "camp": {k: v for k, v in (list(cs.values())[0] if cs else {}).items() if k != "id"},
-                     "ads": [{"headline": ad_name.get(i, ""), "imp": v.get("impCnt", 0), "clk": v.get("clkCnt", 0), "cost": v.get("salesAmt", 0)} for i, v in as_.items()]})
+                     "ads": [{"headline": ad_name.get(i, ""), "imp": v.get("impCnt", 0), "clk": v.get("clkCnt", 0), "cost": v.get("salesAmt", 0)} for i, v in as_.items()],
+                     "kw": [{"kw": kn.get(i, ""), "imp": v.get("impCnt", 0), "clk": v.get("clkCnt", 0), "rnk": v.get("avgRnk", 0)} for i, v in ks.items() if v.get("impCnt")]})
     except Exception as e:
         days.append({"day": ds, "err": str(e)[:80]})
     d0 += dt.timedelta(days=1)
