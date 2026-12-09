@@ -19,6 +19,15 @@ def call(method, path, params=None, body=None):
         return None
 
 
+def estimate():
+    for dev in ("MOBILE", "PC"):
+        for kw in ("관급공사", "건설영업"):
+            items = [{"key": kw, "position": i} for i in range(1, 6)]
+            r = call("POST", "/estimate/average-position-bid/keyword", body={"device": dev, "items": items})
+            if r:
+                print("예상", dev, kw, " / ".join(f"{e['position']}위 {e['bid']}원" for e in r.get("estimate", [])))
+
+
 plan = json.load(open(os.path.join(os.path.dirname(__file__), "ad_plan.json"), encoding="utf-8"))
 camps = call("GET", "/ncc/campaigns") or []
 for c in camps:
@@ -30,6 +39,16 @@ for c in camps:
         if plan.get("groupBid") and g.get("bidAmt") != plan["groupBid"]:
             g3 = dict(g); g3["bidAmt"] = plan["groupBid"]
             print("광고그룹 기본 입찰가", "반영" if call("PUT", f"/ncc/adgroups/{g['nccAdgroupId']}", {"fields": "bidAmt"}, g3) else "실패")
+        mw = plan.get("mobileWeight")
+        if mw and g.get("mobileNetworkBidWeight") != mw:
+            done = False
+            for f in ("networkBidWeight", "bidWeight", "mobileNetworkBidWeight"):
+                g4 = dict(g); g4["mobileNetworkBidWeight"] = mw
+                if call("PUT", f"/ncc/adgroups/{g['nccAdgroupId']}", {"fields": f}, g4):
+                    done = True; print("모바일 가중치", mw, "% 반영 (", f, ")"); break
+            if not done:
+                print("모바일 가중치 실패")
+        print("현재 모바일 가중치", g.get("mobileNetworkBidWeight"), "PC", g.get("pcNetworkBidWeight"))
         if plan.get("groupBudget") and g.get("dailyBudget") != plan["groupBudget"]:
             g2 = dict(g); g2["useDailyBudget"] = True; g2["dailyBudget"] = plan["groupBudget"]
             print("광고그룹 하루 예산", "반영" if call("PUT", f"/ncc/adgroups/{g['nccAdgroupId']}", {"fields": "budget"}, g2) else "실패")
@@ -53,3 +72,4 @@ for c in camps:
         print("키워드 추가", added, "개 /", len(new), "개 시도")
         break  # 첫 광고그룹(핵심키워드)에만
     break
+estimate()
