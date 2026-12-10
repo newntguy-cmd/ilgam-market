@@ -127,5 +127,19 @@ for c in camps:
             if call("POST", "/ncc/keywords", {"nccAdgroupId": gid}, [n]):
                 added += 1
         print(G["name"], "키워드 추가", added, "/", len(new), "· 전체", len(have) + added)
+        nb = 0
+        for k in kws:
+            b = G.get("keywords", {}).get(k["keyword"])
+            if b and k.get("bidAmt") != b:
+                k2 = dict(k); k2["bidAmt"] = b; k2["useGroupBidAmt"] = False
+                if call("PUT", f"/ncc/keywords/{k['nccKeywordId']}", {"fields": "bidAmt"}, k2):
+                    nb += 1
+        print(G["name"], "입찰가 변경", nb, "개")
+    for g in (call("GET", "/ncc/adgroups", {"nccCampaignId": c["nccCampaignId"]}) or []):
+        for a in (call("GET", "/ncc/ads", {"nccAdgroupId": g["nccAdgroupId"]}) or []):
+            h = (a.get("ad") or {}).get("headline")
+            if h in plan.get("adOff", []) and not a.get("userLock"):
+                a2 = dict(a); a2["userLock"] = True
+                print("소재 끔", h, "성공" if call("PUT", f"/ncc/ads/{a['nccAdId']}", {"fields": "userLock"}, a2) else "실패")
     break
 estimate()
