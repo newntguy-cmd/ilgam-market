@@ -79,6 +79,28 @@ jobs:
           ADMIN_SECRET: ${{ secrets.ADMIN_SECRET }}
         run: python3 tools/send_alerts.py
         continue-on-error: true
+      - name: 보낸 기록 불러오기
+        uses: actions/cache/restore@v4
+        with:
+          path: .paid-seen
+          key: paid-seen-${{ github.run_id }}
+          restore-keys: paid-seen-
+        continue-on-error: true
+      - name: 체험 종료 이틀 전 안내 메일
+        env:
+          FB_BOT_EMAIL: ${{ secrets.FB_BOT_EMAIL }}
+          FB_BOT_PASSWORD: ${{ secrets.FB_BOT_PASSWORD }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          ADMIN_SECRET: ${{ secrets.ADMIN_SECRET }}
+        run: python3 tools/trial_remind.py
+        continue-on-error: true
+      - name: 보낸 기록 저장
+        uses: actions/cache/save@v4
+        with:
+          path: .paid-seen
+          key: paid-seen-${{ github.run_id }}
+        continue-on-error: true
       - name: Commit
         run: |
           git config user.name "data-bot"

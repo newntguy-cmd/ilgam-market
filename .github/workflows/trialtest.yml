@@ -1,0 +1,24 @@
+name: trial-mail-test
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tools
+            data/recent.json
+          sparse-checkout-cone-mode: false
+      - name: 체험 안내 메일 견본 (help 메일로)
+        env:
+          FB_BOT_EMAIL: ${{ secrets.FB_BOT_EMAIL }}
+          FB_BOT_PASSWORD: ${{ secrets.FB_BOT_PASSWORD }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          ADMIN_SECRET: ${{ secrets.ADMIN_SECRET }}
+          TRIAL_TEST: help@ilgammarket.co.kr
+        run: python3 tools/trial_remind.py
