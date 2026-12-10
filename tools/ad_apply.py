@@ -92,5 +92,40 @@ for c in camps:
                 added += len(r)
         print("키워드 추가", added, "개 /", len(new), "개 시도")
         break  # 첫 광고그룹(핵심키워드)에만
+    groups = call("GET", "/ncc/adgroups", {"nccCampaignId": c["nccCampaignId"]}) or []
+    base = groups[0] if groups else None
+    for G in plan.get("groups", []):
+        g = next((x for x in groups if x["name"] == G["name"]), None)
+        if not g and base:
+            body = {"nccCampaignId": c["nccCampaignId"], "name": G["name"], "pcChannelId": base["pcChannelId"], "mobileChannelId": base["mobileChannelId"], "bidAmt": G["bid"]}
+            g = call("POST", "/ncc/adgroups", None, body)
+            print("광고그룹 생성", G["name"], "성공" if g else "실패")
+        if not g:
+            continue
+        gid = g["nccAdgroupId"]
+        mw = plan.get("mobileWeight")
+        if mw and g.get("mobileNetworkBidWeight") != mw:
+            g4 = dict(g); g4["mobileNetworkBidWeight"] = mw
+            print(G["name"], "모바일 가중치", "반영" if call("PUT", f"/ncc/adgroups/{gid}", {"fields": "networkBidWeight"}, g4) else "실패")
+        ads = call("GET", "/ncc/ads", {"nccAdgroupId": gid}) or []
+        have_h = {(a.get("ad") or {}).get("headline") for a in ads}
+        for ad in G.get("ads", []):
+            if ad["headline"] in have_h:
+                continue
+            body = {"type": "TEXT_45", "nccAdgroupId": gid, "ad": {"headline": ad["headline"], "description": ad["description"], "pc": {"final": G["url"]}, "mobile": {"final": G["url"]}}}
+            print(G["name"], "소재 추가", ad["headline"], "성공" if call("POST", "/ncc/ads", None, body) else "실패")
+        if G.get("sublinks"):
+            ext = call("GET", "/ncc/ad-extensions", {"ownerId": gid}) or []
+            if not any(e.get("type") == "SUB_LINKS" for e in ext):
+                r = call("POST", "/ncc/ad-extensions", None, {"ownerId": gid, "type": "SUB_LINKS", "adExtension": G["sublinks"]})
+                print(G["name"], "서브링크", "성공" if r else "실패")
+        kws = call("GET", "/ncc/keywords", {"nccAdgroupId": gid}) or []
+        have = {k["keyword"] for k in kws}
+        new = [{"nccAdgroupId": gid, "keyword": n, "bidAmt": b, "useGroupBidAmt": False} for n, b in G.get("keywords", {}).items() if n not in have]
+        added = 0
+        for n in new:  # 하나씩: 거절되는 키워드가 있어도 나머지는 들어가게
+            if call("POST", "/ncc/keywords", {"nccAdgroupId": gid}, [n]):
+                added += 1
+        print(G["name"], "키워드 추가", added, "/", len(new), "· 전체", len(have) + added)
     break
 estimate()
