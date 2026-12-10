@@ -58,7 +58,7 @@ def top6(name, big):
         for i, r in enumerate(big, 1))
     return (f"<html><head><meta charset='utf-8'><style>{CSS2}</style></head><body><div class='t'>금액이 큰 현장 <em>TOP 6</em></div>"
             f"<div class='s'>{name} · {md(f)} ~ {md(t)} 낙찰</div>{rows_}"
-            f"<div class='ft'><b>일감마켓</b> · ilgammarket.co.kr<div>출처: 조달청 나라장터 공공데이터 · 일감마켓은 거래 당사자가 아니에요</div></div></body></html>")
+            f"<div class='ft'><b>일감마켓</b> · ilgammarket.co.kr<div>출처: 조달청 나라장터 공공데이터</div></div></body></html>")
 posts = []; cards = {}
 def ro(w):
     c = ord(w[-1]) - 0xAC00
@@ -108,7 +108,7 @@ if bs:
         f"<div class='a'><b>{eok(r['pr'])}</b><span>추정가격</span></div></div>" for i, r in enumerate(big, 1))
     t6 = (f"<html><head><meta charset='utf-8'><style>{CSS2}</style></head><body><div class='t'>{dl} 마감, 금액 큰 공고 <em>TOP 6</em></div>"
           f"<div class='s'>공사·물품 입찰공고 · {dl} 마감</div>{rws}"
-          f"<div class='ft'><b>일감마켓</b> · ilgammarket.co.kr<div>출처: 조달청 나라장터 공공데이터 · 일감마켓은 거래 당사자가 아니에요</div></div></body></html>")
+          f"<div class='ft'><b>일감마켓</b> · ilgammarket.co.kr<div>출처: 조달청 나라장터 공공데이터</div></div></body></html>")
     cards[f"카드_{dl.replace('/', '-')}마감_표지"] = cov; cards[f"카드_{dl.replace('/', '-')}마감_TOP6"] = t6
     rgc = Counter(r.get("rg") for r in bsa if r.get("rg") and r.get("rg") not in ("미분류", "기타")).most_common(3)
     ctc = Counter(r.get("ct") or "공사" for r in bsa)
