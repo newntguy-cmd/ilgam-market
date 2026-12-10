@@ -119,6 +119,19 @@ for c in camps:
             if not any(e.get("type") == "SUB_LINKS" for e in ext):
                 r = call("POST", "/ncc/ad-extensions", None, {"ownerId": gid, "type": "SUB_LINKS", "adExtension": G["sublinks"]})
                 print(G["name"], "서브링크", "성공" if r else "실패")
+        bext = call("GET", "/ncc/ad-extensions", {"ownerId": base["nccAdgroupId"]}) or []
+        gext = call("GET", "/ncc/ad-extensions", {"ownerId": gid}) or []
+        for e in bext:
+            print("기존그룹 확장", e.get("type"), e.get("status"), e.get("inspectStatus"))
+        gt = {e.get("type") for e in gext}
+        for e in bext:
+            t = e.get("type")
+            if t in gt or t == "SUB_LINKS":
+                continue
+            body = {"ownerId": gid, "type": t, "adExtension": e.get("adExtension")}
+            if e.get("pcChannelId"): body["pcChannelId"] = e["pcChannelId"]
+            if e.get("mobileChannelId"): body["mobileChannelId"] = e["mobileChannelId"]
+            print(G["name"], "확장 복사", t, "성공" if call("POST", "/ncc/ad-extensions", None, body) else "실패")
         kws = call("GET", "/ncc/keywords", {"nccAdgroupId": gid}) or []
         have = {k["keyword"] for k in kws}
         new = [{"nccAdgroupId": gid, "keyword": n, "bidAmt": b, "useGroupBidAmt": False} for n, b in G.get("keywords", {}).items() if n not in have]
