@@ -38,8 +38,8 @@ for x in rows:
 
 now = format_datetime(datetime.now(KST))
 xml = ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>'
-       "<title>일감마켓 · 오늘의 공공공사 낙찰</title><link>%s/</link>"
-       "<description>조달청 나라장터 공공공사 낙찰 현장과 낙찰 업체를 매일 아침 모아요.</description>"
+       "<title>일감마켓 · 오늘의 관급공사 낙찰</title><link>%s/</link>"
+       "<description>조달청 나라장터 관급공사 낙찰 현장과 낙찰 업체를 매일 아침 모아요.</description>"
        "<language>ko</language><lastBuildDate>%s</lastBuildDate>%s</channel></rss>\n") % (HOST, now, "".join(out))
 open("rss.xml", "w", encoding="utf-8").write(xml)
 print("RSS", len(out), "건")

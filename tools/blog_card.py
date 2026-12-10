@@ -1,4 +1,4 @@
-"""네이버 블로그 '이번 주 ○○ 공공공사 낙찰 현황' 글(해요체)과 녹색 카드 이미지(THEME=navy면 예전 남색)를 지역별로 만듭니다.
+"""네이버 블로그 '이번 주 ○○ 관급공사 낙찰 현황' 글(해요체)과 녹색 카드 이미지(THEME=navy면 예전 남색)를 지역별로 만듭니다.
 사용: python3 tools/blog_card.py [출력폴더]   (playwright 필요) — 이번 주 낙찰 데이터 기준, 나라장터 공개 자료만 씁니다."""
 import json, os, sys
 from collections import Counter
@@ -76,14 +76,14 @@ def facts(name, rs):
     return L
 def build(name, rs):
     big = sorted(rs, key=lambda r: -r["amt"])[:6]
-    title = f"이번 주 {name} 공공공사 낙찰 현황 ({md(f)}~{md(t)}) | 최대 {int(big[0]['amt'] // 1e8):,}억"
+    title = f"이번 주 {name} 관급공사 낙찰 현황 ({md(f)}~{md(t)}) | 최대 {int(big[0]['amt'] // 1e8):,}억"
     where = "전국에서" if name == "전국" else f"{name}에서"
     n6 = {1: "한", 2: "두", 3: "세", 4: "네", 5: "다섯", 6: "여섯"}[len(big)]
-    body = [f"이번 주 {where} 낙찰된 공공공사는 {len(rs):,}건이에요.", f"그중 금액이 큰 현장 {n6} 곳을 모았어요.", "",
+    body = [f"이번 주 {where} 낙찰된 관급공사는 {len(rs):,}건이에요.", f"그중 금액이 큰 현장 {n6} 곳을 모았어요.", "",
             f"[사진 1장] 카드_{name}.png", "",
             *facts(name, rs), "",
             f"{name} 전체 낙찰 현장과 지역별·분야별 현황은 일감마켓에서 매일 아침 갱신돼요.", "https://ilgammarket.co.kr"]
-    posts.append(f"■ 카테고리: 최신 낙찰 현장\n■ 제목: {title}\n■ 분홍 밑줄 강조: 낙찰된 공공공사는 {len(rs):,}건 / 일감마켓에서 매일 아침 갱신\n\n" + "\n".join(body))
+    posts.append(f"■ 카테고리: 최신 낙찰 현장\n■ 제목: {title}\n■ 분홍 밑줄 강조: 낙찰된 관급공사는 {len(rs):,}건 / 일감마켓에서 매일 아침 갱신\n\n" + "\n".join(body))
     cards[f"카드_{name}_표지"] = card(name, len(rs), big[0]["amt"])
     cards[f"카드_{name}_TOP6"] = top6(name, big)
 build("전국", rows)

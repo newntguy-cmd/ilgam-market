@@ -85,7 +85,7 @@ def build(d, out, site, linked):
             return
         total = sum(r["amt"] for r in rows)
         cos = len({r.get("co") for r in rows if r.get("co")})
-        title = f"{label} 공공공사 낙찰 현황·업체 {len(rows):,}건 | 일감마켓"
+        title = f"{label} 관급공사 낙찰 현황·업체 {len(rows):,}건 | 일감마켓"
         desc = f"{label} 최근 낙찰 {len(rows):,}건, 낙찰 업체 {cos:,}곳, 합계 {money(total)}. {md(lo)}~{md(hi)} 조달청 나라장터 공공데이터를 매일 갱신합니다."
         trs = ""
         for r in rows[:ROWS]:

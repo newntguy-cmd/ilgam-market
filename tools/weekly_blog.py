@@ -60,7 +60,7 @@ def main(out, topn):
 
 %s
 
-#나라장터 #낙찰정보 #공공공사 #건설영업 #영업리스트 #일감마켓""" % (
+#나라장터 #낙찰정보 #관급공사 #건설영업 #영업리스트 #일감마켓""" % (
         md(f), md(t), f"{len(rows):,}", eok(sum(amt(r) for r in rows)), rk, ck,
         f"{len(rows):,}", f"{small:,}", round(small * 100 / len(rows)), SITE, LEGAL))
 
@@ -83,7 +83,7 @@ def main(out, topn):
 
 {LEGAL}
 
-#{rg}낙찰 #나라장터 #낙찰정보 #공공공사 #{rg}건설 #일감마켓""")
+#{rg}낙찰 #나라장터 #낙찰정보 #관급공사 #{rg}건설 #일감마켓""")
     open(out, "w", encoding="utf-8").write(("\n\n" + "=" * 50 + "\n\n").join(posts) + "\n")
     print(len(posts), "개 글 →", out)
 
