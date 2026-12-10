@@ -97,7 +97,7 @@ for c in camps:
     for G in plan.get("groups", []):
         g = next((x for x in groups if x["name"] == G["name"]), None)
         if not g and base:
-            body = {"nccCampaignId": c["nccCampaignId"], "name": G["name"], "pcChannelId": base["pcChannelId"], "mobileChannelId": base["mobileChannelId"], "bidAmt": G["bid"]}
+            body = {"nccCampaignId": c["nccCampaignId"], "name": G["name"], "pcChannelId": base["pcChannelId"], "mobileChannelId": base["mobileChannelId"], "bidAmt": G["bid"], "adgroupType": base.get("adgroupType") or "WEB_SITE"}
             g = call("POST", "/ncc/adgroups", None, body)
             print("광고그룹 생성", G["name"], "성공" if g else "실패")
         if not g:
