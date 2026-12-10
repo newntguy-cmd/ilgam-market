@@ -28,7 +28,21 @@ def estimate():
                 print("예상", dev, kw, " / ".join(f"{e['position']}위 {e['bid']}원" for e in r.get("estimate", [])))
 
 
+def probe(words):
+    out = {}
+    for i in range(0, len(words), 5):
+        r = call("GET", "/keywordstool", {"hintKeywords": ",".join(w.replace(" ", "") for w in words[i:i + 5]), "showDetail": "1"}) or {}
+        for k in r.get("keywordList", []):
+            out[k["relKeyword"]] = k
+        time.sleep(0.3)
+    num = lambda v: 5 if isinstance(v, str) else v
+    rows = sorted(out.values(), key=lambda k: -(num(k["monthlyPcQcCnt"]) + num(k["monthlyMobileQcCnt"])))
+    print("검색량", json.dumps([[k["relKeyword"], num(k["monthlyPcQcCnt"]) + num(k["monthlyMobileQcCnt"]), k.get("compIdx")] for k in rows[:200]], ensure_ascii=False))
+
+
 plan = json.load(open(os.path.join(os.path.dirname(__file__), "ad_plan.json"), encoding="utf-8"))
+if os.environ.get("PROBE"):
+    probe(plan.get("probe", [])); sys.exit(0)
 camps = call("GET", "/ncc/campaigns") or []
 for c in camps:
     if plan.get("dailyBudget"):
@@ -63,6 +77,11 @@ for c in camps:
             if call("PUT", f"/ncc/keywords/{k['nccKeywordId']}", {"fields": "bidAmt"}, k2):
                 ok += 1
         print("입찰가 변경", ok, "개")
+        for name in plan.get("off", []):
+            k = have.get(name)
+            if k and not k.get("userLock"):
+                k2 = dict(k); k2["userLock"] = True
+                print("키워드 끔", name, "성공" if call("PUT", f"/ncc/keywords/{k['nccKeywordId']}", {"fields": "userLock"}, k2) else "실패")
         new = [{"nccAdgroupId": g["nccAdgroupId"], "keyword": n, "bidAmt": b, "useGroupBidAmt": False} for n, b in plan.get("add", {}).items() if n not in have]
         added = 0
         for i in range(0, len(new), 50):
