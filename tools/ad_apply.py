@@ -37,7 +37,9 @@ def probe(words):
         time.sleep(0.3)
     num = lambda v: 5 if isinstance(v, str) else v
     rows = sorted(out.values(), key=lambda k: -(num(k["monthlyPcQcCnt"]) + num(k["monthlyMobileQcCnt"])))
-    print("검색량", json.dumps([[k["relKeyword"], num(k["monthlyPcQcCnt"]) + num(k["monthlyMobileQcCnt"]), k.get("compIdx")] for k in rows[:200]], ensure_ascii=False))
+    import re
+    pick = [k for k in rows if re.search("입찰|낙찰|개찰|조달|나라장터|관급|현장|영업|납품|공고|수주", k["relKeyword"])]
+    print("검색량", json.dumps([[k["relKeyword"], num(k["monthlyPcQcCnt"]) + num(k["monthlyMobileQcCnt"]), k.get("compIdx"), k.get("plAvgDepth")] for k in pick[:400]], ensure_ascii=False))
 
 
 plan = json.load(open(os.path.join(os.path.dirname(__file__), "ad_plan.json"), encoding="utf-8"))
