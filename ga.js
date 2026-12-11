@@ -21,7 +21,11 @@
       var h = ''; try { h = new URL(document.referrer).hostname; } catch (e2) {}
       if (h && !/ilgammarket\.co\.kr$/.test(h)) src = /blog\.naver/.test(h) ? '네이버 블로그' : /cafe\.naver/.test(h) ? '네이버 카페' : /naver/.test(h) ? '네이버 검색' : /google/.test(h) ? '구글 검색' : /daum|kakao/.test(h) ? '다음·카카오' : /band\.us/.test(h) ? '밴드' : /bing/.test(h) ? '빙 검색' : h;
     }
-    if (!src && !localStorage.getItem('ig_src') && !document.referrer) src = '직접 방문';
+    if (!src && !document.referrer) {   // 앱 안에서 링크를 누르면 출처 주소가 안 넘어와서, 어느 앱 안의 화면인지로 판별
+      var ua = navigator.userAgent || '';
+      src = /KAKAOTALK/i.test(ua) ? '카카오톡' : /BAND\//i.test(ua) ? '밴드 앱' : /NAVER\(inapp|NAVER\/|whale/i.test(ua) && /NAVER/i.test(ua) ? '네이버 앱' : /Instagram/i.test(ua) ? '인스타그램' : /FBAN|FBAV/i.test(ua) ? '페이스북' : /Line\//i.test(ua) ? '라인' : /DaumApps|DAUM/i.test(ua) ? '다음 앱' : '';
+    }
+    if (!src && !localStorage.getItem('ig_src') && !document.referrer) src = '직접 방문(주소 입력·즐겨찾기·문자 링크 등)';
     if (src && !localStorage.getItem('ig_src')) localStorage.setItem('ig_src', JSON.stringify({ s: src, c: q.get('utm_campaign') || '', k: q.get('utm_term') || q.get('n_keyword') || '', lp: location.pathname, t: Date.now() }));
   } catch (e) {}
   function wcs(cb) {
