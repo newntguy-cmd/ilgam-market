@@ -1,0 +1,32 @@
+name: font-fetch
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  f:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tools
+          sparse-checkout-cone-mode: false
+      - name: Pretendard 글꼴을 우리 사이트로 옮기기
+        run: |
+          set -e
+          B=https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable
+          mkdir -p fonts/pretendard/woff2-dynamic-subset
+          curl -sfL "$B/pretendardvariable-dynamic-subset.min.css" -o /tmp/p.css
+          grep -o 'url([^)]*)' /tmp/p.css | sed 's/url(//;s/)//;s/["'"'"']//g' | sort -u > /tmp/list
+          wc -l /tmp/list
+          while read u; do f=$(basename "$u"); curl -sfL "$B/${u#./}" -o "fonts/pretendard/woff2-dynamic-subset/$f"; done < /tmp/list
+          sed -E 's#url\(\.?/?(\./)?woff2-dynamic-subset/#url(/fonts/pretendard/woff2-dynamic-subset/#g; s/font-display:swap/font-display:block/g' /tmp/p.css > fonts/pretendard/pretendard.css
+          grep -c "font-display:block" fonts/pretendard/pretendard.css
+          head -c 400 fonts/pretendard/pretendard.css
+          ls fonts/pretendard/woff2-dynamic-subset | wc -l
+          du -sh fonts/pretendard
+          git config user.name bot; git config user.email bot@ilgammarket.co.kr
+          git add fonts/pretendard
+          git commit -qm "Pretendard 글꼴 직접 보관 (글자 바뀜 없이 표시)"
+          for i in 1 2 3; do git pull -q --rebase -X theirs && git push -q && break; sleep 5; done
