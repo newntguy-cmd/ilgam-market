@@ -185,7 +185,7 @@
     }, function (er) { $('lgErr').textContent = er.message; }).then(function () { btn.disabled = false; });
   });
 
-  function srcName() { try { var o = JSON.parse(localStorage.getItem('ig_src') || 'null'); if (!o) return '알 수 없음'; var m = { naver: '네이버 광고', google: '구글 광고' }; return (m[o.s] || o.s) + (o.k ? ' (검색어: ' + o.k + ')' : ''); } catch (e) { return '알 수 없음'; } }
+  function srcName() { try { var o = JSON.parse(localStorage.getItem('ig_src') || 'null'); if (!o) return '알 수 없음'; var m = { naver: '네이버 광고', google: '구글 광고' }; var lp = o.lp ? decodeURIComponent(o.lp) : ''; var pg = lp === '/' ? '첫 화면' : /^\/b\//.test(lp) ? '입찰공고 ' + lp : /^\/a\//.test(lp) ? '지역 낙찰 ' + lp : /^\/c\//.test(lp) ? '업체 페이지' : lp; var d = o.t ? new Date(o.t) : null; return (m[o.s] || o.s) + (o.k ? ' (검색어: ' + o.k + ')' : '') + (o.c ? ' · 광고 묶음: ' + o.c : '') + (pg ? ' · 처음 본 화면: ' + pg : '') + (d ? ' · 첫 방문 ' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2) : ''); } catch (e) { return '알 수 없음'; } }
   function sendJoin(pf, em) {   // 새 가입 정보를 형님 메일로(공개되지 않음)
     try { fetch('https://ilgam-pay.newntguy.workers.dev/buy', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'ask', cat: '가입 정보', item: '새 가입 · ' + (em || ''), name: pf.name || '-', tel: pf.phone || '', memo: '이메일: ' + (em || '') + ' / 어디서 왔나: ' + srcName() + ' / 혜택 소식 수신: ' + (pf.mkt ? '동의' : '안 함') }) }); } catch (e) {}
   }
