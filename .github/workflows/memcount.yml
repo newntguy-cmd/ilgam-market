@@ -1,0 +1,21 @@
+name: member-count
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools
+      - name: 가입자 현황 (암호화 사본만)
+        env:
+          FB_BOT_EMAIL: ${{ secrets.FB_BOT_EMAIL }}
+          FB_BOT_PASSWORD: ${{ secrets.FB_BOT_PASSWORD }}
+          ADMIN_SECRET: ${{ secrets.ADMIN_SECRET }}
+        run: |
+          python3 tools/member_count.py
+          openssl smime -encrypt -binary -aes256 -in /tmp/mem/mem.json -out /tmp/mem/mem.enc -outform DER tools/ad_cert.pem
+          cd /tmp/mem && rm mem.json && git init -q -b memstats && git add -A && git -c user.name=bot -c user.email=bot@ilgammarket.co.kr commit -qm "mem" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" memstats
