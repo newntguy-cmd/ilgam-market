@@ -121,8 +121,8 @@ def build(bids, out, site, org_ok=None, oslug=None):
             ctb = '<span class="ctb m">물품</span>' if r.get("ct") == "물품" else '<span class="ctb">공사</span>' 
             trs += (f'<tr data-dm="{e(r.get("dm") or r.get("og") or "")}"><td class="dt">{ddh}{ctb}<small>{md(r["cl"])} 마감</small></td><td><b>{nm}</b><small>{org}{kind}</small></td>'
                     f'<td class="co">{e(r.get("ar") or "")}</td><td class="amt">{money(r["pr"]) if r.get("pr") else ""}</td></tr>')
-        title = f"{label} 입찰공고 {total:,}건 · 마감 임박순 | 일감마켓"
-        desc = f"{label} 지금 입찰 중인 공사·물품 공고 {total:,}건. 마감이 가까운 순서로 정리했고, 조달청 나라장터 공공데이터를 매일 갱신합니다."
+        title = f"{label} 나라장터 입찰공고 {total:,}건 · 마감 임박순 | 일감마켓"
+        desc = f"{label} 나라장터에서 지금 입찰 중인 공사·물품 공고 {total:,}건. 마감이 가까운 순서로 정리했고, 조달청 나라장터 공공데이터를 매일 갱신합니다."
         dmc = {}
         for r in rows:
             k = r.get("dm") or r.get("og") or ""
@@ -132,8 +132,8 @@ def build(bids, out, site, org_ok=None, oslug=None):
         dms = [(k, SHORT_RX.sub("", k), n) for k, n in dms]
         dmh = ('<section class="card"><h2>수요기관별로 보기</h2><p class="chips dmc"><a class="chip on" href="#" data-dm="">전체 <i>' + f"{total:,}" + '</i></a>' + "".join(f'<a class="chip" href="#" data-dm="{e(k)}">{e(sk)} <i>{n}</i></a>' for k, sk, n in dms) + '</p></section>') if len(dms) >= 2 else ""
         body = f'''<main class="wrap"><p class="crumb">{crumb}</p>
-<h1 id="bh">{e(label)} 입찰공고</h1>
-<p class="sum" id="bs">입찰 중인 공고 <b>{total:,}건</b> · 마감이 가까운 순 · {md(upd)} 기준</p>
+<h1 id="bh">{e(label)} 나라장터 입찰공고</h1>
+<p class="sum" id="bs">조달청 나라장터에 올라온 입찰 중인 공고 <b>{total:,}건</b> · 마감이 가까운 순 · {md(upd)} 기준</p>
 <div id="bnav">{nav}</div><div id="bdm">{dmh}</div>{DMJ}
 <section class="card" id="bl"><h2>마감 임박</h2><table><tbody>{trs}</tbody></table><script>window.BDS={json.dumps(det, ensure_ascii=False).replace('</','<\\/')};</script>{JSB}{'<p class="note">마감이 가까운 ' + str(ROWS) + '건만 보여 드려요. 공고 제목을 누르면 자세한 내용이 열려요.</p>' if total > ROWS else '<p class="note">공고 제목을 누르면 자세한 내용이 열려요.</p>'}</section>
 <p class="more"><a class="btn" href="/#win">일감마켓에서 낙찰 현장 보기</a></p>
