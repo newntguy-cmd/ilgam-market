@@ -149,6 +149,18 @@ for c in camps:
                     nb += 1
         print(G["name"], "입찰가 변경", nb, "개")
         for k in kws:
+            msg = plan.get("reinspect", {}).get(k["keyword"])
+            if msg:
+                print(G["name"], "재검토 전 상태", k["keyword"], k.get("status"), k.get("inspectStatus"))
+                if k.get("inspectStatus") == "APPROVED":
+                    continue
+                k2 = dict(k); k2["inspectRequestMsg"] = msg
+                ok = None
+                for f in ("inspect", "inspectRequestMsg"):
+                    ok = call("PUT", f"/ncc/keywords/{k['nccKeywordId']}", {"fields": f}, k2)
+                    print(G["name"], "재검토 요청", k["keyword"], f, "성공" if ok else "실패", (ok or {}).get("inspectStatus") if isinstance(ok, dict) else "")
+                    if ok: break
+        for k in kws:
             if k["keyword"] in plan.get("off", []) and not k.get("userLock"):
                 k2 = dict(k); k2["userLock"] = True
                 print(G["name"], "키워드 끔", k["keyword"], "성공" if call("PUT", f"/ncc/keywords/{k['nccKeywordId']}", {"fields": "userLock"}, k2) else "실패")
