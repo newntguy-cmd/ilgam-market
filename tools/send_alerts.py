@@ -95,6 +95,8 @@ def _only():
     except Exception: return ""
 ONLY = _only()
 
+BIDS, TMR, ONLY_SKIP_DUE = {}, "", False
+
 def main():
     if not need("FB_BOT_EMAIL", "FB_BOT_PASSWORD", "SMTP_USER", "SMTP_PASS"):
         print("알림 비밀값이 아직 없어 건너뜁니다."); return
@@ -112,6 +114,13 @@ def main():
     res = call(f"{DOCS}:runQuery", {"structuredQuery": {"from": [{"collectionId": "watch"}],
                "where": {"fieldFilter": {"field": {"fieldPath": "notify"}, "op": "EQUAL", "value": {"booleanValue": True}}}}}, headers=auth)
     docs = [x["document"] for x in res if "document" in x]
+    global BIDS, TMR
+    try:
+        BIDS = {b["id"]: b for b in json.load(open("data/bids.json", encoding="utf-8")).get("items", [])}
+    except Exception:
+        BIDS = {}
+    import datetime as _dt
+    TMR = (_dt.datetime.utcnow() + _dt.timedelta(hours=9) + _dt.timedelta(days=1)).date().isoformat()
     print("알림 대상", len(docs), "명, 기준일", max_d)
 
     smtp = smtplib.SMTP("smtp.gmail.com", 587, timeout=30); smtp.starttls()
@@ -122,7 +131,27 @@ def main():
         email = f.get("email", {}).get("stringValue", "")
         if ONLY and email.lower() != ONLY: continue   # 시험 발송: 지정한 한 사람에게만
         allc = [v.get("stringValue", "") for v in f.get("cos", {}).get("arrayValue", {}).get("values", [])]
-        cos = [c for c in allc if not c.startswith("@지역:")]
+        cos = [c for c in allc if not c.startswith("@")]
+        bwatch = [c[4:] for c in allc if c.startswith("@공고:")]   # 입찰공고 화면의 '마감 전날 알림 받기'
+        due = [BIDS[b] for b in bwatch if b in BIDS and (BIDS[b].get("cl") or "")[:10] == TMR]
+        if email and due and not ONLY_SKIP_DUE:
+            try:
+                dm = MIMEMultipart("alternative")
+                dm["Subject"] = f"[일감마켓] 내일 마감 공고 {len(due)}건"
+                dm["From"] = formataddr(("일감마켓", FROM)); dm["To"] = email
+                dm["List-Unsubscribe"] = f"<mailto:{FROM}?subject=알림해제>"
+                li = "".join(f'<tr><td style="padding:14px 20px;border-bottom:1px solid #e3e7ed"><div style="font-size:15px;font-weight:700;color:#1f3a2e">{html.escape(b.get("nm") or "")}</div>'
+                             f'<div style="font-size:13px;color:#5d6670;margin-top:4px">{html.escape(b.get("og") or b.get("dm") or "")} · 마감 <b style="color:#b3261e">{html.escape((b.get("cl") or "")[5:16].replace("-", "/"))}</b>'
+                             f'{" · 추정 " + money(b.get("pr")) if b.get("pr") else ""}</div>'
+                             f'<div style="margin-top:8px"><a href="{html.escape(b.get("u") or SITE + "/b/")}" style="font-size:13px;color:#1f3a2e">나라장터 공고문 보기</a></div></td></tr>' for b in due)
+                dm.attach(MIMEText(f"내일 마감하는 공고 {len(due)}건이 있어요. {SITE}/b/", "plain", "utf-8"))
+                dm.attach(MIMEText(f"""<div style="background:#eef0f3;padding:24px 12px;font-family:'Malgun Gothic',Apple SD Gothic Neo,sans-serif"><table role="presentation" width="100%" style="max-width:560px;margin:0 auto;background:#fff;border-radius:6px;overflow:hidden;border-collapse:collapse">
+<tr><td style="background:#1f3a2e;padding:18px 20px;color:#fff;font-size:18px;font-weight:700">일감마켓 <span style="font-weight:400;font-size:13px;color:#b9d3c6">마감 전날 알림</span></td></tr>
+<tr><td style="padding:22px 20px 10px;font-size:20px;font-weight:800;color:#1f3a2e">내일 마감, 챙겨 두신 공고 {len(due)}건</td></tr>{li}
+<tr><td style="padding:16px 20px;background:#f8f9fb;font-size:12px;color:#6b788e;line-height:1.6">입찰 참가 전 나라장터의 공고문을 꼭 확인하세요. 일감마켓은 입찰을 주관·대행하지 않는 정보서비스입니다.<br>알림을 그만 받으시려면 {FROM} 으로 알려 주세요.</td></tr></table></div>""", "html", "utf-8"))
+                smtp.sendmail(FROM, [email], dm.as_string()); sent += 1
+            except Exception as e:
+                print("마감 알림 실패", type(e).__name__)
         regs = {c[4:] for c in allc if c.startswith("@지역:")}   # 지역 알림은 같은 목록에 '@지역:이름'으로 저장됩니다
         last = f.get("lastSent", {}).get("stringValue", "")
         first = not last   # 알림을 처음 켠 경우: 가입 전 낙찰이라도 최근 것을 먼저 보내 첫 메일이 비지 않게 합니다

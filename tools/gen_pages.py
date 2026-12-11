@@ -57,7 +57,7 @@ for r in d["items"]:
     if r.get("b"):
         by.setdefault(r["b"], []).append(r)
 
-STYLE = "/page.css?v=17"
+STYLE = "/page.css?v=18"
 # 공고 첨부 문서(내역서·공고문): data/bf 조각을 모두 읽어 낙찰 이력 행에 붙입니다
 BF = {}
 for _f in (os.listdir(os.path.join(ROOT, "data", "bf")) if os.path.isdir(os.path.join(ROOT, "data", "bf")) else []):

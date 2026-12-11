@@ -50,7 +50,15 @@
     if (['서울', '경기', '인천', '강원', '충북', '충남', '대전', '세종', '전북', '광주·전남', '경북', '대구', '경남', '부산', '울산', '제주'].indexOf(g) < 0) return;
     RG.push(g); rgSave();
   })();
-  function cloudList() { return Object.keys(WL).concat(RG.map(function (r) { return '@지역:' + r; })); }
+  var BD = [];                  // 마감 알림: 입찰공고 번호들(입찰공고 화면의 '마감 전날 알림 받기')
+  try { BD = JSON.parse(localStorage.getItem('ilgam_bd') || '[]') || []; } catch (e) { BD = []; }
+  function bdSave() { try { localStorage.setItem('ilgam_bd', JSON.stringify(BD.slice(-100))); } catch (e) {} }
+  (function () {
+    var m = /[?&]bid=([^&]+)/.exec(location.search); if (!m) return;
+    var id; try { id = decodeURIComponent(m[1]); } catch (e) { return; }
+    if (/^[A-Za-z0-9-]{6,40}$/.test(id) && BD.indexOf(id) < 0) { BD.push(id); bdSave(); }
+  })();
+  function cloudList() { return Object.keys(WL).concat(RG.map(function (r) { return '@지역:' + r; })).concat(BD.map(function (b) { return '@공고:' + b; })); }
   var NOTIFY = true;            // 이메일 알림 켜짐 여부(로그인 시 클라우드와 동기화)
   var syncT = 0;
   function cloudPush() {
@@ -64,11 +72,12 @@
       if (r) {
         (r.cos || []).forEach(function (k) {
           if (k.indexOf('@지역:') === 0) { var g = k.slice(4); if (RG.indexOf(g) < 0) RG.push(g); }
+          else if (k.indexOf('@공고:') === 0) { var bi = k.slice(4); if (BD.indexOf(bi) < 0) BD.push(bi); }
           else if (!WL[k]) WL[k] = { b: bizOf(k), seen: S.maxD };
         });
         NOTIFY = r.notify !== false;
       }
-      wlSave(); rgSave(); render(); rgAsk(); return A.push(cloudList(), NOTIFY);
+      wlSave(); rgSave(); bdSave(); render(); rgAsk(); return A.push(cloudList(), NOTIFY);
     }).catch(function () {});
   }
   // 가입 직후 한 번: 어느 지역 영업하는지 물어 그 자리에서 지역 알림을 켭니다.
