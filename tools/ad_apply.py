@@ -148,6 +148,10 @@ for c in camps:
                 if call("PUT", f"/ncc/keywords/{k['nccKeywordId']}", {"fields": "bidAmt"}, k2):
                     nb += 1
         print(G["name"], "입찰가 변경", nb, "개")
+        for k in kws:
+            if k["keyword"] in plan.get("off", []) and not k.get("userLock"):
+                k2 = dict(k); k2["userLock"] = True
+                print(G["name"], "키워드 끔", k["keyword"], "성공" if call("PUT", f"/ncc/keywords/{k['nccKeywordId']}", {"fields": "userLock"}, k2) else "실패")
     for g in (call("GET", "/ncc/adgroups", {"nccCampaignId": c["nccCampaignId"]}) or []):
         for a in (call("GET", "/ncc/ads", {"nccAdgroupId": g["nccAdgroupId"]}) or []):
             h = (a.get("ad") or {}).get("headline")
