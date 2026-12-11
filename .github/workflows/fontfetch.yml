@@ -27,6 +27,7 @@ jobs:
           ls fonts/pretendard/woff2-dynamic-subset | wc -l
           du -sh fonts/pretendard
           git config user.name bot; git config user.email bot@ilgammarket.co.kr
-          git add fonts/pretendard
+          grep -o "url([^)]*)" fonts/pretendard/pretendard.css | head -2
+          git add --sparse fonts/pretendard
           git commit -qm "Pretendard 글꼴 직접 보관 (글자 바뀜 없이 표시)"
           for i in 1 2 3; do git pull -q --rebase -X theirs && git push -q && break; sleep 5; done
