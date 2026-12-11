@@ -123,6 +123,8 @@ for c in camps:
         gext = call("GET", "/ncc/ad-extensions", {"ownerId": gid}) or []
         for e in bext:
             print("기존그룹 확장", e.get("type"), e.get("status"), e.get("inspectStatus"))
+        for e in gext:
+            print("새그룹 확장", G["name"], e.get("type"), e.get("status"), e.get("inspectStatus"))
         gt = {e.get("type") for e in gext}
         for e in bext:
             t = e.get("type")
