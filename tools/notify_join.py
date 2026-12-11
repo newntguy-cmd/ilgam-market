@@ -43,6 +43,8 @@ open(SEEN, "w").write("\n".join(sorted(seen | {h(e) for e in mem})))
 gh = os.environ.get("GITHUB_OUTPUT")
 if gh: open(gh, "a").write(f"changed={'true' if (first or new) else 'false'}\n")
 print(f"명단 {len(mem)}명, 새 가입 {0 if first else len(new)}명{' (기준 잡기)' if first else ''}")
+# 이름·휴대폰까지 넣고 가입한 분은 가입 화면이 이미 '새 가입 정보' 메일(유입 경로 포함)을 보냈으니 겹쳐 보내지 않습니다.
+new = [e for e in new if not mem[e]["tel"]]
 if first or not new: sys.exit(0)
 s = smtplib.SMTP("smtp.gmail.com", 587, timeout=30); s.starttls(); s.login(os.environ["SMTP_USER"], os.environ["SMTP_PASS"])
 for e in new:   # 새 가입자 한 명당 메일 한 통
