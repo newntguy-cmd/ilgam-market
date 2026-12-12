@@ -15,6 +15,16 @@
     return '일감 마스터 이용권 · 결제 내역';
   }
 
+  // 메뉴가 화면 밖으로 잘리지 않게: 버튼이 화면 왼쪽에 있으면(폰) 왼쪽 맞춤, 오른쪽에 있으면(PC) 오른쪽 맞춤
+  function fit(m) {
+    m.style.left = ''; m.style.right = ''; m.style.maxWidth = '';
+    var vw = document.documentElement.clientWidth, r = m.getBoundingClientRect(), bx = box.getBoundingClientRect();
+    m.style.maxWidth = (vw - 16) + 'px';
+    if (r.left < 8) { m.style.right = 'auto'; m.style.left = Math.max(8 - bx.left, 0) + 'px'; }
+    r = m.getBoundingClientRect();
+    if (r.right > vw - 8) { m.style.left = 'auto'; m.style.right = '0'; }
+  }
+
   function build(user) {
     var me = ME || cached() || {};
     box.textContent = '';
@@ -35,7 +45,7 @@
     o.addEventListener('click', function () { m.hidden = true; try { localStorage.removeItem('ig_me'); } catch (e) {} window.IGAUTH.logout().then(function () { location.reload(); }, function () { location.reload(); }); });
     m.appendChild(o);
     b.setAttribute('aria-expanded', 'false');
-    b.addEventListener('click', function (e) { e.stopPropagation(); m.hidden = !m.hidden; b.setAttribute('aria-expanded', m.hidden ? 'false' : 'true'); });
+    b.addEventListener('click', function (e) { e.stopPropagation(); m.hidden = !m.hidden; b.setAttribute('aria-expanded', m.hidden ? 'false' : 'true'); if (!m.hidden) fit(m); });
     box.appendChild(b); box.appendChild(m);
     menu = m; built = true;
   }
