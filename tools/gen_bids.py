@@ -138,6 +138,7 @@ def build(bids, out, site, org_ok=None, oslug=None):
         body = f'''<main class="wrap"><p class="crumb">{crumb}</p>
 <h1 id="bh">{e(label)} 나라장터 입찰공고</h1>
 <p class="sum" id="bs">조달청 나라장터에 올라온 입찰 중인 공고 <b>{total:,}건</b> · 마감이 가까운 순 · {md(upd)} 기준</p>
+<p class="who" style="margin:12px 0 0;padding-top:12px;border-top:1px solid rgba(255,255,255,.14);color:#d9cfc4;font-size:15px">입찰공고와 낙찰현장을 모아 보여 드리는 정보 서비스예요. 낙찰된 현장 영업은 일감마켓에서.</p>
 {nca}<div id="bnav">{nav}</div><div id="bdm">{dmh}</div>{DMJ}
 <section class="card" id="bl"><h2>마감 임박</h2><table><tbody>{trs}</tbody></table><script>window.BDS={json.dumps(det, ensure_ascii=False).replace('</','<\\/')};</script>{JSB}{'<p class="note">마감이 가까운 ' + str(ROWS) + '건만 보여 드려요. 공고 제목을 누르면 자세한 내용이 열려요.</p>' if total > ROWS else '<p class="note">공고 제목을 누르면 자세한 내용이 열려요.</p>'}</section>
 <p class="more"><a class="btn" href="/#win">일감마켓에서 낙찰 현장 보기</a></p>
