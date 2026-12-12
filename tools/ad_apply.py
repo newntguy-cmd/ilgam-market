@@ -21,7 +21,7 @@ def call(method, path, params=None, body=None):
 
 def estimate():
     for dev in ("MOBILE", "PC"):
-        for kw in ("관급공사", "건설영업"):
+        for kw in ("나라장터입찰공고", "입찰공고", "관급공사"):
             items = [{"key": kw, "position": i} for i in range(1, 6)]
             r = call("POST", "/estimate/average-position-bid/keyword", body={"device": dev, "items": items})
             if r:
@@ -134,6 +134,16 @@ for c in camps:
             if e.get("pcChannelId"): body["pcChannelId"] = e["pcChannelId"]
             if e.get("mobileChannelId"): body["mobileChannelId"] = e["mobileChannelId"]
             print(G["name"], "확장 복사", t, "성공" if call("POST", "/ncc/ad-extensions", None, body) else "실패")
+        for owner in (base["nccAdgroupId"], gid):  # 추가제목·프로모션 같은 확장소재
+            cur = call("GET", "/ncc/ad-extensions", {"ownerId": owner}) or []
+            types = {e.get("type") for e in cur}
+            for x in plan.get("extras", []):
+                if x["type"] in types:
+                    continue
+                for body_ext in x["try"]:
+                    r = call("POST", "/ncc/ad-extensions", None, {"ownerId": owner, "type": x["type"], "adExtension": body_ext})
+                    print("확장 추가", x["type"], "성공" if r else "실패", json.dumps(body_ext, ensure_ascii=False))
+                    if r: break
         kws = call("GET", "/ncc/keywords", {"nccAdgroupId": gid}) or []
         have = {k["keyword"] for k in kws}
         new = [{"nccAdgroupId": gid, "keyword": n, "bidAmt": b, "useGroupBidAmt": False} for n, b in G.get("keywords", {}).items() if n not in have]

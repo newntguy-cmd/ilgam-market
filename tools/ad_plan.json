@@ -221,5 +221,35 @@
   "입찰",
   "건설수주",
   "공공조달"
+ ],
+ "extras": [
+  {
+   "type": "HEADLINE",
+   "try": [
+    {
+     "headline": "낙찰현장 매일 아침 정리"
+    }
+   ]
+  },
+  {
+   "type": "PROMOTION",
+   "try": [
+    {
+     "basicText": "가입하면 7일 체험",
+     "additionalText": "일감 마스터 모든 기능"
+    },
+    {
+     "promotion": "가입하면 7일 동안 일감 마스터 체험"
+    }
+   ]
+  },
+  {
+   "type": "DESCRIPTION",
+   "try": [
+    {
+     "description": "관급공사 낙찰현장과 마감 임박 입찰공고를 지역별·공종별로 한곳에서 확인하세요."
+    }
+   ]
+  }
  ]
 }
