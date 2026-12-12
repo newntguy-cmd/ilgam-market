@@ -129,6 +129,13 @@ for c in camps:
             print("기존그룹 확장", e.get("type"), e.get("status"), e.get("inspectStatus"))
         for e in gext:
             print("새그룹 확장", G["name"], e.get("type"), e.get("status"), e.get("inspectStatus"))
+        for t in plan.get("recopy", []):  # 기존그룹과 그림이 다르면 지우고 기존그룹 것으로 다시 복사
+            src = [e for e in bext if e.get("type") == t]
+            mine = [e for e in gext if e.get("type") == t]
+            if src and mine and json.dumps([e.get("adExtension") for e in mine], sort_keys=True) != json.dumps([e.get("adExtension") for e in src], sort_keys=True):
+                for e in mine:
+                    print(G["name"], "확장 지움", t, "성공" if call("DELETE", f"/ncc/ad-extensions/{e['nccAdExtensionId']}") is not None else "실패")
+                gext = [e for e in gext if e.get("type") != t]
         gt = {e.get("type") for e in gext}
         for e in bext:
             t = e.get("type")
