@@ -247,5 +247,8 @@
  ],
  "recopy": [
   "IMAGE_SUB_LINKS"
+ ],
+ "mirrorAdd": [
+  "POWER_LINK_IMAGE"
  ]
 }

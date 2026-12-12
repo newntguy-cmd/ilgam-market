@@ -129,13 +129,28 @@ for c in camps:
             print("기존그룹 확장", e.get("type"), e.get("status"), e.get("inspectStatus"), "켜짐" if not e.get("userLock") else "꺼짐", e.get("regTm", "")[:16], json.dumps(e.get("adExtension"), ensure_ascii=False)[:260])
         for e in gext:
             print("새그룹 확장", G["name"], e.get("type"), e.get("status"), e.get("inspectStatus"), "켜짐" if not e.get("userLock") else "꺼짐", e.get("regTm", "")[:16], json.dumps(e.get("adExtension"), ensure_ascii=False)[:260])
-        for t in plan.get("recopy", []):  # 기존그룹과 그림이 다르면 지우고 기존그룹 것으로 다시 복사
-            src = [e for e in bext if e.get("type") == t]
+        J = lambda e: json.dumps(e.get("adExtension"), sort_keys=True)
+        for t in plan.get("recopy", []):  # 기존그룹의 가장 최근 것으로 맞춤(이미지형 서브링크: 바꿔치기)
+            src = sorted([e for e in bext if e.get("type") == t and not e.get("userLock")], key=lambda e: e.get("regTm", ""))
             mine = [e for e in gext if e.get("type") == t]
-            if src and mine and json.dumps([e.get("adExtension") for e in mine], sort_keys=True) != json.dumps([e.get("adExtension") for e in src], sort_keys=True):
+            if src and mine and not any(J(m) == J(src[-1]) for m in mine):
                 for e in mine:
                     print(G["name"], "확장 지움", t, "성공" if call("DELETE", f"/ncc/ad-extensions/{e['nccAdExtensionId']}") is not None else "실패")
-                gext = [e for e in gext if e.get("type") != t]
+                body = {"ownerId": gid, "type": t, "adExtension": src[-1].get("adExtension")}
+                print(G["name"], "확장 복사", t, "성공" if call("POST", "/ncc/ad-extensions", None, body) else "실패")
+            gext = [e for e in gext if e.get("type") != t] + [{"type": t}]
+        for t in plan.get("mirrorAdd", []):  # 기존그룹 최신 것을 추가하고, 기존그룹에서 꺼 둔 것과 같은 건 여기서도 끔
+            src = sorted([e for e in bext if e.get("type") == t and not e.get("userLock")], key=lambda e: e.get("regTm", ""))
+            mine = [e for e in gext if e.get("type") == t and e.get("nccAdExtensionId")]
+            if src and not any(J(m) == J(src[-1]) for m in mine):
+                body = {"ownerId": gid, "type": t, "adExtension": src[-1].get("adExtension")}
+                print(G["name"], "확장 추가(최신)", t, "성공" if call("POST", "/ncc/ad-extensions", None, body) else "실패")
+            locked = {J(e) for e in bext if e.get("type") == t and e.get("userLock")}
+            for m in mine:
+                if J(m) in locked and not m.get("userLock"):
+                    m2 = dict(m); m2["userLock"] = True
+                    print(G["name"], "확장 끔", t, "성공" if call("PUT", f"/ncc/ad-extensions/{m['nccAdExtensionId']}", {"fields": "userLock"}, m2) else "실패")
+            gext = [e for e in gext if e.get("type") != t] + [{"type": t}]
         gt = {e.get("type") for e in gext}
         for e in bext:
             t = e.get("type")
