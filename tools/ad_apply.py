@@ -143,6 +143,10 @@ for c in camps:
             src = sorted([e for e in bext if e.get("type") == t and not e.get("userLock")], key=lambda e: e.get("regTm", ""))
             mine = [e for e in gext if e.get("type") == t and e.get("nccAdExtensionId")]
             if src and not any(J(m) == J(src[-1]) for m in mine):
+                live = {J(e) for e in src}
+                for m in mine:  # 기존그룹에 더는 없는 옛 그림은 지워서 칸을 비움
+                    if J(m) not in live:
+                        print(G["name"], "옛 확장 지움", t, "성공" if call("DELETE", f"/ncc/ad-extensions/{m['nccAdExtensionId']}") is not None else "실패")
                 body = {"ownerId": gid, "type": t, "adExtension": src[-1].get("adExtension")}
                 print(G["name"], "확장 추가(최신)", t, "성공" if call("POST", "/ncc/ad-extensions", None, body) else "실패")
             locked = {J(e) for e in bext if e.get("type") == t and e.get("userLock")}
