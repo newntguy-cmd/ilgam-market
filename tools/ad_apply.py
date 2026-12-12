@@ -126,9 +126,9 @@ for c in camps:
         bext = call("GET", "/ncc/ad-extensions", {"ownerId": base["nccAdgroupId"]}) or []
         gext = call("GET", "/ncc/ad-extensions", {"ownerId": gid}) or []
         for e in bext:
-            print("기존그룹 확장", e.get("type"), e.get("status"), e.get("inspectStatus"))
+            print("기존그룹 확장", e.get("type"), e.get("status"), e.get("inspectStatus"), "켜짐" if not e.get("userLock") else "꺼짐", e.get("regTm", "")[:16], json.dumps(e.get("adExtension"), ensure_ascii=False)[:260])
         for e in gext:
-            print("새그룹 확장", G["name"], e.get("type"), e.get("status"), e.get("inspectStatus"))
+            print("새그룹 확장", G["name"], e.get("type"), e.get("status"), e.get("inspectStatus"), "켜짐" if not e.get("userLock") else "꺼짐", e.get("regTm", "")[:16], json.dumps(e.get("adExtension"), ensure_ascii=False)[:260])
         for t in plan.get("recopy", []):  # 기존그룹과 그림이 다르면 지우고 기존그룹 것으로 다시 복사
             src = [e for e in bext if e.get("type") == t]
             mine = [e for e in gext if e.get("type") == t]
