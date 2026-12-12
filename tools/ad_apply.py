@@ -149,6 +149,11 @@ for c in camps:
                         print(G["name"], "옛 확장 지움", t, "성공" if call("DELETE", f"/ncc/ad-extensions/{m['nccAdExtensionId']}") is not None else "실패")
                 body = {"ownerId": gid, "type": t, "adExtension": src[-1].get("adExtension")}
                 print(G["name"], "확장 추가(최신)", t, "성공" if call("POST", "/ncc/ad-extensions", None, body) else "실패")
+            mine = [e for e in (call("GET", "/ncc/ad-extensions", {"ownerId": gid}) or []) if e.get("type") == t]
+            for e in src[:-1]:  # 새 그림 심사 중에도 썸네일이 비지 않게 기존그룹의 이전 것도 같이 둠
+                if not any(J(m) == J(e) for m in mine):
+                    body = {"ownerId": gid, "type": t, "adExtension": e.get("adExtension")}
+                    print(G["name"], "확장 추가(이전)", t, "성공" if call("POST", "/ncc/ad-extensions", None, body) else "실패")
             locked = {J(e) for e in bext if e.get("type") == t and e.get("userLock")}
             for m in mine:
                 if J(m) in locked and not m.get("userLock"):
