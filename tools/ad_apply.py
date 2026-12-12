@@ -108,6 +108,10 @@ for c in camps:
             g4 = dict(g); g4["mobileNetworkBidWeight"] = mw
             print(G["name"], "모바일 가중치", "반영" if call("PUT", f"/ncc/adgroups/{gid}", {"fields": "networkBidWeight"}, g4) else "실패")
         ads = call("GET", "/ncc/ads", {"nccAdgroupId": gid}) or []
+        for a in ads:  # 소재 칸(그룹당 5개) 비우기: 꺼 둔 소재 중 지울 것
+            if (a.get("ad") or {}).get("headline") in plan.get("adDelete", []):
+                print(G["name"], "소재 삭제", a["ad"]["headline"], "성공" if call("DELETE", f"/ncc/ads/{a['nccAdId']}") is not None else "실패")
+        ads = call("GET", "/ncc/ads", {"nccAdgroupId": gid}) or []
         have_h = {(a.get("ad") or {}).get("headline") for a in ads}
         for ad in G.get("ads", []):
             if ad["headline"] in have_h:
