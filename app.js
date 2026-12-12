@@ -319,6 +319,14 @@
     getContacts([biz], true).then(function () { paintContact(box, biz); }, function () { box.textContent = ''; row('연락처', '불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'); });
   }
   function payBtn() { var p = el('button', 'jn pay', '결제하기'); p.type = 'button'; p.addEventListener('click', function () { location.href = 'pro.html#buy'; }); return p; }
+  // 메뉴가 화면 밖으로 잘리지 않게: 버튼이 화면 왼쪽(폰)이면 왼쪽 맞춤, 오른쪽(PC)이면 오른쪽 맞춤
+  function accFit(m) {
+    var bx = m.parentNode.getBoundingClientRect(), vw = document.documentElement.clientWidth;
+    m.style.left = ''; m.style.right = ''; m.style.maxWidth = (vw - 16) + 'px';
+    var r = m.getBoundingClientRect();
+    if (r.left < 8) { m.style.right = 'auto'; m.style.left = Math.max(8 - bx.left, 0) + 'px'; r = m.getBoundingClientRect(); }
+    if (r.right > vw - 8) { m.style.left = 'auto'; m.style.right = '0'; }
+  }
   function renderAcc() {
     var A = window.IGAUTH, box = $('acc');
     if (A && A.user && !MEDONE && !window.__medt) window.__medt = setTimeout(function () { if (!MEDONE) { MEDONE = true; renderAcc(); } }, 4000); // 등급 확인이 늦어도 새로 온 분께는 결제하기를 보여 줍니다
@@ -345,7 +353,7 @@
     if (ME && ME.ref) { var iv = el('button', null, '동료 초대 · 둘 다 7일'); iv.type = 'button'; iv.addEventListener('click', function () { m.hidden = true; if (window.igInvite) window.igInvite(ME.ref); }); m.appendChild(iv); }
     if (ME && ME.admin) { var ad = el('button', null, '관리자 통계'); ad.type = 'button'; ad.addEventListener('click', function () { location.href = 'admin.html'; }); m.appendChild(ad); }
     m.appendChild(o);
-    b2.setAttribute('aria-expanded', 'false'); b2.addEventListener('click', function (e) { e.stopPropagation(); m.hidden = !m.hidden; b2.setAttribute('aria-expanded', m.hidden ? 'false' : 'true'); });
+    b2.setAttribute('aria-expanded', 'false'); b2.addEventListener('click', function (e) { e.stopPropagation(); m.hidden = !m.hidden; b2.setAttribute('aria-expanded', m.hidden ? 'false' : 'true'); if (!m.hidden) accFit(m); });
     var tk = ME ? ME.tier : null; if (!tk) { try { tk = (JSON.parse(localStorage.getItem('ig_me')) || {}).tier || null; } catch (e) {} }
     if (!tk && MEDONE) tk = 'free'; // 등급 확인이 끝났는데 알 수 없으면 결제 전 손님으로 봅니다
     if (tk && tk !== 'pro') box.appendChild(payBtn()); // 등급을 알기 전에는 결제하기를 띄웠다 지우지 않습니다
