@@ -165,6 +165,7 @@
     $('lgReset').hidden = m !== 'login';
     var su = $('lgSu'); if (su) { su.hidden = m === 'login'; ['lgNm', 'lgTel'].forEach(function (k) { var x = $(k); if (x) x.required = m !== 'login'; }); }
   }
+  document.querySelectorAll('#lg .wsc button').forEach(function (c) { c.addEventListener('click', function () { document.querySelectorAll('#lg .wsc button').forEach(function (o) { o.setAttribute('aria-pressed', String(o === c)); }); }); });
   $('lgSwap').addEventListener('click', function () { setMode(mode === 'login' ? 'signup' : 'login'); $('lgErr').textContent = ''; });
   $('lgClose').addEventListener('click', function () { $('lg').close(); });
   $('lgReset').addEventListener('click', function () {
@@ -175,9 +176,10 @@
     e.preventDefault();
     var A = window.IGAUTH; if (!A) { $('lgErr').textContent = '잠시 뒤 다시 시도해 주세요.'; return; }
     var btn = $('lgGo'); btn.disabled = true; $('lgErr').textContent = '';
-    var _m = mode, _pf = mode === 'signup' && $('lgNm') ? { name: $('lgNm').value, phone: $('lgTel').value, mkt: !!($('agM') && $('agM').checked) } : null;
+    var _ws = document.querySelector('#lg .wsc button[aria-pressed="true"]'), _m = mode, _pf = mode === 'signup' && $('lgNm') ? { name: $('lgNm').value, phone: $('lgTel').value, mkt: !!($('agM') && $('agM').checked), how: _ws ? _ws.getAttribute('data-w') : '' } : null;
     if (_pf && !_pf.name.trim()) { $('lgErr').textContent = '이름을 적어 주세요.'; btn.disabled = false; return; }
     if (_pf && !/^01[016789]\d{7,8}$/.test(_pf.phone.replace(/[^0-9]/g, ''))) { $('lgErr').textContent = '휴대폰 번호를 확인해 주세요.'; btn.disabled = false; return; }
+    if (_pf && document.querySelector('#lg .wsc') && !_pf.how) { $('lgErr').textContent = '어디서 알고 오셨는지 하나만 골라 주세요.'; btn.disabled = false; return; }
     if (_pf && !($('agT').checked && $('agP').checked)) { $('lgErr').textContent = '필수 약관에 동의해 주세요.'; btn.disabled = false; return; }
     A[mode === 'login' ? 'login' : 'signup']($('lgEm').value.trim(), $('lgPw').value).then(function () {
       if (_pf) { window.__pfDone = true; try { localStorage.setItem('ig_pf', '1'); } catch (e) {} if (A.profile) A.profile(_pf).catch(function () {}); sendJoin(_pf, $('lgEm').value.trim()); _pf.src = srcName(); setTimeout(function () { srv('/profile', _pf).catch(function () {}); }, 1200); }
@@ -187,7 +189,7 @@
 
   function srcName() { try { var o = JSON.parse(localStorage.getItem('ig_src') || 'null'); if (!o) return '알 수 없음'; var m = { naver: '네이버 광고', google: '구글 광고' }; var lp = o.lp ? decodeURIComponent(o.lp) : ''; var pg = lp === '/' ? '첫 화면' : /^\/b\//.test(lp) ? '입찰공고 ' + lp : /^\/a\//.test(lp) ? '지역 낙찰 ' + lp : /^\/c\//.test(lp) ? '업체 페이지' : lp; var d = o.t ? new Date(o.t) : null; return (m[o.s] || o.s) + (o.k ? ' (검색어: ' + o.k + ')' : '') + (o.c ? ' · 광고 묶음: ' + o.c : '') + (pg ? ' · 처음 본 화면: ' + pg : '') + (d ? ' · 첫 방문 ' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2) : ''); } catch (e) { return '알 수 없음'; } }
   function sendJoin(pf, em) {   // 새 가입 정보를 형님 메일로(공개되지 않음)
-    try { fetch('https://ilgam-pay.newntguy.workers.dev/buy', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'ask', cat: '가입 정보', item: '새 가입 · ' + (em || ''), name: pf.name || '-', tel: pf.phone || '', memo: '이메일: ' + (em || '') + ' / 어디서 왔나: ' + srcName() + ' / 혜택 소식 수신: ' + (pf.mkt ? '동의' : '안 함') }) }); } catch (e) {}
+    try { fetch('https://ilgam-pay.newntguy.workers.dev/buy', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'ask', cat: '가입 정보', item: '새 가입 · ' + (em || ''), name: pf.name || '-', tel: pf.phone || '', memo: '이메일: ' + (em || '') + ' / 알고 온 곳(본인 선택): ' + (pf.how || '-') + ' / 어디서 왔나: ' + srcName() + ' / 혜택 소식 수신: ' + (pf.mkt ? '동의' : '안 함') }) }); } catch (e) {}
   }
   (function () {   // 약관 모두 동의 · 자세히 · 휴대폰 번호 자동 하이픈
     var all = $('agAll'), ags = document.querySelectorAll('#lg .ag');
