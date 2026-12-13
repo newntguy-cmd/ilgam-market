@@ -236,9 +236,11 @@
    "type": "DESCRIPTION",
    "try": [
     {
-     "description": "마감 임박 공고 전날 알림"
+     "description": "12월 한정 49,900원"
     }
-   ]
+   ],
+   "replace": true,
+   "until": "2026-12-31"
   }
  ],
  "adDelete": [

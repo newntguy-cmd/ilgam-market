@@ -174,7 +174,12 @@ for c in camps:
             types = {e.get("type") for e in cur}
             for x in plan.get("extras", []):
                 if x["type"] in types:
-                    continue
+                    old = [e for e in cur if e.get("type") == x["type"]]
+                    want = x["try"][0]
+                    if not x.get("replace") or any(all((e.get("adExtension") or {}).get(k) == v for k, v in want.items()) for e in old):
+                        continue
+                    for e in old:  # 문구를 바꿀 때: 예전 확장을 지우고 새로 넣음
+                        print("확장 교체 전 삭제", x["type"], "성공" if call("DELETE", f"/ncc/ad-extensions/{e['nccAdExtensionId']}") is not None else "실패")
                 for body_ext in x["try"]:
                     r = call("POST", "/ncc/ad-extensions", None, {"ownerId": owner, "type": x["type"], "adExtension": body_ext})
                     print("확장 추가", x["type"], "성공" if r else "실패", json.dumps(body_ext, ensure_ascii=False))
