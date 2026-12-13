@@ -290,6 +290,12 @@ async function admin(req, env, url) {
     const until = {}; for (const o of out) if (o.uid && !(o.uid in until)) until[o.uid] = Number((await env.PRO.get('pro:' + o.uid)) || 0);
     return J(req, { ok: true, orders: out, until });
   }
+  if (url.pathname === '/admin/mkt') {   // 혜택·새 기능 소식 받기에 동의한 회원(광고성 메일은 이분들께만)
+    const rows = (await env.DB.prepare('SELECT u.uid, u.first_seen, p.email, p.name FROM users u JOIN profile p ON p.uid = u.uid WHERE p.mkt = 1').all()).results || [];
+    const out = [];
+    for (const r of rows) { if (!r.email) continue; out.push({ email: r.email, name: r.name || '', at: r.first_seen, p30: (await env.PRO.get('p30:' + r.uid)) !== null, until: Number((await env.PRO.get('pro:' + r.uid)) || 0) }); }
+    return J(req, { ok: true, members: out });
+  }
   if (url.pathname === '/admin/count') {
     const c = await env.DB.prepare('SELECT COUNT(*) n FROM contacts').first();
     const u = await env.DB.prepare('SELECT COUNT(*) n FROM users').first();

@@ -1,0 +1,23 @@
+name: promo-mail
+on:
+  workflow_dispatch:
+    inputs:
+      send:
+        description: "1이면 동의 회원에게 실제 발송, 아니면 견본만 help 메일로"
+        default: "0"
+permissions:
+  contents: read
+jobs:
+  m:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools
+      - name: 오픈 프로모션 안내 메일
+        env:
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          ADMIN_SECRET: ${{ secrets.ADMIN_SECRET }}
+          SEND: ${{ inputs.send }}
+        run: python3 tools/promo_mail.py
