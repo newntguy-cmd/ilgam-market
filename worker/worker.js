@@ -387,22 +387,26 @@ export default {
       const m = /^ig_(30|90|180|365)_([A-Za-z0-9]{1,8})_(\d{10,14})$/.exec(orderId || '');
       if (!paymentKey || !m) return J(req, { ok: false, message: '주문 정보가 올바르지 않습니다.' }, 400);
       const plan = PLANS[m[1]];
-      // 허용 금액: 정상가, 그리고 첫 결제인 계정의 30일권에 한해 이벤트가
+      // 허용 금액: 정상가, 그리고 오픈 프로모션(12월 결제분, 계정당 1회) 30일권 49,900원 — 같은 주문을 다시 확인할 때도 인정
       const okAmounts = [plan.amount];
-      if (m[1] === '30' && await p30ok(env, me.uid)) okAmounts.push(FIRST_30);
+      if (m[1] === '30' && amount === FIRST_30 && FIRST_30 > 0 && Date.now() < P30_PAY_END + 30 * 60000) { const f = await env.PRO.get('p30:' + me.uid); if (f === null || f === orderId) okAmounts.push(FIRST_30); }
       if (!okAmounts.includes(amount) || m[2] !== me.uid.slice(0, 8))
         return J(req, { ok: false, message: '주문 금액이나 계정이 맞지 않습니다.' }, 400);
       const prev = await env.PRO.get('order:' + orderId);
       if (prev) { let o = {}; try { o = JSON.parse(prev); } catch (e) {} return J(req, { ok: true, again: true, receipt: o.receipt || '', ...(await status(env, me.uid)) }); }
 
+      const usesP30 = m[1] === '30' && amount === FIRST_30;
+      if (usesP30) await env.PRO.put('p30:' + me.uid, orderId);
       const r = await fetch('https://api.tosspayments.com/v1/payments/confirm', {
         method: 'POST',
         headers: { 'Authorization': 'Basic ' + btoa(env.TOSS_SECRET + ':'), 'Content-Type': 'application/json' },
         body: JSON.stringify({ paymentKey, orderId, amount })
       });
       const d = await r.json();
-      if (!r.ok || d.status !== 'DONE' || d.totalAmount !== amount)
+      if (!r.ok || d.status !== 'DONE' || d.totalAmount !== amount) {
+        if (usesP30) { const f = await env.PRO.get('p30:' + me.uid); if (f === orderId) await env.PRO.delete('p30:' + me.uid); }
         return J(req, { ok: false, message: d.message || '결제를 확인하지 못했습니다.', code: d.code || '' }, 400);
+      }
 
       const cur = (await status(env, me.uid)).until;
       const until = Math.max(Date.now(), cur) + (plan.days + promoDays(m[1])) * 86400000;
@@ -413,7 +417,6 @@ export default {
       await env.PRO.put('order:' + orderId, JSON.stringify(rec));
       await env.PRO.put('ord:' + me.uid + ':' + String(rec.at).padStart(14, '0'), JSON.stringify(rec));
       await env.PRO.put('paid:' + me.uid, '1');
-      if (m[1] === '30' && amount === FIRST_30) await env.PRO.put('p30:' + me.uid, '1');
       return J(req, { ok: true, pro: true, until, receipt });
     }
     return J(req, { ok: false, message: 'not found' }, 404);
