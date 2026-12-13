@@ -8,9 +8,8 @@ const FREE_GIFT = 10;    // 가입 선물: 무료 회원이 대표 전화·주�
 const PLANS = { '30': { amount: 79000, days: 30 }, '90': { amount: 209000, days: 90 }, '180': { amount: 379000, days: 180 }, '365': { amount: 690000, days: 365 } };
 const PROMO_END = Date.UTC(2026, 11, 31, 15, 0, 0);   // 연말 혜택: 2026-12-31 23:59(한국시간)까지 12개월권 결제 시 30일 더
 const promoDays = (k) => (k === '365' && Date.now() < PROMO_END ? 30 : 0);
-const FIRST_30 = 49900;   // 12월 가입 혜택: 2026-12-31(한국시간)까지 가입한 계정의 첫 30일 결제 1회 49,900원
-const P30_SIGNUP_END = Date.UTC(2026, 11, 31, 15, 0, 0);   // 이때까지 가입(첫 접속)한 계정
-const P30_PAY_END = P30_SIGNUP_END + 7 * 86400000;   // 7일 체험 끝날 때까지 결제 가능
+const FIRST_30 = 49900;   // 오픈 프로모션: 2026-12-31(한국시간)까지 결제하는 30일 이용권, 계정당 1회 49,900원
+const P30_PAY_END = Date.UTC(2026, 11, 31, 15, 0, 0);   // 이 시각 전 결제분까지
 const ORIGINS = ['https://ilgammarket.co.kr', 'https://www.ilgammarket.co.kr', 'http://localhost:8077', 'capacitor://localhost', 'https://localhost'];
 
 function cors(req) {
@@ -59,18 +58,15 @@ async function isFirst(env, uid, proVal) {  // 결제 내역이 하나도 없으
   await env.PRO.put('paid:' + uid, paid ? '1' : '0', paid ? {} : { expirationTtl: 86400 });
   return !paid;
 }
-async function p30ok(env, uid, proVal) {  // 12월 가입 혜택 자격
+async function p30ok(env, uid) {  // 오픈 프로모션 자격: 12월 결제분, 계정당 1회
   if (!(FIRST_30 > 0) || Date.now() >= P30_PAY_END) return false;
-  let fs = Date.now();
-  try { const u = await env.DB.prepare('SELECT first_seen FROM users WHERE uid = ?').bind(uid).first(); if (u) fs = u.first_seen; } catch (e) {}
-  if (fs >= P30_SIGNUP_END) return false;
-  return await isFirst(env, uid, proVal);
+  return (await env.PRO.get('p30:' + uid)) === null;
 }
 async function status(env, uid) {
   const v = await env.PRO.get('pro:' + uid);
   const until = v ? Number(v) : 0;
   const first = await isFirst(env, uid, v);
-  const ok = first && await p30ok(env, uid, v);
+  const ok = await p30ok(env, uid);
   return { pro: until > Date.now(), until, first, firstPrice: ok ? FIRST_30 : 0, listPrice: PLANS['30'].amount };
 }
 
@@ -393,7 +389,7 @@ export default {
       const plan = PLANS[m[1]];
       // 허용 금액: 정상가, 그리고 첫 결제인 계정의 30일권에 한해 이벤트가
       const okAmounts = [plan.amount];
-      if (m[1] === '30' && await p30ok(env, me.uid, await env.PRO.get('pro:' + me.uid))) okAmounts.push(FIRST_30);
+      if (m[1] === '30' && await p30ok(env, me.uid)) okAmounts.push(FIRST_30);
       if (!okAmounts.includes(amount) || m[2] !== me.uid.slice(0, 8))
         return J(req, { ok: false, message: '주문 금액이나 계정이 맞지 않습니다.' }, 400);
       const prev = await env.PRO.get('order:' + orderId);
@@ -417,6 +413,7 @@ export default {
       await env.PRO.put('order:' + orderId, JSON.stringify(rec));
       await env.PRO.put('ord:' + me.uid + ':' + String(rec.at).padStart(14, '0'), JSON.stringify(rec));
       await env.PRO.put('paid:' + me.uid, '1');
+      if (m[1] === '30' && amount === FIRST_30) await env.PRO.put('p30:' + me.uid, '1');
       return J(req, { ok: true, pro: true, until, receipt });
     }
     return J(req, { ok: false, message: 'not found' }, 404);
