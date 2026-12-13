@@ -43,6 +43,19 @@ open(SEEN, "w").write("\n".join(sorted(seen | {h(e) for e in mem})))
 gh = os.environ.get("GITHUB_OUTPUT")
 if gh: open(gh, "a").write(f"changed={'true' if (first or new) else 'false'}\n")
 print(f"명단 {len(mem)}명, 새 가입 {0 if first else len(new)}명{' (기준 잡기)' if first else ''}")
+# 새로 가입한 분께 감사 메일(한 명당 한 번, 운영자 계정 제외)
+if not first and new:
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import welcome_mail
+        own = lambda e: e.startswith("newntguy") or e.endswith("@ilgammarket.co.kr") or e == "inokhoney@naver.com"
+        with smtplib.SMTP("smtp.gmail.com", 587, timeout=30) as ws:
+            ws.starttls(); ws.login(os.environ["SMTP_USER"], os.environ["SMTP_PASS"]); n = 0
+            for e in new:
+                if own(e): continue
+                try: welcome_mail.send(ws, e, mem[e]["nm"]); n += 1
+                except Exception as x: print("감사 메일 실패 1건:", type(x).__name__)
+        print("감사 메일", n, "통")
+    except Exception as x: print("감사 메일 건너뜀:", type(x).__name__)
 # 이름·휴대폰까지 넣고 가입한 분은 가입 화면이 이미 '새 가입 정보' 메일(유입 경로 포함)을 보냈으니 겹쳐 보내지 않습니다.
 new = [e for e in new if not mem[e]["tel"]]
 if first or not new: sys.exit(0)

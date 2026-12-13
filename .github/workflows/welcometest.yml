@@ -1,0 +1,17 @@
+name: welcome-mail-test
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools
+      - name: 가입 감사 메일 견본 (help 메일로)
+        env:
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+        run: python3 tools/welcome_mail.py help@ilgammarket.co.kr 홍길동
