@@ -34,7 +34,7 @@ def body(nm):
 {step(3, "현장과 업체, 금액 확인", "누가 어떤 공사를 따냈는지 한 화면에서 봐요")}
 <tr><td style="padding:22px 20px 8px;text-align:center"><a href="{SITE}" style="display:inline-block;padding:15px 32px;background:#1f3a2e;color:#fff;font-weight:700;font-size:17px;text-decoration:none;border-radius:8px">내 지역 낙찰 보러 가기</a></td></tr>
 <tr><td style="padding:18px 20px 8px;font-size:15px;color:#3b3f44;line-height:1.8">쓰시다가 불편한 점이나 바라시는 점은 이 메일에 답장으로 편하게 말씀해 주세요. 하나하나 직접 읽고 고치겠습니다.<br><br>다시 한번 감사드립니다.</td></tr>
-<tr><td style="padding:6px 20px 24px;font-size:15px;color:#1f3a2e;font-weight:700">일감마켓 대표 신상헌 드림</td></tr>
+<tr><td style="padding:6px 20px 24px;font-size:15px;color:#1f3a2e;font-weight:700">일감마켓 드림</td></tr>
 <tr><td style="padding:16px 20px;background:#f8f9fb;font-size:12px;color:#6b788e;line-height:1.6">일감마켓에 가입하셔서 한 번 보내 드리는 감사 메일이에요.<br>일감마켓은 공공데이터를 모아 보여 드리는 정보 서비스이며 거래 당사자가 아닙니다. 겟잇타운 · 통신판매업 신고 완료</td></tr>
 </table></div>"""
 
