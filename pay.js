@@ -10,19 +10,20 @@
   function won(n){return Number(n).toLocaleString('ko-KR')+'원';}
   function say(t,bad){var e=$('bmsg');e.textContent=t;e.className='bmsg'+(bad?' bad':'');}
 
+  function pc(k,v){try{var o=JSON.parse(localStorage.getItem('ig_pay')||'{}');if(k===null){localStorage.removeItem('ig_pay');return;}o[k]=v;localStorage.setItem('ig_pay',JSON.stringify(o));}catch(e){}}
   function render(){
     var A=window.IGAUTH,box=$('buybox');if(!A||!A.ready){return;}
     var on=!!A.user;
     $('bin').hidden=on;$('bout').hidden=!on;
     var hg=$('hgo');if(hg){if(on){hg.textContent='결제하기';hg.setAttribute('href','#buy');}else{hg.textContent='가입하기';hg.setAttribute('href','/?join=1');}}
-    if(on){$('who').textContent=A.user.email;checkStatus();orders();}
+    if(on){$('who').textContent=A.user.email;pc('email',A.user.email);checkStatus();orders();}else pc(null);
   }
   function checkStatus(){
     var A=window.IGAUTH;if(!window.IGPAY.WORKER||!A.user)return;
     A.token().then(function(t){return fetch(IGPAY.WORKER+'/status',{headers:{Authorization:'Bearer '+t}});})
      .then(function(r){return r.json();}).then(function(d){
        window.IGST=d;window.IGOFFER=d.firstPrice>0?{on:true,price:d.firstPrice,list:d.listPrice}:{on:false,price:0,list:d.listPrice};
-       if(d.pro){$('until').textContent='일감 마스터 이용 중 · '+fmt(d.until)+'까지. 지금 결제하면 이어서 더해집니다.';$('until').hidden=false;}
+       if(d.pro){$('until').textContent='일감 마스터 이용 중 · '+fmt(d.until)+'까지. 지금 결제하면 이어서 더해집니다.';$('until').hidden=false;pc('until',$('until').textContent);}else{$('until').hidden=true;pc('until','');}
      }).catch(function(){});
   }
   function orders(){
@@ -30,7 +31,7 @@
     A.token().then(function(t){return fetch(IGPAY.WORKER+'/orders',{headers:{Authorization:'Bearer '+t}});})
      .then(function(r){return r.json();}).then(function(d){
        var L=$('mylist');if(!d.ok){return;}box.hidden=false;
-       if(!d.orders.length){L.textContent='아직 결제한 내역이 없습니다.';return;}
+       if(!d.orders.length){L.textContent='아직 결제한 내역이 없습니다.';pc('ord',L.innerHTML);return;}
        L.innerHTML='';
        d.orders.forEach(function(o){
          var r=document.createElement('div');r.className='ord';
@@ -40,6 +41,7 @@
          var a=document.createElement('a');a.href='/receipt.html?o='+encodeURIComponent(o.orderId);a.target='_blank';a.rel='noopener';a.textContent='영수증 보기';r.appendChild(a);
          L.appendChild(r);
        });
+       pc('ord',L.innerHTML);
      }).catch(function(){});
   }
   function buy(plan){
