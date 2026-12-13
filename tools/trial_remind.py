@@ -112,7 +112,7 @@ def body(nm, regs, end):
 {cards}
 <tr><td style="padding:20px 20px 6px;font-size:15px;color:#3b3f44;line-height:1.7">체험이 끝나도 내일 아침은 그대로.<br>새 현장, 영업 리스트, 아침 메일까지 이어서 받아 보세요.</td></tr>
 <tr><td style="padding:16px 20px 6px;text-align:center"><a href="{SITE}/pro.html?utm_source=mail&utm_medium=email&utm_campaign=trial_d2" style="display:inline-block;padding:14px 28px;background:#1f3a2e;color:#fff;font-weight:700;font-size:16px;text-decoration:none;border-radius:8px">일감 마스터 이어서 쓰기</a></td></tr>
-<tr><td style="padding:6px 20px 20px;text-align:center;font-size:13px;color:#6b7480">12개월 이용권 기준 하루 약 1,090원 · 자동 결제 없음</td></tr>
+<tr><td style="padding:6px 20px 20px;text-align:center;font-size:13px;color:#6b7480">12개월 이용권 기준 하루 약 1,890원 · 자동 결제 없음</td></tr>
 <tr><td style="padding:16px 20px;background:#f8f9fb;font-size:12px;color:#6b788e;line-height:1.6">일감마켓에 가입하셔서 체험 안내를 한 번 보내 드렸어요. 받고 싶지 않으시면 {FROM} 으로 알려 주세요.<br>겟잇타운 · 통신판매업 신고 완료</td></tr>
 </table></div>"""
 

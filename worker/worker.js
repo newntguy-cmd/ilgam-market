@@ -5,10 +5,10 @@ const TRIAL_DAYS = 7;    // 가입하면 7일 체험: 일감 마스터와 같지
 const TRIAL_DAILY = 20;
 const TRIAL_START = Date.UTC(2026, 11, 8, 8, 40);   // 체험 시작 시각. 이전에 가입한 무료 회원도 이때부터 7일 체험
 const FREE_GIFT = 10;    // 가입 선물: 무료 회원이 대표 전화·주소를 열 수 있는 업체 수(계정당 총 10곳, 소진되면 일감 마스터)
-const PLANS = { '30': { amount: 49900, days: 30 }, '90': { amount: 129900, days: 90 }, '180': { amount: 239000, days: 180 }, '365': { amount: 399000, days: 365 } };
+const PLANS = { '30': { amount: 79000, days: 30 }, '90': { amount: 209000, days: 90 }, '180': { amount: 379000, days: 180 }, '365': { amount: 690000, days: 365 } };
 const PROMO_END = Date.UTC(2026, 11, 31, 15, 0, 0);   // 연말 혜택: 2026-12-31 23:59(한국시간)까지 12개월권 결제 시 30일 더
 const promoDays = (k) => (k === '365' && Date.now() < PROMO_END ? 30 : 0);
-const FIRST_30 = 0;   // 신규 고객가 없음(항상 정상가). 0이면 비활성.  // 신규 고객가(정상가 49,900원): 일감 마스터 30일 이용권, 결제 내역이 없는 계정의 첫 결제 1회
+const FIRST_30 = 0;   // 신규 고객가 없음(항상 정상가). 0이면 비활성.  // 신규 고객가(정상가 79,000원): 일감 마스터 30일 이용권, 결제 내역이 없는 계정의 첫 결제 1회
 const ORIGINS = ['https://ilgammarket.co.kr', 'https://www.ilgammarket.co.kr', 'http://localhost:8077', 'capacitor://localhost', 'https://localhost'];
 
 function cors(req) {
