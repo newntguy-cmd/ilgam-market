@@ -43,7 +43,7 @@ def send(s, em, nm):
 if __name__ == "__main__":
     if not (8 <= now.hour < 21): print("광고 메일은 08~21시에만 보냅니다. 건너뜀."); sys.exit(0)
     if now > END: print("프로모션 기간이 끝났습니다."); sys.exit(0)
-    live = os.environ.get("SEND") == "1"
+    live = os.environ.get("SEND") in ("1", "2"); dry = os.environ.get("SEND") == "2"
     targets = []
     if live:
         r = urllib.request.Request(WORKER + "/admin/mkt", headers={"X-Admin": os.environ["ADMIN_SECRET"].strip(), "Origin": SITE})
@@ -51,6 +51,7 @@ if __name__ == "__main__":
         nowms = now.timestamp() * 1000
         targets = [(m["email"], m["name"]) for m in ms if not own(m["email"]) and not m["p30"] and m["until"] < nowms]
         print("동의 회원", len(ms), "명 중 보낼 대상", len(targets), "명")
+        if dry: print("미리보기만, 발송 안 함"); sys.exit(0)
     with smtplib.SMTP("smtp.gmail.com", 587, timeout=30) as s:
         s.starttls(); s.login(os.environ["SMTP_USER"], os.environ["SMTP_PASS"])
         if not live: send(s, FROM, "홍길동"); print("견본 1통 → help 메일"); sys.exit(0)

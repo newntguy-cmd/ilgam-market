@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       send:
-        description: "1이면 동의 회원에게 실제 발송, 아니면 견본만 help 메일로"
+        description: "1=동의 회원에게 실제 발송, 2=대상 수만 확인, 0=견본만 help 메일로"
         default: "0"
 permissions:
   contents: read
