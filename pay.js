@@ -55,6 +55,7 @@
     var uid=A.user.uid.replace(/[^A-Za-z0-9]/g,'').slice(0,8);
     var orderId='ig_'+plan+'_'+uid+'_'+Date.now();
     say('결제창을 여는 중입니다…');
+    if(!window.TossPayments){say('결제창을 준비하는 중이에요. 잠시 뒤 한 번 더 눌러 주세요.');return;}
     var tp=window.TossPayments(P.CLIENT_KEY);
     if(/IlgamApp/.test(navigator.userAgent))return;
     tp.payment({customerKey:A.user.uid}).requestPayment({
