@@ -144,11 +144,11 @@ def build(d, out, site, linked):
         kind_links.append((f"/a/{quote('전국')}/{quote(cs)}/", f"{label}", len(rows)))
     kind_hub = '<main class="wrap"><p class="crumb"><a href="/">홈</a> › 분야별 낙찰</p><h1>분야별 낙찰 현장</h1><p class="sum">분야를 고르면 전국의 최근 낙찰 현장과 업체를 볼 수 있어요.</p><section class="card"><p class="chips">' + "".join(
         f'<a class="chip" href="{h}">{e(t)} <i>{n}</i></a>' for h, t, n in kind_links) + '</p></section></main>'
-    pages["전국"] = ("분야별 공공 공사 낙찰 현장 | 일감마켓", f"전기·통신·소방·토목·건축 등 분야별 최근 공공 공사 낙찰 현장과 낙찰 업체. {md(lo)}~{md(hi)} 조달청 나라장터 공공데이터 기준.", kind_hub, len(items))
+    pages["전국"] = ("분야별 관급공사 낙찰 현장 | 일감마켓", f"전기·통신·소방·토목·건축 등 분야별 최근 관급공사 낙찰 현장과 낙찰 업체. {md(lo)}~{md(hi)} 조달청 나라장터 공공데이터 기준.", kind_hub, len(items))
 
     hub = '<main class="wrap"><p class="crumb"><a href="/">홈</a> › 지역별 낙찰</p><h1>지역별 낙찰 현장</h1><p class="sum">지역을 고르면 최근 낙찰 현장과 업체를 보실 수 있습니다.</p><section class="card"><p class="chips">' + "".join(
         f'<a class="chip" href="{h}">{e(t)} <i>{n}</i></a>' for h, t, n in hub_links) + '</p></section></main>'
-    pages[""] = ("지역별 공공 공사 낙찰 현장 | 일감마켓", f"전국 17개 지역의 최근 공공 공사 낙찰 현장과 낙찰 업체. {md(lo)}~{md(hi)} 조달청 나라장터 공공데이터 기준.", hub, len(items))
+    pages[""] = ("지역별 관급공사 낙찰 현장 | 일감마켓", f"전국 17개 지역의 최근 관급공사 낙찰 현장과 낙찰 업체. {md(lo)}~{md(hi)} 조달청 나라장터 공공데이터 기준.", hub, len(items))
 
     adir = os.path.join(out, "a")
     # 예전 페이지는 지우지 않고 덮어씁니다(검색에 잡힌 주소 404 방지)

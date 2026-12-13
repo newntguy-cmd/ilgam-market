@@ -108,7 +108,7 @@ def build(d, out, site, linked):
              f'<p><input id="oq" type="search" placeholder="발주처 이름 (예: 평택시)" autocomplete="off" style="width:100%;box-sizing:border-box;height:52px;padding:0 16px;border:1px solid #e8ded2;border-radius:12px;font-size:17px"></p>'
              f'{secs}<p id="oe" class="note" hidden>찾는 발주처가 없어요. 낙찰이 3건 이상인 발주처만 모아 보여 드려요.</p>'
              '<script>(function(){var q=document.getElementById("oq"),cs=[].slice.call(document.querySelectorAll(".og .chip")),ss=[].slice.call(document.querySelectorAll(".og")),e=document.getElementById("oe");q.addEventListener("input",function(){var v=q.value.trim(),n=0;cs.forEach(function(c){var m=!v||c.getAttribute("data-n").indexOf(v)>-1;c.style.display=m?"":"none";if(m)n++});ss.forEach(function(s){s.style.display=s.querySelector(".chip:not([style*=none])")?"":"none"});e.hidden=n>0})})()</script></main>')
-    htitle = "발주처별 공공 공사 낙찰 현장 | 일감마켓"
+    htitle = "발주처별 관급공사 낙찰 현장 | 일감마켓"
     hdesc = f"공사를 낸 발주처 {len(orgs):,}곳의 최근 낙찰 현장과 낙찰 업체. {md(lo)}~{md(hi)} 조달청 나라장터 공공데이터 기준."
     hurl = f"{site}/o/"
     hpage = f'''<!doctype html>

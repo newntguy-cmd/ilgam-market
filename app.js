@@ -1019,6 +1019,7 @@
     if (t.tagName === 'A') e.preventDefault();
     if (act === 'free') act = (window.IGAUTH && window.IGAUTH.user) || document.documentElement.classList.contains('ig-in') ? 'tab:win' : 'join';
     if (act === 'join') { openLogin('signup'); return; }
+    if (act.indexOf('rg:') === 0) { var rg = act.slice(3); S.regions = rg ? [rg] : []; S.kinds = []; S.amts = []; S.tab = 'win'; S.shown = PAGE; if (rg && window.igSetRg) window.igSetRg(rg); goHist(S.tab); render(); window.scrollTo(0, 0); return; }
     if (act.indexOf('tab:') === 0) { S.tab = act.slice(4); S.shown = PAGE; goHist(S.tab); render(); window.scrollTo(0, 0); }
   });
   document.querySelector('.brand').addEventListener('click', function (e) {

@@ -42,7 +42,7 @@ def main(out, topn):
     ck = ", ".join(f"{k} {v:,}건" for k, v in cats.most_common(4))
 
     posts = []
-    posts.append(f"""■ 제목: {md(f)}~{md(t)} 전국 공공 공사 낙찰 {len(rows):,}건 — 지역별·공종별로 정리했습니다
+    posts.append(f"""■ 제목: {md(f)}~{md(t)} 전국 관급공사 낙찰 {len(rows):,}건 — 지역별·공종별로 정리했습니다
 
 한 주(%s~%s) 동안 나라장터에서 낙찰된 공사·용역은 %s건, 합계 약 %s이었습니다.
 
