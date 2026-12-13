@@ -20,6 +20,7 @@
     var A=window.IGAUTH;if(!window.IGPAY.WORKER||!A.user)return;
     A.token().then(function(t){return fetch(IGPAY.WORKER+'/status',{headers:{Authorization:'Bearer '+t}});})
      .then(function(r){return r.json();}).then(function(d){
+       if(d.first&&d.firstPrice>0){window.IGOFFER={on:true,price:d.firstPrice,list:d.listPrice};}
        if(d.pro){$('until').textContent='일감 마스터 이용 중 · '+fmt(d.until)+'까지. 지금 결제하면 이어서 더해집니다.';$('until').hidden=false;}
      }).catch(function(){});
   }
