@@ -6,6 +6,7 @@
   var $=function(i){return document.getElementById(i);};
   var P30END=Date.UTC(2026,11,31,15);
   function p30(){var O=window.IGOFFER;return O&&O.on?O.price:IGPAY.plans['30'].amount;}
+  function pp(plan){var S=window.IGST;return S&&S.promoPrices&&S.promoPrices[plan]?S.promoPrices[plan]:(plan==='30'?p30():IGPAY.plans[plan].amount);}
   function fmt(t){var d=new Date(t);return d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일';}
   function won(n){return Number(n).toLocaleString('ko-KR')+'원';}
   function say(t,bad){var e=$('bmsg');e.textContent=t;e.className='bmsg'+(bad?' bad':'');}
@@ -48,9 +49,9 @@
     var A=window.IGAUTH,P=IGPAY;
     if(!P.WORKER){say('결제 서버를 준비하고 있습니다. 곧 열립니다.',1);return;}
     if(!A.user){say('먼저 로그인해 주세요.',1);return;}
-    if(plan==='30'&&Date.now()<P30END){
+    if(Date.now()<P30END){
       if(!window.IGST){say('결제 금액을 확인하는 중이에요. 잠시 뒤 한 번 더 눌러 주세요.');checkStatus();return;}
-      if(!(window.IGST.firstPrice>0)&&!window.IGP30ACK){window.IGP30ACK=1;say('오픈 프로모션 49,900원은 계정당 1번이라, 이 계정의 30일권은 79,000원으로 결제돼요. 계속하시려면 한 번 더 눌러 주세요.',1);return;}
+      if(!(window.IGST.firstPrice>0)&&!window.IGP30ACK){window.IGP30ACK=1;say('오픈 프로모션은 계정당 1번이라, 이 계정은 정상가로 결제돼요. 계속하시려면 한 번 더 눌러 주세요.',1);return;}
     }
     var uid=A.user.uid.replace(/[^A-Za-z0-9]/g,'').slice(0,8);
     var orderId='ig_'+plan+'_'+uid+'_'+Date.now();
@@ -59,8 +60,8 @@
     var tp=window.TossPayments(P.CLIENT_KEY);
     if(/IlgamApp/.test(navigator.userAgent))return;
     tp.payment({customerKey:A.user.uid}).requestPayment({
-      method:'CARD',amount:{currency:'KRW',value:plan==='30'?p30():P.plans[plan].amount},orderId:orderId,
-      orderName:P.plans[plan].name+(plan==='30'&&p30()<P.plans['30'].amount?' (오픈 프로모션)':''),customerEmail:A.user.email,
+      method:'CARD',amount:{currency:'KRW',value:pp(plan)},orderId:orderId,
+      orderName:P.plans[plan].name+(pp(plan)<P.plans[plan].amount?' (오픈 프로모션)':''),customerEmail:A.user.email,
       successUrl:location.origin+'/pay-result.html',failUrl:location.origin+'/pay-result.html'
     }).catch(function(e){say(e&&e.code==='USER_CANCEL'?'결제를 취소하셨습니다.':'결제창을 열지 못했습니다. 잠시 뒤 다시 시도해 주세요.',1);});
   }
