@@ -4,6 +4,7 @@
   window.IGPAY={WORKER:'https://ilgam-pay.newntguy.workers.dev',CLIENT_KEY:CLIENT_KEY,
     plans:{'30':{amount:79000,name:'일감 마스터 30일 이용권'},'90':{amount:209000,name:'일감 마스터 90일 이용권'},'180':{amount:379000,name:'일감 마스터 180일 이용권'},'365':{amount:690000,name:'일감 마스터 12개월(365일) 이용권'}}};
   var $=function(i){return document.getElementById(i);};
+  var P30END=Date.UTC(2026,11,31,15);
   function p30(){var O=window.IGOFFER;return O&&O.on?O.price:IGPAY.plans['30'].amount;}
   function fmt(t){var d=new Date(t);return d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일';}
   function won(n){return Number(n).toLocaleString('ko-KR')+'원';}
@@ -20,7 +21,7 @@
     var A=window.IGAUTH;if(!window.IGPAY.WORKER||!A.user)return;
     A.token().then(function(t){return fetch(IGPAY.WORKER+'/status',{headers:{Authorization:'Bearer '+t}});})
      .then(function(r){return r.json();}).then(function(d){
-       if(d.firstPrice>0){window.IGOFFER={on:true,price:d.firstPrice,list:d.listPrice};}
+       window.IGST=d;window.IGOFFER=d.firstPrice>0?{on:true,price:d.firstPrice,list:d.listPrice}:{on:false,price:0,list:d.listPrice};
        if(d.pro){$('until').textContent='일감 마스터 이용 중 · '+fmt(d.until)+'까지. 지금 결제하면 이어서 더해집니다.';$('until').hidden=false;}
      }).catch(function(){});
   }
@@ -45,6 +46,10 @@
     var A=window.IGAUTH,P=IGPAY;
     if(!P.WORKER){say('결제 서버를 준비하고 있습니다. 곧 열립니다.',1);return;}
     if(!A.user){say('먼저 로그인해 주세요.',1);return;}
+    if(plan==='30'&&Date.now()<P30END){
+      if(!window.IGST){say('결제 금액을 확인하는 중이에요. 잠시 뒤 한 번 더 눌러 주세요.');checkStatus();return;}
+      if(!(window.IGST.firstPrice>0)&&!window.IGP30ACK){window.IGP30ACK=1;say('오픈 프로모션 49,900원은 계정당 1번이라, 이 계정의 30일권은 79,000원으로 결제돼요. 계속하시려면 한 번 더 눌러 주세요.',1);return;}
+    }
     var uid=A.user.uid.replace(/[^A-Za-z0-9]/g,'').slice(0,8);
     var orderId='ig_'+plan+'_'+uid+'_'+Date.now();
     say('결제창을 여는 중입니다…');
@@ -52,7 +57,7 @@
     if(/IlgamApp/.test(navigator.userAgent))return;
     tp.payment({customerKey:A.user.uid}).requestPayment({
       method:'CARD',amount:{currency:'KRW',value:plan==='30'?p30():P.plans[plan].amount},orderId:orderId,
-      orderName:P.plans[plan].name,customerEmail:A.user.email,
+      orderName:P.plans[plan].name+(plan==='30'&&p30()<P.plans['30'].amount?' (오픈 프로모션)':''),customerEmail:A.user.email,
       successUrl:location.origin+'/pay-result.html',failUrl:location.origin+'/pay-result.html'
     }).catch(function(e){say(e&&e.code==='USER_CANCEL'?'결제를 취소하셨습니다.':'결제창을 열지 못했습니다. 잠시 뒤 다시 시도해 주세요.',1);});
   }
