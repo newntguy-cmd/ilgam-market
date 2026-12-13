@@ -8,7 +8,8 @@ const FREE_GIFT = 10;    // 가입 선물: 무료 회원이 대표 전화·주�
 const PLANS = { '30': { amount: 79000, days: 30 }, '90': { amount: 209000, days: 90 }, '180': { amount: 379000, days: 180 }, '365': { amount: 690000, days: 365 } };
 const PROMO_END = Date.UTC(2026, 11, 31, 15, 0, 0);   // 연말 혜택: 2026-12-31 23:59(한국시간)까지 12개월권 결제 시 30일 더
 const promoDays = (k) => (k === '365' && Date.now() < PROMO_END ? 30 : 0);
-const FIRST_30 = 49900;   // 오픈 프로모션: 2026-12-31(한국시간)까지 결제하는 30일 이용권, 계정당 1회 49,900원
+const FIRST_30 = 49900;   // 오픈 프로모션: 2026-12-31(한국시간)까지 결제분, 계정당 1회 (30일 49,900원 기준 비례)
+const PROMO_PLANS = { '30': 49900, '90': 129900, '180': 239000, '365': 399000 };
 const P30_PAY_END = Date.UTC(2026, 11, 31, 15, 0, 0);   // 이 시각 전 결제분까지
 const ORIGINS = ['https://ilgammarket.co.kr', 'https://www.ilgammarket.co.kr', 'http://localhost:8077', 'capacitor://localhost', 'https://localhost'];
 
@@ -67,7 +68,7 @@ async function status(env, uid) {
   const until = v ? Number(v) : 0;
   const first = await isFirst(env, uid, v);
   const ok = await p30ok(env, uid);
-  return { pro: until > Date.now(), until, first, firstPrice: ok ? FIRST_30 : 0, listPrice: PLANS['30'].amount };
+  return { pro: until > Date.now(), until, first, firstPrice: ok ? FIRST_30 : 0, listPrice: PLANS['30'].amount, promoPrices: ok ? PROMO_PLANS : null };
 }
 
 // ---- D1: 계정 상태·연락처 -------------------------------------------------
@@ -395,13 +396,13 @@ export default {
       const plan = PLANS[m[1]];
       // 허용 금액: 정상가, 그리고 오픈 프로모션(12월 결제분, 계정당 1회) 30일권 49,900원 — 같은 주문을 다시 확인할 때도 인정
       const okAmounts = [plan.amount];
-      if (m[1] === '30' && amount === FIRST_30 && FIRST_30 > 0 && Date.now() < P30_PAY_END + 30 * 60000) { const f = await env.PRO.get('p30:' + me.uid); if (f === null || f === orderId) okAmounts.push(FIRST_30); }
+      if (PROMO_PLANS[m[1]] && amount === PROMO_PLANS[m[1]] && Date.now() < P30_PAY_END + 30 * 60000) { const f = await env.PRO.get('p30:' + me.uid); if (f === null || f === orderId) okAmounts.push(PROMO_PLANS[m[1]]); }
       if (!okAmounts.includes(amount) || m[2] !== me.uid.slice(0, 8))
         return J(req, { ok: false, message: '주문 금액이나 계정이 맞지 않습니다.' }, 400);
       const prev = await env.PRO.get('order:' + orderId);
       if (prev) { let o = {}; try { o = JSON.parse(prev); } catch (e) {} return J(req, { ok: true, again: true, receipt: o.receipt || '', ...(await status(env, me.uid)) }); }
 
-      const usesP30 = m[1] === '30' && amount === FIRST_30;
+      const usesP30 = !!PROMO_PLANS[m[1]] && amount === PROMO_PLANS[m[1]] && amount !== plan.amount;
       if (usesP30) await env.PRO.put('p30:' + me.uid, orderId);
       const r = await fetch('https://api.tosspayments.com/v1/payments/confirm', {
         method: 'POST',
