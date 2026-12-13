@@ -320,7 +320,7 @@
     row('연락처', '불러오는 중…');
     getContacts([biz], true).then(function () { paintContact(box, biz); }, function () { box.textContent = ''; row('연락처', '불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'); });
   }
-  function payBtn() { var p = el('button', 'jn pay', '결제하기'); p.type = 'button'; p.addEventListener('click', function () { location.href = 'pro.html#buy'; }); return p; }
+  function payBtn(pro) { var p = el('button', 'jn pay', pro ? '기간 연장' : '결제하기'); p.type = 'button'; p.addEventListener('click', function () { location.href = 'pro.html#buy'; }); return p; }
   // 메뉴가 화면 밖으로 잘리지 않게: 버튼이 화면 왼쪽(폰)이면 왼쪽 맞춤, 오른쪽(PC)이면 오른쪽 맞춤
   function accFit(m) {
     var bx = m.parentNode.getBoundingClientRect(), vw = document.documentElement.clientWidth;
@@ -340,7 +340,7 @@
     var fc = $('fcta'); if (fc) { fc.hidden = !!(A && A.user); if (!fc.getAttribute('data-b')) { fc.setAttribute('data-b', '1'); $('fctab').addEventListener('click', function () { openLogin('signup'); }); } }
     if (!A || !A.user) {
       var cached = false; try { cached = !!localStorage.getItem('ig_me'); } catch (e) {}
-      if (cached && !(window.igKnown && window.igKnown())) { var cp = null; try { cp = (JSON.parse(localStorage.getItem('ig_me')) || {}).tier !== 'pro'; } catch (e) {} if (cp) box.appendChild(payBtn()); var bc = el('button', null, '내 계정 ▾'); bc.type = 'button'; box.appendChild(bc); return; }
+      if (cached && !(window.igKnown && window.igKnown())) { var cp = null; try { cp = (JSON.parse(localStorage.getItem('ig_me')) || {}).tier !== 'pro'; } catch (e) {} if (cp !== null) box.appendChild(payBtn(cp === false)); var bc = el('button', null, '내 계정 ▾'); bc.type = 'button'; box.appendChild(bc); return; }
       var b0 = el('button', 'jn', '가입하기'); b0.type = 'button'; b0.addEventListener('click', function () { openLogin('signup'); }); box.appendChild(b0); var b = el('button', null, '로그인'); b.type = 'button'; b.addEventListener('click', function () { openLogin(); }); box.appendChild(b); return;
     }
     var b2 = el('button', null, '내 계정 ▾'); b2.type = 'button'; b2.setAttribute('aria-haspopup', 'true');
@@ -358,7 +358,7 @@
     b2.setAttribute('aria-expanded', 'false'); b2.addEventListener('click', function (e) { e.stopPropagation(); m.hidden = !m.hidden; b2.setAttribute('aria-expanded', m.hidden ? 'false' : 'true'); if (!m.hidden) accFit(m); });
     var tk = ME ? ME.tier : null; if (!tk) { try { tk = (JSON.parse(localStorage.getItem('ig_me')) || {}).tier || null; } catch (e) {} }
     if (!tk && MEDONE) tk = 'free'; // 등급 확인이 끝났는데 알 수 없으면 결제 전 손님으로 봅니다
-    if (tk && tk !== 'pro') box.appendChild(payBtn()); // 등급을 알기 전에는 결제하기를 띄웠다 지우지 않습니다
+    if (tk) box.appendChild(payBtn(tk === 'pro')); // 등급을 알기 전에는 결제하기를 띄웠다 지우지 않습니다
     box.appendChild(b2); box.appendChild(m);
   }
   try { renderAcc(); } catch (e) {} // 로그인 확인 전에도 자리를 먼저 채워 둬서, 나중에 나타나며 깜빡이지 않게 함

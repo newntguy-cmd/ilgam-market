@@ -28,11 +28,9 @@
   function build(user) {
     var me = ME || cached() || {};
     box.textContent = '';
-    if (me.tier !== 'pro') {
-      var pay = el('button', 'jn pay', '결제하기'); pay.type = 'button'; pay.id = 'tjn';
-      pay.addEventListener('click', function () { location.href = '/pro.html#buy'; });
-      box.appendChild(pay);
-    }
+    var pay = el('button', 'jn pay', me.tier === 'pro' ? '기간 연장' : '결제하기'); pay.type = 'button'; pay.id = 'tjn';
+    pay.addEventListener('click', function () { location.href = '/pro.html#buy'; });
+    box.appendChild(pay);
     var b = el('button', null, '내 계정 ▾'); b.type = 'button'; b.id = 'tme'; b.setAttribute('aria-haspopup', 'true');
     var m = el('div', 'menu'); m.hidden = true;
     m.appendChild(el('div', 'em', user.email || ''));
