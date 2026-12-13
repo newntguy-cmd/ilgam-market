@@ -46,7 +46,7 @@ if __name__ == "__main__":
     live = os.environ.get("SEND") in ("1", "2"); dry = os.environ.get("SEND") == "2"
     targets = []
     if live:
-        r = urllib.request.Request(WORKER + "/admin/mkt", headers={"X-Admin": os.environ["ADMIN_SECRET"].strip(), "Origin": SITE})
+        r = urllib.request.Request(WORKER + "/admin/mkt", headers={"X-Admin": os.environ["ADMIN_SECRET"].strip(), "User-Agent": "ilgam-market-bot/1.0"})
         ms = json.loads(urllib.request.urlopen(r, timeout=30).read())["members"]
         nowms = now.timestamp() * 1000
         targets = [(m["email"], m["name"]) for m in ms if not own(m["email"]) and not m["p30"] and m["until"] < nowms]
