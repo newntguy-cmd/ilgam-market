@@ -17,7 +17,7 @@ def subject(nm):
 def body(nm):
     who = f"{html.escape(nm)}님" if nm else "가입해 주신 분께"
     step = lambda n, t, d: (f'<tr><td style="padding:8px 20px"><table role="presentation" style="border-collapse:collapse"><tr>'
-                            f'<td width="30" height="30" style="width:30px;min-width:30px;max-width:30px;height:30px;line-height:30px;padding:0;border-radius:15px;background:#1f3a2e;color:#ffe08f;font-weight:800;font-size:15px;text-align:center;vertical-align:middle">{n}</td>'
+                            f'<td style="width:30px;vertical-align:middle;padding:0"><div style="width:30px;height:30px;line-height:30px;border-radius:15px;background:#1f3a2e;color:#ffe08f;font-weight:800;font-size:15px;text-align:center">{n}</div></td>'
                             f'<td style="padding-left:12px"><div style="font-size:16px;font-weight:700;color:#1f3a2e">{t}</div><div style="font-size:14px;color:#5d6670;margin-top:2px">{d}</div></td></tr></table></td></tr>')
     return f"""<div style="background:#eef0f3;padding:24px 12px;font-family:'Malgun Gothic',Apple SD Gothic Neo,sans-serif;word-break:keep-all">
 <table role="presentation" width="100%" style="max-width:560px;margin:0 auto;background:#fff;border-radius:6px;overflow:hidden;border-collapse:collapse">
