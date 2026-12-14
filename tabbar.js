@@ -1,5 +1,57 @@
 /* 일감마켓 앱(구글 플레이) 안에서는 구글 결제 정책상 결제·요금 안내를 숨김: 결제는 웹사이트에서 */
 try{if(/IlgamApp/.test(navigator.userAgent))document.documentElement.classList.add('inapp');}catch(e){}
+/* 가입 전에는 지역·업체·발주처·입찰공고 페이지의 목록을 흐리게 가리고, 누르면 가입 창으로 갑니다.
+   이 파일은 본문보다 먼저 읽히므로 가린 상태로 처음부터 그려져 깜빡임이 없습니다. */
+(function () {
+  var HOME = location.pathname === '/' || location.pathname === '/index.html';
+  if (!HOME && !/^\/(a|b|c|o)\//.test(location.pathname)) return;
+  var H = document.documentElement;
+  function mem() { try { return !!localStorage.getItem('ig_me'); } catch (e) { return false; } }
+  var st = document.createElement('style');
+  st.textContent =
+    'html.iggate main table{filter:blur(6px);-webkit-user-select:none;user-select:none;cursor:pointer}' +
+    'html.iggate main table *{pointer-events:none}' +
+    'html.iggate #board .row,html.iggate #board .crow{filter:blur(6px);-webkit-user-select:none;user-select:none;cursor:pointer}' +
+    'html.iggate #board .row *,html.iggate #board .crow *{pointer-events:none}' +
+    '.iggw{position:relative}' +
+    '.iggt{display:none}' +
+    'html.iggate .iggt{display:block;position:sticky;top:34vh;height:0;z-index:6}' +
+    '.iggt>button{position:absolute;left:50%;top:18px;transform:translateX(-50%);width:min(440px,88vw);padding:26px 24px 22px;border:0;border-radius:18px;background:#2d3134;color:#fff;box-shadow:0 18px 44px rgba(20,24,28,.32);cursor:pointer;font:inherit;text-align:center}' +
+    '.iggt b{display:block;font-size:22px;font-weight:800;line-height:1.35;word-break:keep-all}' +
+    '.iggt span{display:block;margin-top:8px;font-size:16px;color:#d9d3c7;line-height:1.5;word-break:keep-all}' +
+    '.iggt i{display:inline-block;margin-top:16px;padding:13px 34px;border-radius:12px;background:#e6c883;color:#2d3134;font-style:normal;font-size:18px;font-weight:800}' +
+    'html.iggate .iggt.sm{position:absolute;inset:0;height:auto;display:flex;align-items:center;justify-content:center}' +
+    '.iggt.sm>button{position:static;transform:none;display:flex;align-items:center;justify-content:center;gap:16px;width:auto;max-width:94%;padding:12px 14px 12px 22px}' +
+    '.iggt.sm b{font-size:18px}.iggt.sm span{display:none}.iggt.sm i{margin-top:0;padding:10px 22px;font-size:16px;white-space:nowrap}';
+  (document.head || H).appendChild(st);
+  if (mem()) return;
+  H.classList.add('iggate');
+  function join() {
+    if (window.parent !== window) { try { parent.postMessage({ ig: 'join' }, location.origin); return; } catch (e) {} }
+    var hj = HOME && document.getElementById('hjoin'); if (hj) { hj.click(); return; }
+    location.href = '/?join=1';
+  }
+  document.addEventListener('click', function (e) {
+    if (!H.classList.contains('iggate')) return;
+    var t = e.target && e.target.closest && e.target.closest('main table, .iggt, #board .row, #board .crow');
+    if (t) { e.preventDefault(); e.stopPropagation(); join(); }
+  }, true);
+  function wrap() {
+    if (HOME || !H.classList.contains('iggate')) return;
+    var ts = document.querySelectorAll('main table');
+    for (var i = 0; i < ts.length; i++) {
+      var tb = ts[i]; if (tb.parentNode.classList.contains('iggw')) continue;
+      var w = document.createElement('div'); w.className = 'iggw';
+      tb.parentNode.insertBefore(w, tb);
+      var g = document.createElement('div'); g.className = tb.offsetHeight < 300 ? 'iggt sm' : 'iggt';
+      g.innerHTML = '<button type="button"><b>가입하면 전부 보여요</b><span>현장명·발주처·낙찰 금액·낙찰 업체까지</span><i>가입하기</i></button>';
+      w.appendChild(g); w.appendChild(tb);
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wrap); else wrap();
+  /* 로그인 정보가 뒤늦게 확인되면 바로 풀어 줍니다 */
+  var n = 0, tm = setInterval(function () { if (mem()) { H.classList.remove('iggate'); clearInterval(tm); } else if (++n > 40) clearInterval(tm); }, 500);
+})();
 /* 폰 화면 하단 고정 메뉴: 모든 페이지에서 같은 자리·같은 크기로 보입니다. 데스크톱 상단 메뉴는 그대로입니다. */
 (function () {
   if (!window.matchMedia || !matchMedia('(max-width:760px)').matches) return;

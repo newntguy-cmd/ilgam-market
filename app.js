@@ -124,7 +124,7 @@
   var joinShown = false;
   (function () { var j = document.getElementById('hjoin'); if (!j) return; j.addEventListener('click', function () { openLogin('signup'); }); var it = document.getElementById('intro'), ij = document.getElementById('introjoin'); if (ij) ij.addEventListener('click', function () { openLogin('signup'); }); function sync() { var m = !!(window.IGAUTH && window.IGAUTH.user); j.hidden = m; if (it) it.hidden = m; } window.addEventListener('ig-auth', sync); sync(); })();
   window.addEventListener('ig-auth', function () {
-    if (window.IGAUTH.user) loadMe(); else { try { localStorage.removeItem('ig_me'); } catch (e) {} ME = null; CT = {}; CTLOCK = {}; CTNONE = {}; paintTier(); }
+    if (window.IGAUTH.user) loadMe(); else { try { localStorage.removeItem('ig_me'); } catch (e) {} document.documentElement.classList.add('iggate'); ME = null; CT = {}; CTLOCK = {}; CTNONE = {}; paintTier(); }
     render(); if (window.IGAUTH.user && S.items.length) cloudSync();
     if (!window.IGAUTH.user && !joinShown && /[?&]join=1/.test(location.search)) { joinShown = true; openLogin('signup'); }
   });
@@ -242,7 +242,7 @@
   function loadMe() {
     if (!MEDONE) setTimeout(function () { if (!MEDONE) { MEDONE = true; renderAcc(); } }, 4000); // 서버가 늦어도 새로 온 분께는 결제하기를 보여 줍니다
     var rq = ''; try { var rf = localStorage.getItem('ig_ref'); if (rf) rq = '?r=' + encodeURIComponent(rf); } catch (e) {}
-    return srv('/me' + rq).then(function (r) { MEDONE = true; ME = r && r.ok ? r : null; if (ME && typeof askProfile === 'function') setTimeout(askProfile, 300); if (ME && ME.refRes && window.igRefDone) window.igRefDone(ME); try { if (ME) localStorage.setItem('ig_me', JSON.stringify(ME)); else localStorage.removeItem('ig_me'); } catch (e) {} paintTier(); renderAcc(); return ME; }, function () { MEDONE = true; ME = null; paintTier(); renderAcc(); return null; });
+    return srv('/me' + rq).then(function (r) { MEDONE = true; ME = r && r.ok ? r : null; if (ME && typeof askProfile === 'function') setTimeout(askProfile, 300); if (ME && ME.refRes && window.igRefDone) window.igRefDone(ME); try { if (ME) localStorage.setItem('ig_me', JSON.stringify(ME)); else localStorage.removeItem('ig_me'); } catch (e) {} document.documentElement.classList.toggle('iggate', !ME); paintTier(); renderAcc(); return ME; }, function () { MEDONE = true; ME = null; paintTier(); renderAcc(); return null; });
   }
   // 업체 번호를 요청합니다. 무료 회원에게는 서버가 번호를 내주지 않고 잠금으로 돌려줍니다.
   function getContacts(bizs, open) {
@@ -585,6 +585,7 @@
       var s = el('span', null, t); if (i === 3) s.style.textAlign = 'right'; hd.appendChild(s);
     });
     board.appendChild(hd);
+    if (document.documentElement.classList.contains('iggate')) { var gk = el('div', 'iggt'); gk.innerHTML = '<button type="button"><b>가입하면 전부 보여요</b><span>현장명·발주처·낙찰 금액·낙찰 업체까지</span><i>가입하기</i></button>'; board.appendChild(gk); }
     var cap = (GATE.on && isGuest()) ? Math.min(S.shown, GATE.guestList) : S.shown;
     list.slice(0, cap).forEach(function (r, ri) {
       var row = el('div', 'row');
@@ -764,6 +765,7 @@
     var hd = el('div', 'chd');
     ['업체명', '주요 지역', '낙찰 건수', '낙찰 합계'].forEach(function (t, i) { var s = el('span', null, t); if (i === 3) s.style.textAlign = 'right'; hd.appendChild(s); });
     board.appendChild(hd);
+    if (!wl && document.documentElement.classList.contains('iggate')) { var gk = el('div', 'iggt'); gk.innerHTML = '<button type="button"><b>가입하면 전부 보여요</b><span>현장명·발주처·낙찰 금액·낙찰 업체까지</span><i>가입하기</i></button>'; board.appendChild(gk); }
     arr.slice(0, S.shown).forEach(function (c) {
       var wrap = el('div', 'cwrap');
       var row = el('button', 'crow'); row.type = 'button';
