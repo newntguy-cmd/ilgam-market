@@ -48,7 +48,7 @@
     + '#igcs .h{display:flex;align-items:center;justify-content:space-between;padding:22px 26px 6px}#igcs h2{margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em}'
     + '#igcs .x{width:40px;height:40px;border:0;border-radius:50%;background:#efe9da;color:#2d3134;font-size:22px;cursor:pointer}'
     + '#igcs .b{padding:8px 26px 26px}#igcs .ct{margin:10px 0 18px;padding:18px 20px;border-radius:14px;background:radial-gradient(120% 90% at 90% -20%,rgba(201,164,92,.34),transparent 55%),linear-gradient(165deg,#464b51,#3b3f44 72%);color:#fff;box-shadow:0 14px 30px rgba(42,45,48,.28),inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(201,164,92,.25)}'
-    + '#igcs .ct b{display:block;font-size:15px;color:#e6c883;margin-bottom:8px}#igcs .ct a{display:block;color:#fff;font-size:20px;font-weight:800;text-decoration:none;margin-top:4px;word-break:break-all}'
+    + '#igcs .ct b{display:block;font-size:15px;color:#e6c883;margin-bottom:8px}#igcs .ct a{display:block;color:#fff;font-size:20px;font-weight:800;text-decoration:none;margin-top:4px;word-break:break-all}#igcs .ct a.tt{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;padding:13px 16px;border-radius:12px;background:#03c75a;color:#fff;font-size:18px}#igcs .ct a.tt:hover{background:#02b351}'
     + '#igcs details{border-bottom:1px solid #e6dcc4}#igcs summary{padding:15px 2px;font-size:18px;font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px}#igcs summary::-webkit-details-marker{display:none}'
     + '#igcs summary::after{content:"+";color:#8a6a28;font-size:22px;line-height:1}#igcs details[open] summary::after{content:"−"}'
     + '#igcs details p{margin:0 0 16px;font-size:17px;line-height:1.7;color:#3b3f44}#igcs details a{color:#8a6a28;font-weight:700}'
@@ -65,7 +65,7 @@
     box = document.getElementById('igcs'); if (!box) { box = document.createElement('div'); box.id = 'igcs'; box.hidden = true; }
     var f = FAQ.map(function (q) { return '<details><summary>' + q[0] + '</summary><p>' + q[1] + '</p></details>'; }).join('');
     box.innerHTML = '<div class="p" role="dialog" aria-modal="true" aria-labelledby="igcst"><div class="h"><h2 id="igcst">고객센터</h2><button type="button" class="x" aria-label="닫기">×</button></div>'
-      + '<div class="b"><div class="ct"><b>문의</b><a href="mailto:help@ilgammarket.co.kr">help@ilgammarket.co.kr</a><a href="tel:07080648210">070-8064-8210</a></div>'
+      + '<div class="b"><div class="ct"><b>문의</b><a href="mailto:help@ilgammarket.co.kr">help@ilgammarket.co.kr</a><a href="tel:07080648210">070-8064-8210</a><a class="tt" href="https://talk.naver.com/profile/wctcpm9" target="_blank" rel="noopener" onclick="var w=window.open(this.href,\'igtalk\',\'width=440,height=700\');if(w){event.preventDefault()}">네이버 톡톡으로 문의</a></div>'
       + f + '<p class="n">일감마켓은 거래 당사자가 아니며, 이용자 간 거래에서 생긴 분쟁에 책임을 지지 않습니다.</p></div></div>';
     if (!box.parentNode) document.body.appendChild(box);
     box.addEventListener('click', function (e) { if (e.target === box || e.target.className === 'x') close(); });
