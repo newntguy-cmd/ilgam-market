@@ -21,12 +21,46 @@ if not SECRET:
 
 d = json.load(open(os.path.join(ROOT, "data", "public.json"), encoding="utf-8"))
 corp = d.get("corp") or {}
+import re
+
+
 def _ok(v):
     v = (v or "").strip()
     return "" if "*" in v else v   # 출처에서 가려진(***) 값은 손님에게 보여 주지 않습니다
 
 
-rows = [[b, _ok(c.get("t")), _ok(c.get("a"))] for b, c in sorted(corp.items()) if len(b) == 10 and b.isdigit()]
+AREA = ("02", "031", "032", "033", "041", "042", "043", "044", "051", "052", "053", "054", "055", "061", "062", "063", "064", "070")
+
+
+def tel(v):
+    """번호 형식을 바로잡고, 틀린 번호(000-000-0000 등)는 아예 보여 주지 않습니다."""
+    v = _ok(v)
+    d = re.sub(r"\D", "", v)
+    if not d or len(set(d)) == 1:
+        return ""
+    if re.fullmatch(r"1[5-9]\d{6}", d):                      # 대표번호 1588-0000
+        return d[:4] + "-" + d[4:]
+    if re.fullmatch(r"050\d{8,9}", d):                       # 안심번호 0505-000-0000
+        return d[:4] + "-" + d[4:-4] + "-" + d[-4:]
+    if d.startswith("02") and len(d) in (9, 10):
+        return "02-" + d[2:-4] + "-" + d[-4:]
+    if d[:3] in AREA and len(d) in (10, 11):
+        return d[:3] + "-" + d[3:-4] + "-" + d[-4:]
+    if re.fullmatch(r"01[016789]\d{7,8}", d):
+        return d[:3] + "-" + d[3:-4] + "-" + d[-4:]
+    return ""                                                  # 지역번호가 없는 번호는 틀린 번호로 봅니다
+
+
+def addr(v):
+    """출처 주소의 군더더기(빈 괄호, 번지 뒤 -0)를 걷어 냅니다."""
+    v = _ok(v)
+    v = re.sub(r"\s*\(\s*\)\s*", " ", v)
+    v = re.sub(r"(\d)-0(?=\s|\(|,|$)", r"\1", v)
+    v = re.sub(r"\s+,", ",", v)
+    return re.sub(r"\s+", " ", v).strip()
+
+
+rows = [[b, tel(c.get("t")), addr(c.get("a"))] for b, c in sorted(corp.items()) if len(b) == 10 and b.isdigit()]
 rows = [r for r in rows if r[1] or r[2]]
 print(f"올릴 연락처 {len(rows)}건")
 
