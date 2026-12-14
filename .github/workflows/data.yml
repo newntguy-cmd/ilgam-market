@@ -27,12 +27,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Fetch public data
+        env:
+          BIDS_TOKEN: ${{ secrets.BIDS_TOKEN }}
         run: |
-          curl -fsSL https://raw.githubusercontent.com/newntguy-cmd/remarket-bids/main/docs/public.json -o /tmp/p.json
+          # 원본 저장소(remarket-bids)는 비공개라 토큰으로 가져옵니다. 토큰이 없으면 예전 공개 주소로 시도합니다.
+          get() { if [ -n "$BIDS_TOKEN" ]; then curl -fsSL -H "Authorization: Bearer $BIDS_TOKEN" -H "Accept: application/vnd.github.raw" "https://api.github.com/repos/newntguy-cmd/remarket-bids/contents/docs/$1" -o "$2"; else curl -fsSL "https://raw.githubusercontent.com/newntguy-cmd/remarket-bids/main/docs/$1" -o "$2"; fi; }
+          get public.json /tmp/p.json
           python3 -c "import json;d=json.load(open('/tmp/p.json'));assert d.get('items') is not None"
           cp /tmp/p.json data/public.json
-          curl -fsSL https://raw.githubusercontent.com/newntguy-cmd/remarket-bids/main/docs/bids.json -o /tmp/b.json && python3 -c "import json;d=json.load(open('/tmp/b.json'));assert d.get('items') is not None" && cp /tmp/b.json data/bids.json || echo '입찰공고 파일 없음(건너뜀)'
-          curl -fsSL https://raw.githubusercontent.com/newntguy-cmd/remarket-bids/main/docs/bidfiles.json -o /tmp/bf.json && python3 tools/split_bidfiles.py /tmp/bf.json || echo '첨부 문서 없음(건너뜀)'
+          get bids.json /tmp/b.json && python3 -c "import json;d=json.load(open('/tmp/b.json'));assert d.get('items') is not None" && cp /tmp/b.json data/bids.json || echo '입찰공고 파일 없음(건너뜀)'
+          get bidfiles.json /tmp/bf.json && python3 tools/split_bidfiles.py /tmp/bf.json || echo '첨부 문서 없음(건너뜀)'
       - name: 연락처를 서버(D1)에 올리기
         env:
           ADMIN_SECRET: ${{ secrets.ADMIN_SECRET }}
