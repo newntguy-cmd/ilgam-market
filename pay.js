@@ -75,7 +75,7 @@
   document.addEventListener('DOMContentLoaded',function(){
     if(!$('b30'))return;
     $('b30').onclick=function(){buy('30');};$('b90').onclick=function(){buy('90');};$('b180').onclick=function(){buy('180');};$('b365').onclick=function(){buy('365');};
-    $('lg').onclick=function(){auth('login');};$('su').onclick=function(){auth('signup');};
+    $('lg').onclick=function(){auth('login');};$('su').onclick=function(){location.href='/?join=1';};
     $('lo').onclick=function(){window.IGAUTH.logout();};
     render();
   });

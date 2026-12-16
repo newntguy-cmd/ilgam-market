@@ -28,7 +28,8 @@ try{if(/IlgamApp/.test(navigator.userAgent))document.documentElement.classList.a
   H.classList.add('iggate');
   function join() {
     if (window.parent !== window) { try { parent.postMessage({ ig: 'join' }, location.origin); return; } catch (e) {} }
-    var hj = HOME && document.getElementById('hjoin'); if (hj) { hj.click(); return; }
+    if (window.IGAUTH && window.IGAUTH.user) { H.classList.remove('iggate'); return; }
+    var hj = HOME && document.getElementById('hjoin'); if (hj && hj.offsetParent) { hj.click(); return; }
     location.href = '/?join=1';
   }
   document.addEventListener('click', function (e) {
