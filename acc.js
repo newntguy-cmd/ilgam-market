@@ -66,7 +66,7 @@
       return fetch(API + '/me?d=' + encodeURIComponent((function(){try{var d=localStorage.getItem('ig_dev');if(!d||d.length<16){d=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():(Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));localStorage.setItem('ig_dev',d)}return d}catch(e){return ''}})()) + rq, { headers: { 'Authorization': 'Bearer ' + tk } }).then(function (r) { return r.json(); });
     }).then(function (r) {
       if (!r || !r.ok) return;
-      ME = r; try { localStorage.setItem('ig_me', JSON.stringify(r)); } catch (e) {} document.documentElement.classList.remove('iggate');
+      ME = r; try { localStorage.setItem('ig_me', JSON.stringify(r)); } catch (e) {} if (!(window.IGAUTH && window.IGAUTH.user && window.IGAUTH.user.nv)) document.documentElement.classList.remove('iggate');
       if (r.refRes && window.igRefDone) window.igRefDone(r);
       var open = menu && !menu.hidden; build(A.user); if (open && menu) { menu.hidden = false; var t2 = document.getElementById('tme'); if (t2) t2.setAttribute('aria-expanded', 'true'); }
     }, function () {});

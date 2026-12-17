@@ -242,7 +242,7 @@
   function loadMe() {
     if (!MEDONE) setTimeout(function () { if (!MEDONE) { MEDONE = true; renderAcc(); } }, 4000); // 서버가 늦어도 새로 온 분께는 결제하기를 보여 줍니다
     var rq = ''; try { var rf = localStorage.getItem('ig_ref'); if (rf) rq = '?r=' + encodeURIComponent(rf); } catch (e) {}
-    return srv('/me' + rq).then(function (r) { MEDONE = true; ME = r && r.ok ? r : null; if (ME && typeof askProfile === 'function') setTimeout(askProfile, 300); if (ME && ME.refRes && window.igRefDone) window.igRefDone(ME); try { if (ME) localStorage.setItem('ig_me', JSON.stringify(ME)); else localStorage.removeItem('ig_me'); } catch (e) {} document.documentElement.classList.toggle('iggate', !ME); paintTier(); renderAcc(); return ME; }, function () { MEDONE = true; ME = null; paintTier(); renderAcc(); return null; });
+    return srv('/me' + rq).then(function (r) { MEDONE = true; ME = r && r.ok ? r : null; if (ME && typeof askProfile === 'function') setTimeout(askProfile, 300); if (ME && ME.refRes && window.igRefDone) window.igRefDone(ME); try { if (ME) localStorage.setItem('ig_me', JSON.stringify(ME)); else localStorage.removeItem('ig_me'); } catch (e) {} document.documentElement.classList.toggle('iggate', !ME || !!(window.IGAUTH && window.IGAUTH.user && window.IGAUTH.user.nv)); paintTier(); renderAcc(); return ME; }, function () { MEDONE = true; ME = null; paintTier(); renderAcc(); return null; });
   }
   // 업체 번호를 요청합니다. 무료 회원에게는 서버가 번호를 내주지 않고 잠금으로 돌려줍니다.
   function getContacts(bizs, open) {

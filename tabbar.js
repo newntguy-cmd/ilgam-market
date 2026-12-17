@@ -6,7 +6,8 @@ try{if(/IlgamApp/.test(navigator.userAgent))document.documentElement.classList.a
   var HOME = location.pathname === '/' || location.pathname === '/index.html';
   if (!HOME && !/^\/(a|b|c|o)\//.test(location.pathname)) return;
   var H = document.documentElement;
-  function mem() { try { return !!localStorage.getItem('ig_me'); } catch (e) { return false; } }
+  function mem() { try { return !!localStorage.getItem('ig_me') && !localStorage.getItem('ig_nv'); } catch (e) { return false; } }
+  function nv() { return !!(window.IGAUTH && window.IGAUTH.user && window.IGAUTH.user.nv); }
   var st = document.createElement('style');
   st.textContent =
     'html.iggate main table{filter:blur(6px);-webkit-user-select:none;user-select:none;cursor:pointer}' +
@@ -26,8 +27,13 @@ try{if(/IlgamApp/.test(navigator.userAgent))document.documentElement.classList.a
   (document.head || H).appendChild(st);
   if (mem()) return;
   H.classList.add('iggate');
+  function alertNv(m) { var b = document.querySelectorAll('.iggt span'); for (var i = 0; i < b.length; i++) b[i].textContent = m; }
+  function paintNv() { if (!nv()) return; var c = document.querySelectorAll('.iggt'); for (var i = 0; i < c.length; i++) { c[i].querySelector('b').textContent = '메일 인증만 남았어요'; c[i].querySelector('span').textContent = '가입하신 메일함에서 인증 링크를 누르면 바로 열려요'; c[i].querySelector('i').textContent = '인증 메일 다시 받기'; } }
+  window.addEventListener('ig-auth', function () { if (nv()) { H.classList.add('iggate'); paintNv(); } });
+  setInterval(paintNv, 1500);
   function join() {
     if (window.parent !== window) { try { parent.postMessage({ ig: 'join' }, location.origin); return; } catch (e) {} }
+    if (nv()) { var A = window.IGAUTH; A.recheck().then(function (ok) { if (ok) { location.reload(); return; } A.resend().then(function () { alertNv('인증 메일을 다시 보냈습니다. 메일함(스팸함 포함)에서 링크를 눌러 주세요.'); }, function (e) { alertNv(e.message); }); }); return; }
     if (window.IGAUTH && window.IGAUTH.user) { H.classList.remove('iggate'); return; }
     var hj = HOME && document.getElementById('hjoin'); if (hj && hj.offsetParent) { hj.click(); return; }
     location.href = '/?join=1';

@@ -1,6 +1,6 @@
 // 일감마켓 로그인·관심 업체 동기화 (장터와 같은 계정을 씁니다)
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,sendPasswordResetEmail}
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,sendPasswordResetEmail,sendEmailVerification}
   from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import {getFirestore,doc,getDoc,setDoc,serverTimestamp}
   from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
@@ -14,6 +14,11 @@ const app=initializeApp({
   appId:"1:162560625771:web:0d355af8bff1fecde3352e"
 });
 const auth=getAuth(app), db=getFirestore(app);
+auth.languageCode='ko';
+// 2026-12-18부터 가입한 계정은 메일 인증을 마쳐야 자료가 열립니다(그 전 회원은 그대로).
+const NV_FROM=Date.UTC(2026,11,17,15,0,0);
+function needV(u){return !!u&&!u.emailVerified&&Date.parse(u.metadata&&u.metadata.creationTime||0)>=NV_FROM;}
+const VURL={url:'https://ilgammarket.co.kr/?verified=1'};
 
 function msg(e){
   const c=(e&&e.code)||'';
@@ -28,7 +33,9 @@ function msg(e){
 const api={
   user:null, ready:false,
   async login(em,pw){try{await signInWithEmailAndPassword(auth,em,pw);}catch(e){throw new Error(msg(e));}},
-  async signup(em,pw){try{await createUserWithEmailAndPassword(auth,em,pw);}catch(e){throw new Error(msg(e));}},
+  async signup(em,pw){try{const c=await createUserWithEmailAndPassword(auth,em,pw);try{await sendEmailVerification(c.user,VURL);}catch(e){}}catch(e){throw new Error(msg(e));}},
+  async resend(){const u=auth.currentUser;if(!u)return;try{await sendEmailVerification(u,VURL);}catch(e){throw new Error(msg(e));}},
+  async recheck(){const u=auth.currentUser;if(!u)return false;await u.reload();return !needV(auth.currentUser);},
   async reset(em){try{await sendPasswordResetEmail(auth,em);}catch(e){throw new Error(msg(e));}},
   async logout(){await signOut(auth);},
   async token(){return auth.currentUser?auth.currentUser.getIdToken():null;},
@@ -48,7 +55,11 @@ const api={
   }
 };
 window.IGAUTH=api;
-onAuthStateChanged(auth,u=>{
-  api.user=u?{uid:u.uid,email:u.email}:null; api.ready=true;
+onAuthStateChanged(auth,async u=>{
+  if(needV(u)){try{await u.reload();u=auth.currentUser;}catch(e){}}
+  const nv=needV(u);
+  try{if(nv)localStorage.setItem('ig_nv','1');else localStorage.removeItem('ig_nv');}catch(e){}
+  if(nv)document.documentElement.classList.add('iggate');
+  api.user=u?{uid:u.uid,email:u.email,nv:nv}:null; api.ready=true;
   window.dispatchEvent(new CustomEvent('ig-auth'));
 });
