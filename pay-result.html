@@ -28,6 +28,7 @@
       +(!ok?'<p class="fine">카드사 거절은 한도, 해외·온라인 결제 차단, 카드 본인 인증 문제일 때가 많아요. 다른 카드로 다시 결제하거나 카드사에 문의해 주세요. 도움이 필요하면 <a href="mailto:help@ilgammarket.co.kr">help@ilgammarket.co.kr</a> 로 알려 주세요.</p>':'')
       +(ok?'<p class="fine">영수증과 지난 결제 내역은 <a href="/pro.html">일감 마스터 페이지</a>의 \'내 결제 내역\'에서 언제든 다시 볼 수 있습니다.</p>':'');
     res.querySelector('h1').textContent=h;res.querySelector('p').textContent=p;
+    try{if(/[?&]orderId=mk_/.test(location.search)){var mb=res.querySelector('a.btn:not(.ghost)');if(mb){mb.href='/market/';mb.textContent=ok?'물건 올리러 가기':'다시 결제하기';}var mf=res.querySelector('.fine a[href="/pro.html"]');if(mf)mf.parentNode.textContent='영수증은 이 화면의 영수증 보기에서 확인할 수 있습니다.';}}catch(e){}
   }
   function fmt(t){var d=new Date(t);return d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일';}
   function clean(){try{history.replaceState(null,'','/pay-result.html');}catch(e){}}
@@ -48,6 +49,7 @@
         if(d.code){var f=res.querySelector('.fine');if(f){f.appendChild(document.createElement('br'));f.appendChild(document.createTextNode('문의하실 때 알려 주세요 · 오류 코드 '+d.code));}}
         return;}
       try{var _v=+(amt||0);setTimeout(function(){window.igConv&&window.igConv('purchase',_v,oid)},800)}catch(e){}
+      if(d.market){show('결제가 완료되었습니다','물건 파는 글 이용권이 충전되었습니다.','<div><span>이용권</span><b>'+(oid.indexOf('mk_m30_')===0?'30일':oid.indexOf('mk_m10_')===0?'10회':'5회')+'</b></div><div><span>결제 금액</span><b>'+Number(amt).toLocaleString('ko-KR')+'원</b></div><div><span>남은 횟수</span><b>'+(d.period?'30일 이용 중':(d.left||0)+'회')+'</b></div>',true,oid);return;}
       show('결제가 완료되었습니다','일감 마스터 이용이 시작되었습니다.',
         '<div><span>이용권</span><b>'+(oid.indexOf('ig_90_')===0?'90일':'30일')+'</b></div><div><span>결제 금액</span><b>'+Number(amt).toLocaleString('ko-KR')+'원</b></div><div><span>이용 기간</span><b>'+fmt(d.until)+'까지</b></div>',true,oid);
     }).catch(function(){show('서버에 연결하지 못했습니다','잠시 뒤 이 화면을 새로고침해 주세요. 같은 결제는 중복되지 않습니다.');});

@@ -20,6 +20,20 @@ const db=getFirestore(app);
 const $=id=>document.getElementById(id);
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
 const btn=(text,cls,fn)=>{const b=el('button',cls,text);b.type='button';if(fn)b.addEventListener('click',fn);return b;};
+// '물건 팔아요' 글 이용권 (무료 3번, 이후 이용권)
+const IGW='https://ilgam-pay.newntguy.workers.dev',TOSS_CK='live_ck_6BYq7GWPVvDjmOGMJDvn8NE5vbo1';
+const MQP={m5:[9900,'물건 파는 글 5회 이용권','5회','1회 1,980원'],m10:[15900,'물건 파는 글 10회 이용권','10회','1회 1,590원'],m30:[39900,'물건 파는 글 30일 이용권','30일','30일 동안 원하는 만큼']};
+async function mqCall(path,post){const u=auth.currentUser;if(!u)return null;const t=await u.getIdToken();const r=await fetch(IGW+path,{method:post?'POST':'GET',headers:{Authorization:'Bearer '+t}});return r.json();}
+function mqBuy(){let d=$('mqd');if(d)d.remove();d=document.createElement('dialog');d.id='mqd';d.className='mqd';
+  d.innerHTML='<button type="button" class="mqx" aria-label="닫기">×</button><h3>무료 3번을 모두 쓰셨어요</h3><p>이용권으로 계속 올려 보세요</p><div class="mqo"></div><div class="mqe"></div>';
+  const o=d.querySelector('.mqo');Object.keys(MQP).forEach(k=>{const p=MQP[k];const b=el('button','mqc');b.type='button';b.append(el('b',null,p[2]),el('strong',null,p[0].toLocaleString('ko-KR')+'원'),el('span',null,p[3]));b.addEventListener('click',()=>mqPay(k,d));o.append(b);});
+  d.querySelector('.mqx').addEventListener('click',()=>d.close());document.body.append(d);d.showModal();}
+async function mqPay(k,d){const u=auth.currentUser,p=MQP[k],e=d.querySelector('.mqe');if(!u){e.textContent='먼저 로그인해 주세요.';return;}
+  e.textContent='결제창을 여는 중입니다…';
+  try{if(!window.TossPayments)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://js.tosspayments.com/v2/standard';s.onload=ok;s.onerror=no;document.head.append(s);});
+    const orderId='mk_'+k+'_'+u.uid.replace(/[^A-Za-z0-9]/g,'').slice(0,8)+'_'+Date.now();
+    await window.TossPayments(TOSS_CK).payment({customerKey:u.uid}).requestPayment({method:'CARD',amount:{currency:'KRW',value:p[0]},orderId,orderName:p[1],customerEmail:u.email,successUrl:location.origin+'/pay-result.html',failUrl:location.origin+'/pay-result.html'});
+  }catch(x){e.textContent='결제창을 열지 못했습니다. 잠시 뒤 다시 눌러 주세요.';}}
 const CATS=['자재','장비·공구','가설·임대','공사·서비스','기타'];
 const TYPE={need:'견적 요청',sell:'팝니다',team:'같이 입찰'};
 const REGS=['전국','서울','경기','인천','강원','충북','충남','대전·세종','전북','광주·전남','경북','대구','경남','부산','울산','제주'];
@@ -482,6 +496,7 @@ function renderWrite(){
     const g5=el('div');g5.append(el('label',null,'협정 마감일 (선택)'));wd=el('input');wd.type='date';wd.id='wd';g5.append(wd);tx.push(g5);}
   f.append(g1,g2,g3,...tx,g4,el('div','tip','연락받을 곳은 로그인한 회원에게만 보입니다. 문의는 댓글로도 받을 수 있습니다.'),el('div','tip legal','올리는 글은 올린 사람의 책임입니다. 일감마켓은 이용자끼리 거래할 수 있게 연결해 주는 곳입니다. 거래의 당사자가 아니며, 물건의 품질·대금·배송 등 거래와 관련한 분쟁과 책임은 거래 당사자에게 있습니다.'));
   const err=el('div','err');err.id='werr';
+  if(S.wtype!=='need'&&S.wtype!=='team'&&auth.currentUser){const qt=el('div','tip mqt');f.append(qt);mqCall('/mq').then(q=>{if(!q||!q.ok)return;qt.textContent=q.period?'물건 파는 글 30일 이용권 사용 중':q.freeLeft>0?'물건 파는 글, 무료로 '+q.freeLeft+'번 더 올릴 수 있어요':q.credits>0?'물건 파는 글 이용권 '+q.credits+'회 남음':'무료 3번을 모두 쓰셨어요. 올리기를 누르면 이용권을 고를 수 있어요';}).catch(()=>{});}
   const sub=btn('올리기','primary big',async()=>{
     const title=ti.value.trim(),body=bo.value.trim();
     err.textContent='';
@@ -490,6 +505,7 @@ function renderWrite(){
     const contact=co.value.trim();
     if(!/^[0-9][0-9\- ]{8,}$/.test(contact)&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)){err.textContent='연락받을 휴대폰 번호나 이메일을 정확히 적어 주세요.';co.focus();return;}
     sub.disabled=true;sub.textContent='올리는 중…';
+    if(S.wtype!=='need'&&S.wtype!=='team'){let q=null;try{q=await mqCall('/mq/use',1);}catch(e){}if(q&&q.need){sub.disabled=false;sub.textContent='올리기';mqBuy();return;}}
     try{
       const data={type:S.wtype,title,body,contact,cat:sel.value,...(wd&&wd.value?{deadline:wd.value}:{}),...(wr?{region:wr.value}:{}),...(ws&&ws.value&&+ws.value>0&&+ws.value<100?{share:Math.round(+ws.value)}:{}),authorId:S.user.uid,authorName:S.profile.nick,status:'open',createdAt:serverTimestamp()};
       if(S.attach&&S.attach.rows.length)data.items=S.attach.rows.slice(0,300);

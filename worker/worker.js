@@ -10,6 +10,11 @@ const PROMO_END = Date.UTC(2026, 11, 31, 15, 0, 0);   // 연말 혜택: 2026-12-
 const promoDays = (k) => (k === '365' && Date.now() < PROMO_END ? 30 : 0);
 const FIRST_30 = 49900;   // 오픈 프로모션: 2026-12-31(한국시간)까지 결제분, 계정당 1회 (30일 49,900원 기준 비례)
 const PROMO_PLANS = { '30': 49900, '90': 129900, '180': 239000, '365': 399000 };
+// 직거래장터 '물건 팔아요' 글 이용권: 계정당 무료 3번, 이후 이용권
+const MFREE = 3;
+const MPLANS = { m5: { amount: 9900, n: 5, name: '물건 파는 글 5회 이용권' }, m10: { amount: 15900, n: 10, name: '물건 파는 글 10회 이용권' }, m30: { amount: 39900, days: 30, name: '물건 파는 글 30일 이용권' } };
+async function mqGet(env, uid) { const q = { used: 0, credits: 0, until: 0 }; try { Object.assign(q, JSON.parse((await env.PRO.get('mq:' + uid)) || '{}')); } catch (e) {} return q; }
+function mqView(q) { const on = q.until > Date.now(); const freeLeft = Math.max(0, MFREE - q.used); return { ok: true, free: MFREE, freeLeft, credits: q.credits, until: q.until, period: on, left: on ? null : freeLeft + q.credits, plans: MPLANS }; }
 const P30_PAY_END = Date.UTC(2026, 11, 31, 15, 0, 0);   // 이 시각 전 결제분까지
 const ORIGINS = ['https://ilgammarket.co.kr', 'https://www.ilgammarket.co.kr', 'http://localhost:8077', 'capacitor://localhost', 'https://localhost'];
 
@@ -387,8 +392,36 @@ export default {
       return J(req, { ok: true, orders: rows.reverse() });
     }
 
+    if (url.pathname === '/mq') return J(req, mqView(await mqGet(env, me.uid)));
+    if (url.pathname === '/mq/use' && req.method === 'POST') {
+      const q = await mqGet(env, me.uid);
+      if (q.until > Date.now()) { q.used++; }
+      else if (q.used < MFREE) { q.used++; }
+      else if (q.credits > 0) { q.credits--; q.used++; }
+      else return J(req, { ...mqView(q), ok: false, need: true });
+      await env.PRO.put('mq:' + me.uid, JSON.stringify(q));
+      return J(req, mqView(q));
+    }
     if (url.pathname === '/confirm' && req.method === 'POST') {
       let b; try { b = await req.json(); } catch (e) { return J(req, { ok: false, message: '요청이 올바르지 않습니다.' }, 400); }
+      const mk = /^mk_(m5|m10|m30)_([A-Za-z0-9]{1,8})_(\d{10,14})$/.exec(b.orderId || '');
+      if (mk) {
+        const mp = MPLANS[mk[1]], mamt = Number(b.amount);
+        if (!b.paymentKey || mamt !== mp.amount || mk[2] !== me.uid.slice(0, 8)) return J(req, { ok: false, message: '주문 금액이나 계정이 맞지 않습니다.' }, 400);
+        if (await env.PRO.get('order:' + b.orderId)) return J(req, { ...mqView(await mqGet(env, me.uid)), again: true, market: true });
+        const r = await fetch('https://api.tosspayments.com/v1/payments/confirm', { method: 'POST', headers: { 'Authorization': 'Basic ' + btoa(env.TOSS_SECRET + ':'), 'Content-Type': 'application/json' }, body: JSON.stringify({ paymentKey: b.paymentKey, orderId: b.orderId, amount: mamt }) });
+        const d = await r.json();
+        if (!r.ok || d.status !== 'DONE' || d.totalAmount !== mamt) return J(req, { ok: false, message: d.message || '결제를 확인하지 못했습니다.', code: d.code || '' }, 400);
+        const q = await mqGet(env, me.uid);
+        if (mp.days) q.until = Math.max(Date.now(), q.until || 0) + mp.days * 86400000; else q.credits = (q.credits || 0) + mp.n;
+        await env.PRO.put('mq:' + me.uid, JSON.stringify(q));
+        const receipt = (d.receipt && d.receipt.url) || '';
+        const card = d.card ? { number: d.card.number || '', approveNo: d.card.approveNo || '', months: d.card.installmentPlanMonths || 0 } : null;
+        const rec = { uid: me.uid, email: me.email, orderId: b.orderId, paymentKey: b.paymentKey, amount: mamt, plan: mk[1], method: d.method || '', receipt, card, approvedAt: d.approvedAt || '', at: Date.now() };
+        await env.PRO.put('order:' + b.orderId, JSON.stringify(rec));
+        await env.PRO.put('ord:' + me.uid + ':' + String(rec.at).padStart(14, '0'), JSON.stringify(rec));
+        return J(req, { ...mqView(q), market: true, receipt });
+      }
       const { paymentKey, orderId } = b; const amount = Number(b.amount);
       // orderId 형식: ig_{플랜}_{uid 앞 8자}_{시각}
       const m = /^ig_(30|90|180|365)_([A-Za-z0-9]{1,8})_(\d{10,14})$/.exec(orderId || '');

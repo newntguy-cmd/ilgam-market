@@ -37,7 +37,7 @@
        d.orders.forEach(function(o){
          var r=document.createElement('div');r.className='ord';
          var dt=new Date(o.at);
-         var s=document.createElement('span');s.textContent=dt.getFullYear()+'.'+(dt.getMonth()+1)+'.'+dt.getDate()+' · 일감 마스터 '+o.plan+'일 이용권 · '+won(o.amount);
+         var s=document.createElement('span');s.textContent=dt.getFullYear()+'.'+(dt.getMonth()+1)+'.'+dt.getDate()+' · '+({m5:'물건 파는 글 5회 이용권',m10:'물건 파는 글 10회 이용권',m30:'물건 파는 글 30일 이용권'}[o.plan]||'일감 마스터 '+o.plan+'일 이용권')+' · '+won(o.amount);
          r.appendChild(s);
          var a=document.createElement('a');a.href='/receipt.html?o='+encodeURIComponent(o.orderId);a.target='_blank';a.rel='noopener';a.textContent='영수증 보기';r.appendChild(a);
          L.appendChild(r);
