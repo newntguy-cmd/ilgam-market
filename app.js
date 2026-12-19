@@ -606,7 +606,7 @@
       wn.appendChild(starBtn(r.co, r.b));
       nm.appendChild(wn);
       if (r.cs || r.cc) { var ct = el('small', 'ctr'); var yy = String(new Date().getFullYear()), md = function (s) { return s ? (s.slice(0, 4) !== yy ? s.slice(2, 4) + '년 ' : '') + (+s.slice(5, 7)) + '월 ' + (+s.slice(8, 10)) + '일' : ''; };
-        ct.textContent = (r.cs ? '착공 ' + md(r.cs) + (r.ce ? ' · 준공 ' + md(r.ce) : '') : '') + (r.cc && r.cc !== r.co ? (r.cs ? ' · ' : '') + '계약 ' + r.cc : ''); nm.appendChild(ct); }
+        ct.textContent = (r.cs ? '착공 ' + md(r.cs) + (r.ce ? ' · 준공 ' + md(r.ce) : '') : '') + (r.cc ? (r.cs ? ' · ' : '') + (r.cc !== r.co ? '계약 ' + r.cc : '계약 체결') : ''); nm.appendChild(ct); }
       row.appendChild(nm);
       var am = el('div', 'am', money(r.amt));
       am.appendChild(el('small', null, dshort(r.d) + (r.np ? ' · ' + r.np + '개사 참여' : '')));
@@ -934,7 +934,7 @@
     }
     $('regionChips').hidden = false; $('fSort').hidden = false; $('dl').hidden = false;
     var list = filtered().slice();
-    list.sort(function (a, b) { if (S.sort === 'cs') { var x = a.cs || '9999', y = b.cs || '9999'; return x < y ? -1 : x > y ? 1 : b.amt - a.amt; } return S.sort === 'amt' ? (b.amt - a.amt) : S.sort === 'amt0' ? ((a.amt || 0) - (b.amt || 0)) : (b.d < a.d ? -1 : b.d > a.d ? 1 : b.amt - a.amt); });
+    list.sort(function (a, b) { if (S.sort === 'cs') { var td = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10), x = a.cs || '', y = b.cs || '', gx = !x ? 2 : x >= td ? 0 : 1, gy = !y ? 2 : y >= td ? 0 : 1; if (gx !== gy) return gx - gy; if (x !== y) return (gx === 0 ? x < y : x > y) ? -1 : 1; return b.amt - a.amt; } return S.sort === 'amt' ? (b.amt - a.amt) : S.sort === 'amt0' ? ((a.amt || 0) - (b.amt || 0)) : (b.d < a.d ? -1 : b.d > a.d ? 1 : b.amt - a.amt); });
     if (S.tab === 'win') { renderWin(list); var sm = 0, cm = {}; list.forEach(function (r) { sm += r.amt || 0; cm[r.co] = 1; }); $('meta').textContent = '총 ' + list.length.toLocaleString('ko-KR') + '건' + (list.length ? ' · 낙찰 금액 합계 ' + money(sm) + ' · 업체 ' + Object.keys(cm).length.toLocaleString('ko-KR') + '곳' : '') + (S.maxD ? ' · ' + ((+S.maxD.slice(5,7))+'월 '+(+S.maxD.slice(8,10))) + '일 기준' : ''); }
     else { var n = renderCo(list); $('meta').textContent = '낙찰 업체 ' + (n || 0) + '곳 · 아래 조건 기준'; }
   }
