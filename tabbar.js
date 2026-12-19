@@ -1,5 +1,7 @@
 /* 일감마켓 앱(구글 플레이) 안에서는 구글 결제 정책상 결제·요금 안내를 숨김: 결제는 웹사이트에서 */
 try{if(/IlgamApp/.test(navigator.userAgent))document.documentElement.classList.add('inapp');}catch(e){}
+/* 글씨를 끌어서 고르는(복사하려는) 중에는 팝업이 뜨지 않게: 그냥 누를 때만 열립니다 */
+try{var igDn=null;document.addEventListener('mousedown',function(e){igDn=[e.clientX,e.clientY];},true);document.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.closest('input,textarea,select,option,button,a,label'))return;var mv=igDn&&(Math.abs(e.clientX-igDn[0])>4||Math.abs(e.clientY-igDn[1])>4);if(!mv&&e.detail<2)return;var s=window.getSelection&&window.getSelection();if(!s||s.isCollapsed||!String(s).trim())return;e.stopImmediatePropagation();e.preventDefault();},true);}catch(e){}
 /* 가입 전에는 지역·업체·발주처·입찰공고 페이지의 목록을 흐리게 가리고, 누르면 가입 창으로 갑니다.
    이 파일은 본문보다 먼저 읽히므로 가린 상태로 처음부터 그려져 깜빡임이 없습니다. */
 (function () {
