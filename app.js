@@ -14,7 +14,7 @@
     { id: 'con', label: '계약', ready: false, hidden: true },
   ];
   var PAGE = 30;
-  var S = { corp: {}, openCo: '', openWin: '', band: 0, tab: 'home', regions: [], kind: '전체', kinds: [], amts: [], q: '', sort: 'd', period: 'd3', shown: PAGE, items: [], sample: false, maxD: '' };
+  var S = { cs: '', corp: {}, openCo: '', openWin: '', band: 0, tab: 'home', regions: [], kind: '전체', kinds: [], amts: [], q: '', sort: 'd', period: 'd3', shown: PAGE, items: [], sample: false, maxD: '' };
 
   var HT = (location.hash || '').slice(1);
   if (['home', 'win', 'co', 'wl', 'bid', 'con'].indexOf(HT) > -1) S.tab = HT;
@@ -436,10 +436,11 @@
   function filtered(skip) {
     var q = S.q.trim().toLowerCase();
     var from = '';
-    if (S.tab === 'win' && S.maxD) from = S.period === 'last' ? S.maxD : S.period === 'd3' ? ago(2) : S.period === 'week' ? ago(6) : '';
+    if (S.tab === 'win' && S.maxD && !S.cs) from = S.period === 'last' ? S.maxD : S.period === 'd3' ? ago(2) : S.period === 'week' ? ago(6) : '';
     return S.items.filter(function (r) {
       if (from && (r.d || '') < from) return false;
       if (skip === 'all') return true;
+      if (S.cs && (S.cs === 'has' ? !r.cs : (r.cs || '').slice(0, 7) !== S.cs)) return false;
       if (skip !== 'region' && S.regions.length && S.regions.indexOf(r.rg || '미분류') < 0) return false;
       if (skip !== 'kind' && S.kinds.length && S.kinds.indexOf(r.cat) < 0) return false;
       if (skip !== 'amt' && S.amts.length && !S.amts.some(function (i) { return (r.amt || 0) >= AMTR[i][1] && (r.amt || 0) < AMTR[i][2]; })) return false;
@@ -604,6 +605,8 @@
       wn.appendChild(el('b', null, r.co));
       wn.appendChild(starBtn(r.co, r.b));
       nm.appendChild(wn);
+      if (r.cs || r.cc) { var ct = el('small', 'ctr'); var yy = String(new Date().getFullYear()), md = function (s) { return s ? (s.slice(0, 4) !== yy ? s.slice(2, 4) + '년 ' : '') + (+s.slice(5, 7)) + '월 ' + (+s.slice(8, 10)) + '일' : ''; };
+        ct.textContent = (r.cs ? '착공 ' + md(r.cs) + (r.ce ? ' · 준공 ' + md(r.ce) : '') : '') + (r.cc && r.cc !== r.co ? (r.cs ? ' · ' : '') + '계약 ' + r.cc : ''); nm.appendChild(ct); }
       row.appendChild(nm);
       var am = el('div', 'am', money(r.amt));
       am.appendChild(el('small', null, dshort(r.d) + (r.np ? ' · ' + r.np + '개사 참여' : '')));
@@ -931,7 +934,7 @@
     }
     $('regionChips').hidden = false; $('fSort').hidden = false; $('dl').hidden = false;
     var list = filtered().slice();
-    list.sort(function (a, b) { return S.sort === 'amt' ? (b.amt - a.amt) : S.sort === 'amt0' ? ((a.amt || 0) - (b.amt || 0)) : (b.d < a.d ? -1 : b.d > a.d ? 1 : b.amt - a.amt); });
+    list.sort(function (a, b) { if (S.sort === 'cs') { var x = a.cs || '9999', y = b.cs || '9999'; return x < y ? -1 : x > y ? 1 : b.amt - a.amt; } return S.sort === 'amt' ? (b.amt - a.amt) : S.sort === 'amt0' ? ((a.amt || 0) - (b.amt || 0)) : (b.d < a.d ? -1 : b.d > a.d ? 1 : b.amt - a.amt); });
     if (S.tab === 'win') { renderWin(list); var sm = 0, cm = {}; list.forEach(function (r) { sm += r.amt || 0; cm[r.co] = 1; }); $('meta').textContent = '총 ' + list.length.toLocaleString('ko-KR') + '건' + (list.length ? ' · 낙찰 금액 합계 ' + money(sm) + ' · 업체 ' + Object.keys(cm).length.toLocaleString('ko-KR') + '곳' : '') + (S.maxD ? ' · ' + ((+S.maxD.slice(5,7))+'월 '+(+S.maxD.slice(8,10))) + '일 기준' : ''); }
     else { var n = renderCo(list); $('meta').textContent = '낙찰 업체 ' + (n || 0) + '곳 · 아래 조건 기준'; }
   }
@@ -960,7 +963,7 @@
 
   try { renderGnb(); } catch (e) {}
   function boot(data) {
-    S.items = data.items || []; S.items.forEach(function (r) { r.cat = catOf(r); }); S.corp = data.corp || {}; S.sample = !!data.sample; S.partial = !!data.partial;
+    S.items = data.items || []; S.items.forEach(function (r) { r.cat = catOf(r); }); window.igCsOpts && window.igCsOpts(); S.corp = data.corp || {}; S.sample = !!data.sample; S.partial = !!data.partial;
     S.maxD = S.items.reduce(function (m, r) { return r.d && r.d > m ? r.d : m; }, '');
     fillSelect($('fRegion'), ['전체'].concat(uniq('rg')), '전체');
     fillSelect($('fKind'), ['전체'].concat(CATORDER.filter(function (c) { return S.items.some(function (r) { return r.cat === c; }); })), S.kind);
@@ -1013,6 +1016,11 @@
   }
   $('dl').addEventListener('click', downloadList);
   $('fSort').addEventListener('change', function () { S.sort = this.value; render(); });
+  if ($('fCs')) $('fCs').addEventListener('change', function () { S.cs = this.value; S.shown = PAGE; if (S.cs && S.sort === 'd') { S.sort = 'cs'; $('fSort').value = 'cs'; } render(); });
+  function csOpts() { var f = $('fCs'); if (!f) return; var m = {}; S.items.forEach(function (r) { if (r.cs) m[r.cs.slice(0, 7)] = (m[r.cs.slice(0, 7)] || 0) + 1; });
+    var ks = Object.keys(m).sort().filter(function (k) { return k >= new Date(Date.now() - 62 * 864e5).toISOString().slice(0, 7); }).slice(0, 8), v = S.cs || '';
+    f.innerHTML = '<option value="">착공 전체</option><option value="has">착공일 나온 현장</option>' + ks.map(function (k) { return '<option value="' + k + '">착공 ' + k.slice(0, 4) + '년 ' + (+k.slice(5)) + '월 (' + m[k] + ')</option>'; }).join(''); f.value = v; f.hidden = !ks.length; }
+  window.igCsOpts = csOpts;
   $('fPeriod').addEventListener('change', function () { S.period = this.value; S.shown = PAGE; render(); });
 
   document.addEventListener('click', function (e) {
@@ -1040,7 +1048,7 @@
   function loadFull() {
     if (fullP) return fullP;
     fullP = fetch(DATA_URL, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (data) {
-      S.items = data.items || []; S.items.forEach(function (r) { r.cat = catOf(r); }); S.partial = false;
+      S.items = data.items || []; S.items.forEach(function (r) { r.cat = catOf(r); }); window.igCsOpts && window.igCsOpts(); S.partial = false;
       fillSelect($('fRegion'), ['전체'].concat(uniq('rg')), $('fRegion').value || '전체');
       fillSelect($('fKind'), ['전체'].concat(CATORDER.filter(function (c) { return S.items.some(function (r) { return r.cat === c; }); })), S.kind);
       Object.keys(WL).forEach(function (k) { if (!WL[k].b) WL[k].b = bizOf(k); });
