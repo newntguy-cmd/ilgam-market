@@ -19,6 +19,33 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else ROOT
 SITE = "https://ilgammarket.co.kr"
 d = json.load(open(os.path.join(ROOT, "data", "public.json"), encoding="utf-8"))
 corp = d.get("corp") or {}
+try:
+    PRD = json.load(open(os.path.join(ROOT, "data", "prdct.json"), encoding="utf-8"))
+except Exception:
+    PRD = {}
+
+
+def prd_card(biz):
+    """조달청에 등록된 공급 물품·업종(나라장터 사용자정보)"""
+    v = PRD.get(biz) or {}
+    ps, ls = v.get("p") or [], v.get("l") or []
+    if not ps and not ls:
+        return ""
+    def chips(xs):
+        return "".join(f'<li>{e(n)}{"<i>제조</i>" if m else ""}</li>' for n, m in xs)
+    h = '<section class="card prd"><h2>조달청 등록 품목</h2>'
+    if ps:
+        h += f'<p class="pk">공급 물품 <b>{len(ps)}</b>개</p><ul class="pch">{chips(ps[:24])}</ul>'
+        if len(ps) > 24:
+            h += f'<details><summary>{len(ps) - 24}개 더 보기</summary><ul class="pch">{chips(ps[24:])}</ul></details>'
+    if ls:
+        h += f'<p class="pk">등록 업종 <b>{len(ls)}</b>개</p><ul class="pch lic">{"".join(f"<li>{e(n)}</li>" for n in ls)}</ul>'
+    h += ('<p class="note">※ 나라장터에 등록된 물품·업종입니다. 실제 취급 품목과 다를 수 있습니다.</p>'
+          '<style>.prd .pk{margin:14px 0 8px;font-size:15px;color:#5b5f62}.prd .pk b{color:#126352}.prd .pch{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}'
+          '.prd .pch li{padding:7px 12px;border:1px solid #d9d2c2;border-radius:999px;background:#fff;font-size:15px;font-weight:600;word-break:keep-all}'
+          '.prd .pch li i{font-style:normal;margin-left:6px;padding:1px 6px;border-radius:6px;background:#126352;color:#fff;font-size:12px}'
+          '.prd .lic li{background:#f6f2e8}.prd details{margin-top:10px}.prd summary{cursor:pointer;font-weight:700;color:#126352;padding:6px 0}.prd details .pch{margin-top:6px}</style></section>')
+    return h
 import gen_orgs
 ORG_OK = gen_orgs.eligible(d)
 olink = lambda dm: (f'<a href="/o/{quote(gen_orgs.oslug(dm))}/">{html.escape(dm)}</a>' if dm in ORG_OK else html.escape(dm))
@@ -184,6 +211,7 @@ for biz, rows in by.items():
 <div class="pgband"><h1>{e(name)}</h1>
 <p class="sum">최근 낙찰 <b>{len(rows)}건</b> · 합계 <b>{money(total)}</b>{f' · 주요 지역 <b>{e(top)}</b>' if top not in ("미분류", "기타", "") else ''} · 가장 최근 낙찰 {int(latest[5:7])}월 {int(latest[8:10])}일</p></div>
 <section class="card"><h2>업체 정보</h2>{info}<p class="note">※ 조달청(나라장터) 등록 정보입니다. 최신 정보와 다를 수 있습니다.</p></section>
+{prd_card(biz)}
 <section class="card"><h2>낙찰 이력</h2><table><tbody>{hist}</tbody></table>{attx}</section>
 {f'<aside class="nca"><div><b>{e(top)}에 새 낙찰이 나면, 아침마다 메일로</b><span>지역을 정해 두면 그 지역 소식만 보내 드려요.</span></div><a href="/?join=1&amp;rg={quote(top)}">알림 받아보기</a></aside>' if top not in ("미분류", "기타", "") else '<aside class="nca"><div><b>내 지역 새 낙찰, 아침마다 메일로</b><span>지역을 정해 두면 그 지역 소식만 보내 드려요.</span></div><a href="/?join=1">알림 받아보기</a></aside>'}
 {related(biz)}
