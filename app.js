@@ -589,7 +589,7 @@
     var gated = document.documentElement.classList.contains('iggate'), PV = 10;
     var cap = (GATE.on && isGuest()) ? Math.min(S.shown, GATE.guestList) : S.shown;
     list.slice(0, cap).forEach(function (r, ri) {
-      if (gated && ri === PV) { var gk = el('div', 'iggt'); gk.innerHTML = '<button type="button"><b>가입하면 전부 보여요</b><span>나머지 현장과 업체 연락처·내역서까지</span><i>가입하기</i></button>'; board.appendChild(gk); }
+      if (gated && ri === PV) { var gk = el('div', 'iggt'); gk.innerHTML = '<button type="button"><b></b><span>낙찰 업체 연락처 · 내역서 품목까지, 한곳에서</span><i>가입하기</i></button>'; gk.querySelector('b').textContent = '남은 현장 ' + Math.max(0, list.length - PV).toLocaleString('ko-KR') + '곳, 한눈에'; board.appendChild(gk); }
       var row = el('div', 'row' + (gated && ri < PV ? ' pv' : ''));
       row.appendChild(el('span', 'rg', r.rg || '-'));
       row.appendChild(el('span', 'kd', r.cat || ''));
