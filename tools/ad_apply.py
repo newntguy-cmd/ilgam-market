@@ -84,6 +84,10 @@ for c in camps:
             if k and not k.get("userLock"):
                 k2 = dict(k); k2["userLock"] = True
                 print("키워드 끔", name, "성공" if call("PUT", f"/ncc/keywords/{k['nccKeywordId']}", {"fields": "userLock"}, k2) else "실패")
+        for name, k in have.items():
+            if k.get("userLock") and name not in plan.get("off", []) and (name in plan.get("bids", {}) or name in plan.get("add", {})):
+                k2 = dict(k); k2["userLock"] = False
+                print("키워드 켬", name, "성공" if call("PUT", f"/ncc/keywords/{k['nccKeywordId']}", {"fields": "userLock"}, k2) else "실패")
         new = [{"nccAdgroupId": g["nccAdgroupId"], "keyword": n, "bidAmt": b, "useGroupBidAmt": False} for n, b in plan.get("add", {}).items() if n not in have]
         added = 0
         for i in range(0, len(new), 50):
@@ -213,6 +217,9 @@ for c in camps:
                     print(G["name"], "재검토 요청", k["keyword"], f, "성공" if ok else "실패", (ok or {}).get("inspectStatus") if isinstance(ok, dict) else "")
                     if ok: break
         for k in kws:
+            if k.get("userLock") and k["keyword"] not in plan.get("off", []) and k["keyword"] in G.get("keywords", {}):
+                k2 = dict(k); k2["userLock"] = False
+                print(G["name"], "키워드 켬", k["keyword"], "성공" if call("PUT", f"/ncc/keywords/{k['nccKeywordId']}", {"fields": "userLock"}, k2) else "실패")
             if k["keyword"] in plan.get("off", []) and not k.get("userLock"):
                 k2 = dict(k); k2["userLock"] = True
                 print(G["name"], "키워드 끔", k["keyword"], "성공" if call("PUT", f"/ncc/keywords/{k['nccKeywordId']}", {"fields": "userLock"}, k2) else "실패")
