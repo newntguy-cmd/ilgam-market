@@ -650,7 +650,7 @@
   }
   window.IGOpenCo = function (c) { if (gateCo(c.biz)) openShare(c); };
   /* 낙찰 현장을 누르면: 현장 요약 · 낙찰 업체(이름·전화·주소) · 입찰공고 첨부파일(내역서 먼저)을 떠 있는 창으로 */
-  var BFC = {};
+  var BFC = {}, CTC = {};
   function bfKind(n) { return /내역/.test(n) ? '내역서' : /공고/.test(n) ? '공고서' : /시방/.test(n) ? '시방서' : /도면/.test(n) ? '도면' : /자재/.test(n) ? '자재' : /현장설명|현설/.test(n) ? '현장설명' : '기타'; }
   function openSite(r, bz, openCo) {
     var d = $('hj');
@@ -674,35 +674,40 @@
     var guest = isGuest();
     var nl = el('div', 'l'); nl.appendChild(el('span', null, '업체명')); nl.appendChild(el('b', null, r.co || '')); cc.appendChild(nl);
     if (r.cc && r.cc !== r.co) { var kl = el('div', 'l'); kl.appendChild(el('span', null, '계약 업체')); kl.appendChild(el('b', null, r.cc)); cc.appendChild(kl); }
-    var cbox = el('div', 'ctb'); cc.appendChild(cbox);
-    var cline = function (k, node) { var l = el('div', 'l'); l.appendChild(el('span', null, k)); l.appendChild(node); cbox.appendChild(l); return l; };
+    /* 전화·주소 두 줄은 처음부터 자리를 잡아 두고 안의 내용만 바꿉니다(늦게 떠도 화면이 밀리지 않게) */
+    var mkRow = function (k) { var l = el('div', 'l'); l.appendChild(el('span', null, k)); var v = el('div', 'v'); l.appendChild(v); cc.appendChild(l); return v; };
+    var vT = mkRow('대표 전화'), vA = mkRow('주소');
+    var put = function (v, node, cp) { v.textContent = ''; v.appendChild(node); if (cp) v.appendChild(copyBtn(cp)); };
     var lockBtn = function (label, fn) { var g = el('button', 'lk', label); g.type = 'button'; g.addEventListener('click', fn); return g; };
-    var paintCt = function (want) {
-      cbox.textContent = '';
-      if (guest || !bz) { if (guest) { cline('대표 전화', lockBtn('가입하면 바로 보여요', function () { d.close(); openLogin('signup'); })); cline('주소', lockBtn('가입하면 바로 보여요', function () { d.close(); openLogin('signup'); })); } else cline('연락처', el('b', 'na', '조달청 등록 정보 없음')); return; }
-      cline('대표 전화', el('b', 'na', '불러오는 중'));
-      var A = window.IGAUTH, dev = ''; try { dev = localStorage.getItem('ig_dev') || ''; } catch (x) {}
-      (A && A.token ? A.token() : Promise.reject()).then(function (tk) {
-        return fetch('https://ilgam-pay.newntguy.workers.dev/contacts', { method: 'POST', headers: { 'Authorization': 'Bearer ' + tk, 'Content-Type': 'application/json' }, body: JSON.stringify({ bizs: [bz], open: !!want, dev: dev }) }).then(function (x) { return x.json(); });
-      }).then(function (q) {
-        cbox.textContent = ''; if (!q || !q.ok) throw 0;
-        var ct = q.contacts && q.contacts[bz];
-        if (ct) {
-          if (ct.t) { var a2 = el('a', null, ct.t); a2.href = 'tel:' + ct.t.replace(/[^0-9+]/g, ''); cline('대표 전화', a2).appendChild(copyBtn(ct.t)); } else cline('대표 전화', el('b', 'na', '조달청 등록 정보 없음'));
-          var ad = (ct.a || '').replace(/\s*\(\s*\)\s*/g, ' ').replace(/-0(?=\s|\(|$)/g, '').replace(/\s+/g, ' ').trim();
-          if (ad) cline('주소', el('b', null, ad)).appendChild(copyBtn(ad)); else cline('주소', el('b', 'na', '조달청 등록 정보 없음'));
-        } else if ((q.locked || []).indexOf(bz) >= 0) {
-          var left = q.tier === 'free' && q.limit ? Math.max(0, q.limit - (q.used || 0)) : 0;
-          if (left > 0) { cline('대표 전화', lockBtn('전화·주소 보기 (가입 선물 ' + left + '곳 남음)', function () { paintCt(true); })); }
-          else { cline('대표 전화', lockBtn('일감 마스터에서 확인해요', function () { location.href = 'pro.html'; })); cline('주소', lockBtn('일감 마스터에서 확인해요', function () { location.href = 'pro.html'; })); }
-        } else cline('연락처', el('b', 'na', '조달청 등록 정보 없음'));
-      }).catch(function () { cbox.textContent = ''; cline('연락처', lockBtn('업체 정보 창에서 보기', function () { d.close(); openCo(); })); });
+    var none = function () { return el('b', 'na', '조달청 등록 정보 없음'); };
+    var paintQ = function (q) {
+      var ct = q && q.contacts && q.contacts[bz];
+      if (ct) {
+        if (ct.t) { var a2 = el('a', null, ct.t); a2.href = 'tel:' + ct.t.replace(/[^0-9+]/g, ''); put(vT, a2, ct.t); } else put(vT, none());
+        var ad = (ct.a || '').replace(/\s*\(\s*\)\s*/g, ' ').replace(/-0(?=\s|\(|$)/g, '').replace(/\s+/g, ' ').trim();
+        if (ad) put(vA, el('b', null, ad), ad); else put(vA, none());
+      } else if (q && (q.locked || []).indexOf(bz) >= 0) {
+        var left = q.tier === 'free' && q.limit ? Math.max(0, q.limit - (q.used || 0)) : 0;
+        if (left > 0) { var op = function () { loadCt(true).then(paintQ); }; put(vT, lockBtn('전화 보기 · 가입 선물 ' + left + '곳 남음', op)); put(vA, lockBtn('주소 보기 · 가입 선물 ' + left + '곳 남음', op)); }
+        else { var gp = function () { location.href = 'pro.html'; }; put(vT, lockBtn('일감 마스터에서 확인해요', gp)); put(vA, lockBtn('일감 마스터에서 확인해요', gp)); }
+      } else if (q) { put(vT, none()); put(vA, none()); }
+      else { var oc = function () { d.close(); openCo(); }; put(vT, lockBtn('업체 정보 창에서 보기', oc)); put(vA, lockBtn('업체 정보 창에서 보기', oc)); }
     };
-    paintCt(false);
+    var loadCt = function (want) {
+      if (!want && CTC[bz]) return Promise.resolve(CTC[bz]);
+      var A = window.IGAUTH, dev = ''; try { dev = localStorage.getItem('ig_dev') || ''; } catch (x) {}
+      return (A && A.token ? A.token() : Promise.reject()).then(function (tk) {
+        return fetch('https://ilgam-pay.newntguy.workers.dev/contacts', { method: 'POST', headers: { 'Authorization': 'Bearer ' + tk, 'Content-Type': 'application/json' }, body: JSON.stringify({ bizs: [bz], open: !!want, dev: dev }) }).then(function (x) { return x.json(); });
+      }).then(function (q) { if (!q || !q.ok) throw 0; if (q.contacts && q.contacts[bz]) CTC[bz] = q; return q; }).catch(function () { return null; });
+    };
+    var pCt;
+    if (guest) { var jn = function () { d.close(); openLogin('signup'); }; put(vT, lockBtn('가입하면 바로 보여요', jn)); put(vA, lockBtn('가입하면 바로 보여요', jn)); pCt = Promise.resolve(); }
+    else if (!bz) { put(vT, none()); put(vA, none()); pCt = Promise.resolve(); }
+    else { put(vT, el('b', 'sk', '000-0000-0000')); put(vA, el('b', 'sk', '주소를 불러오고 있습니다')); pCt = loadCt(false).then(paintQ); }
     if (bz) { var mo = el('button', 'more', '이 업체 낙찰 이력 · 등록 품목 보기'); mo.type = 'button'; mo.addEventListener('click', function () { d.close(); openCo(); }); cc.appendChild(mo); }
     bd.appendChild(cc);
     var fc = el('section', 'hjf'); var fh = el('h4', null, '입찰공고 첨부파일'); fc.appendChild(fh);
-    var fb = el('div', 'fl'); fb.appendChild(el('p', 'na', '불러오는 중')); fc.appendChild(fb); bd.appendChild(fc);
+    var fb = el('div', 'fl'); fc.appendChild(fb); bd.appendChild(fc);
     sm.insertBefore(el('h4', null, '현장 정보'), sm.firstChild); bd.appendChild(sm);
     bd.appendChild(el('p', 'note', '※ 조달청(나라장터) 공개 자료입니다. 일감마켓은 거래 당사자가 아닙니다.'));
     var key = r.id || '', dg = (key.split('-')[0].replace(/\D/g, '') || '00').slice(-2);
@@ -718,12 +723,14 @@
         tr.appendChild(el('td', 'k', k)); var tn = el('td', 'n'); tn.appendChild(el('span', null, f[0])); tr.appendChild(tn);
         var td = el('td', 'g'), a3 = el('a', null, '받기');
         if (guest) { a3.href = '#'; a3.addEventListener('click', function (e) { e.preventDefault(); d.close(); openLogin('signup'); }); }
-        else { a3.href = f[1]; a3.target = '_blank'; a3.rel = 'noopener'; }
+        else { a3.href = f[1]; a3.rel = 'noopener'; a3.setAttribute('download', ''); }
         td.appendChild(a3); tr.appendChild(td); tb.appendChild(tr); });
       fb.appendChild(tb);
     };
-    if (BFC[dg]) show(BFC[dg]); else fetch('/data/bf/' + dg + '.json').then(function (x) { return x.ok ? x.json() : {}; }).then(function (m) { BFC[dg] = m; show(m); }).catch(function () { show({}); });
-    if (!d.open) d.show();
+    var pBf = BFC[dg] ? Promise.resolve(BFC[dg]) : fetch('/data/bf/' + dg + '.json').then(function (x) { return x.ok ? x.json() : {}; }).catch(function () { return {}; }).then(function (m) { BFC[dg] = m; return m; });
+    pBf.then(show);
+    var shown = false, go = function () { if (shown) return; shown = true; if (!d.open) d.show(); };
+    Promise.all([pCt, pBf]).then(go, go); setTimeout(go, 1500);
   }
   function openShare(c, src) {
     var d = $('sh');

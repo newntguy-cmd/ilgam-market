@@ -95,7 +95,7 @@ for _f in (os.listdir(os.path.join(ROOT, "data", "bf")) if os.path.isdir(os.path
             pass
 ATT_ASSET = ('<style>.att{margin-top:8px}.att summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:14px;font-weight:800;color:#8a6a28;list-style:none;padding:4px 10px;border:1.5px solid #e6dcc6;border-radius:999px;background:#fffdf8}.att summary::-webkit-details-marker{display:none}.att[open] summary{border-color:#c9a45c;background:#fbf4e3}'
              '.att ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:5px}.att a{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid #e6dcc6;border-radius:9px;background:#fffdf8;text-decoration:none;color:#2d3134;font-size:14px;font-weight:600}.att a.hl{border-color:#c9a45c;background:#fbf4e3}.att i{flex:none;font-style:normal;font-size:11px;font-weight:800;padding:2px 6px;border-radius:5px;background:#1a7762;color:#fff}.att span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.att em{flex:none;font-style:normal;font-size:12.5px;color:#8a6a28;font-weight:800}</style>'
-             '<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a.bfa");if(!a)return;if(document.documentElement.classList.contains("ig-in")){e.preventDefault();window.open(a.getAttribute("data-u"),"_blank","noopener")}});</script>')
+             '<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a.bfa");if(!a)return;if(document.documentElement.classList.contains("ig-in")){e.preventDefault();location.href=a.getAttribute("data-u")}});</script>')
 
 
 def att(r):
