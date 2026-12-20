@@ -16,6 +16,7 @@ try{var igDn=null;document.addEventListener('mousedown',function(e){igDn=[e.clie
     'html.iggate main table *{pointer-events:none}' +
     'html.iggate #board .row,html.iggate #board .crow{filter:blur(6px);-webkit-user-select:none;user-select:none;cursor:pointer}' +
     'html.iggate #board .row *,html.iggate #board .crow *{pointer-events:none}' +
+    'html.iggate #board .row.pv{filter:none;-webkit-user-select:auto;user-select:auto}html.iggate #board .row.pv *{pointer-events:auto}' +
     '.iggw{position:relative}' +
     '.iggt{display:none}' +
     'html.iggate .iggt{display:block;position:sticky;top:34vh;height:0;z-index:6}' +
@@ -42,7 +43,7 @@ try{var igDn=null;document.addEventListener('mousedown',function(e){igDn=[e.clie
   }
   document.addEventListener('click', function (e) {
     if (!H.classList.contains('iggate')) return;
-    var t = e.target && e.target.closest && e.target.closest('main table, .iggt, #board .row, #board .crow');
+    var t = e.target && e.target.closest && e.target.closest('main table, .iggt, #board .row:not(.pv), #board .crow');
     if (t) { e.preventDefault(); e.stopPropagation(); join(); }
   }, true);
   function wrap() {

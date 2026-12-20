@@ -37,6 +37,7 @@ jobs:
           cp /tmp/p.json data/public.json
           get bids.json /tmp/b.json && python3 -c "import json;d=json.load(open('/tmp/b.json'));assert d.get('items') is not None" && cp /tmp/b.json data/bids.json || echo '입찰공고 파일 없음(건너뜀)'
           get prdct.json /tmp/pd.json && python3 -c "import json;json.load(open('/tmp/pd.json'))" && cp /tmp/pd.json data/prdct.json || echo '업체 등록 품목 없음(건너뜀)'
+          mkdir -p data/nx; for n in $(seq -w 0 99); do get nx/$n.json /tmp/nx.json 2>/dev/null && python3 -c "import json;json.load(open('/tmp/nx.json'))" && cp /tmp/nx.json data/nx/$n.json || true; done; echo "내역서 품목 조각 $(ls data/nx | wc -l)개"
           get bidfiles.json /tmp/bf.json && python3 tools/split_bidfiles.py /tmp/bf.json || echo '첨부 문서 없음(건너뜀)'
       - name: 연락처를 서버(D1)에 올리기
         env:
@@ -110,7 +111,7 @@ jobs:
         run: |
           git config user.name "data-bot"
           git config user.email "data-bot@users.noreply.github.com"
-          git add -A data/bf data/public.json data/bids.json data/recent.json data/about.json data/pv.json data/news.json data/newsb data/today.json news index.html c a o b sitemap.xml 'sitemap-*.xml' robots.txt rss.xml pro.html for
+          git add -A data/bf data/nx data/public.json data/bids.json data/recent.json data/about.json data/pv.json data/news.json data/newsb data/today.json news index.html c a o b sitemap.xml 'sitemap-*.xml' robots.txt rss.xml pro.html for
           git diff --cached --quiet || git commit -m "update data"
           git checkout -- . 2>/dev/null || true
           git pull --rebase -X theirs origin main
