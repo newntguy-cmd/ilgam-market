@@ -12,8 +12,10 @@ try{var igDn=null;document.addEventListener('mousedown',function(e){igDn=[e.clie
   function nv() { return !!(window.IGAUTH && window.IGAUTH.user && window.IGAUTH.user.nv); }
   var st = document.createElement('style');
   st.textContent =
-    'html.iggate main table{filter:blur(6px);-webkit-user-select:none;user-select:none;cursor:pointer}' +
-    'html.iggate main table *{pointer-events:none}' +
+    'html.iggate main table tbody tr:not(.igpv):not(.igcard){filter:blur(6px);-webkit-user-select:none;user-select:none;cursor:pointer}' +
+    'html.iggate main table tbody tr:not(.igpv):not(.igcard) *{pointer-events:none}' +
+    '.igcard{display:none}html.iggate tr.igcard{display:table-row}tr.igcard td{padding:18px 0!important;border:0!important;background:none!important}' +
+    'tr.igcard .iggt{display:block!important;position:static!important;height:auto!important}tr.igcard .iggt b{color:#fff!important}tr.igcard td{display:table-cell!important;height:auto!important;position:static!important}tr.igcard .iggt>button{position:static;transform:none;margin:0 auto;display:block}' +
     'html.iggate #board .row,html.iggate #board .crow{filter:blur(6px);-webkit-user-select:none;user-select:none;cursor:pointer}' +
     'html.iggate #board .row *,html.iggate #board .crow *{pointer-events:none}' +
     'html.iggate #board .row.pv{filter:none;-webkit-user-select:auto;user-select:auto}html.iggate #board .row.pv *{pointer-events:auto}' +
@@ -43,19 +45,21 @@ try{var igDn=null;document.addEventListener('mousedown',function(e){igDn=[e.clie
   }
   document.addEventListener('click', function (e) {
     if (!H.classList.contains('iggate')) return;
-    var t = e.target && e.target.closest && e.target.closest('main table, .iggt, #board .row:not(.pv), #board .crow');
+    var t = e.target && e.target.closest && e.target.closest('main table tbody tr:not(.igpv), .iggt, #board .row:not(.pv), #board .crow');
     if (t) { e.preventDefault(); e.stopPropagation(); join(); }
   }, true);
   function wrap() {
     if (HOME || !H.classList.contains('iggate')) return;
     var ts = document.querySelectorAll('main table');
     for (var i = 0; i < ts.length; i++) {
-      var tb = ts[i]; if (tb.parentNode.classList.contains('iggw')) continue;
-      var w = document.createElement('div'); w.className = 'iggw';
-      tb.parentNode.insertBefore(w, tb);
-      var g = document.createElement('div'); g.className = tb.offsetHeight < 300 ? 'iggt sm' : 'iggt';
-      g.innerHTML = '<button type="button"><b>가입하면 전부 보여요</b><span>현장명·발주처·낙찰 금액·낙찰 업체까지</span><i>가입하기</i></button>';
-      w.appendChild(g); w.appendChild(tb);
+      var tb = ts[i]; if (tb.getAttribute('data-igw')) continue; tb.setAttribute('data-igw', '1');
+      var rs = tb.querySelectorAll('tbody tr'), n = rs.length, cols = 1;
+      for (var j = 0; j < n; j++) { if (j < 10) rs[j].classList.add('igpv'); cols = Math.max(cols, rs[j].children.length); }
+      var ref = rs[Math.min(10, n)] || null, body = (rs[0] && rs[0].parentNode) || tb.querySelector('tbody') || tb;
+      var tr = document.createElement('tr'); tr.className = 'igcard'; var td = document.createElement('td'); td.colSpan = cols;
+      td.innerHTML = '<div class="iggt"><button type="button"><b></b><span>낙찰 업체 연락처 · 내역서 품목까지, 한곳에서</span><i>가입하기</i></button></div>';
+      td.querySelector('b').textContent = n > 10 ? '남은 ' + (n - 10).toLocaleString('ko-KR') + '건, 한눈에' : '연락처 · 내역서까지 한눈에';
+      tr.appendChild(td); body.insertBefore(tr, ref);
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wrap); else wrap();
