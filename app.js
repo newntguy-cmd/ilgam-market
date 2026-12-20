@@ -617,8 +617,10 @@
         var bz = r.b || ''; if (!bz) S.items.forEach(function (x) { if (x.co === r.co && x.b) bz = x.b; });
         if (bz && gateCo(bz)) openShare({ co: r.co, biz: bz });
       };
-      if (hasBz) row.addEventListener('click', function (e) { if (e.target.closest('button,a')) return; openCo(); });
-      if (hasBz) row.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target === row) { e.preventDefault(); openCo(); } });
+      row.classList.add('click'); row.tabIndex = 0; row.setAttribute('role', 'button'); row.setAttribute('aria-label', r.nm + ' 현장 정보 보기');
+      var openHj = function () { var bz = r.b || ''; if (!bz) S.items.forEach(function (x) { if (x.co === r.co && x.b) bz = x.b; }); if (bz && !gateCo(bz)) return; openSite(r, bz, openCo); };
+      row.addEventListener('click', function (e) { if (e.target.closest('button,a')) return; openHj(); });
+      row.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target === row) { e.preventDefault(); openHj(); } });
       board.appendChild(row);
       if (ri === 5 && isGuest()) {
         var gr = S.regions.length === 1 ? S.regions[0] : '';
@@ -647,6 +649,82 @@
     return u && /^https:\/\/([a-z0-9.-]+\.)?g2b\.go\.kr\//.test(u) ? u : '';
   }
   window.IGOpenCo = function (c) { if (gateCo(c.biz)) openShare(c); };
+  /* 낙찰 현장을 누르면: 현장 요약 · 낙찰 업체(이름·전화·주소) · 입찰공고 첨부파일(내역서 먼저)을 떠 있는 창으로 */
+  var BFC = {};
+  function bfKind(n) { return /내역/.test(n) ? '내역서' : /공고/.test(n) ? '공고서' : /시방/.test(n) ? '시방서' : /도면/.test(n) ? '도면' : /자재/.test(n) ? '자재' : /현장설명|현설/.test(n) ? '현장설명' : '기타'; }
+  function openSite(r, bz, openCo) {
+    var d = $('hj');
+    if (!d) {
+      d = document.createElement('dialog'); d.id = 'hj'; d.setAttribute('aria-label', '현장 정보');
+      d.innerHTML = '<div class="lh"><h3></h3><button type="button" class="x" aria-label="닫기">×</button></div><div class="bd"></div>';
+      document.body.appendChild(d);
+      d.querySelector('.x').addEventListener('click', function () { d.close(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && d.open) d.close(); });
+      var lh = d.querySelector('.lh'), sx, sy, ox, oy, mv = false;
+      lh.addEventListener('pointerdown', function (e) { if (e.target.closest('button')) return; var q = d.getBoundingClientRect(); d.style.transform = 'none'; d.style.left = q.left + 'px'; d.style.top = q.top + 'px'; sx = e.clientX; sy = e.clientY; ox = q.left; oy = q.top; mv = true; lh.setPointerCapture(e.pointerId); });
+      lh.addEventListener('pointermove', function (e) { if (!mv) return; d.style.left = Math.min(Math.max(ox + e.clientX - sx, 60 - d.offsetWidth), innerWidth - 60) + 'px'; d.style.top = Math.min(Math.max(oy + e.clientY - sy, 0), innerHeight - 56) + 'px'; });
+      lh.addEventListener('pointerup', function () { mv = false; });
+    }
+    var bd = d.querySelector('.bd'); bd.textContent = ''; d.querySelector('h3').textContent = r.nm || '';
+    var md = function (s) { return s ? s.slice(0, 4) + '년 ' + (+s.slice(5, 7)) + '월 ' + (+s.slice(8, 10)) + '일' : ''; };
+    var sm = el('div', 'hjs');
+    [['발주처', r.dm], ['지역 · 분야', [r.rg, r.cat || r.kind].filter(Boolean).join(' · ')], ['낙찰 금액', money(r.amt) + (r.rate ? ' (' + r.rate + '%)' : '')], ['낙찰일', md(r.d)], ['착공', md(r.cs)], ['준공', md(r.ce)]].forEach(function (x) {
+      if (!x[1]) return; var l = el('div', 'l'); l.appendChild(el('span', null, x[0])); l.appendChild(el('b', null, x[1])); sm.appendChild(l); });
+    var cc = el('section', 'hjc'); cc.appendChild(el('h4', null, '낙찰 업체'));
+    var guest = isGuest();
+    var nl = el('div', 'l'); nl.appendChild(el('span', null, '업체명')); nl.appendChild(el('b', null, r.co || '')); cc.appendChild(nl);
+    if (r.cc && r.cc !== r.co) { var kl = el('div', 'l'); kl.appendChild(el('span', null, '계약 업체')); kl.appendChild(el('b', null, r.cc)); cc.appendChild(kl); }
+    var cbox = el('div', 'ctb'); cc.appendChild(cbox);
+    var cline = function (k, node) { var l = el('div', 'l'); l.appendChild(el('span', null, k)); l.appendChild(node); cbox.appendChild(l); return l; };
+    var lockBtn = function (label, fn) { var g = el('button', 'lk', label); g.type = 'button'; g.addEventListener('click', fn); return g; };
+    var paintCt = function (want) {
+      cbox.textContent = '';
+      if (guest || !bz) { if (guest) { cline('대표 전화', lockBtn('가입하면 바로 보여요', function () { d.close(); openLogin('signup'); })); cline('주소', lockBtn('가입하면 바로 보여요', function () { d.close(); openLogin('signup'); })); } else cline('연락처', el('b', 'na', '조달청 등록 정보 없음')); return; }
+      cline('대표 전화', el('b', 'na', '불러오는 중'));
+      var A = window.IGAUTH, dev = ''; try { dev = localStorage.getItem('ig_dev') || ''; } catch (x) {}
+      (A && A.token ? A.token() : Promise.reject()).then(function (tk) {
+        return fetch('https://ilgam-pay.newntguy.workers.dev/contacts', { method: 'POST', headers: { 'Authorization': 'Bearer ' + tk, 'Content-Type': 'application/json' }, body: JSON.stringify({ bizs: [bz], open: !!want, dev: dev }) }).then(function (x) { return x.json(); });
+      }).then(function (q) {
+        cbox.textContent = ''; if (!q || !q.ok) throw 0;
+        var ct = q.contacts && q.contacts[bz];
+        if (ct) {
+          if (ct.t) { var a2 = el('a', null, ct.t); a2.href = 'tel:' + ct.t.replace(/[^0-9+]/g, ''); cline('대표 전화', a2).appendChild(copyBtn(ct.t)); } else cline('대표 전화', el('b', 'na', '조달청 등록 정보 없음'));
+          var ad = (ct.a || '').replace(/\s*\(\s*\)\s*/g, ' ').replace(/-0(?=\s|\(|$)/g, '').replace(/\s+/g, ' ').trim();
+          if (ad) cline('주소', el('b', null, ad)).appendChild(copyBtn(ad)); else cline('주소', el('b', 'na', '조달청 등록 정보 없음'));
+        } else if ((q.locked || []).indexOf(bz) >= 0) {
+          var left = q.tier === 'free' && q.limit ? Math.max(0, q.limit - (q.used || 0)) : 0;
+          if (left > 0) { cline('대표 전화', lockBtn('전화·주소 보기 (가입 선물 ' + left + '곳 남음)', function () { paintCt(true); })); }
+          else { cline('대표 전화', lockBtn('일감 마스터에서 확인해요', function () { location.href = 'pro.html'; })); cline('주소', lockBtn('일감 마스터에서 확인해요', function () { location.href = 'pro.html'; })); }
+        } else cline('연락처', el('b', 'na', '조달청 등록 정보 없음'));
+      }).catch(function () { cbox.textContent = ''; cline('연락처', lockBtn('업체 정보 창에서 보기', function () { d.close(); openCo(); })); });
+    };
+    paintCt(false);
+    if (bz) { var mo = el('button', 'more', '이 업체 낙찰 이력 · 등록 품목 보기'); mo.type = 'button'; mo.addEventListener('click', function () { d.close(); openCo(); }); cc.appendChild(mo); }
+    bd.appendChild(cc);
+    var fc = el('section', 'hjf'); var fh = el('h4', null, '입찰공고 첨부파일'); fc.appendChild(fh);
+    var fb = el('div', 'fl'); fb.appendChild(el('p', 'na', '불러오는 중')); fc.appendChild(fb); bd.appendChild(fc);
+    sm.insertBefore(el('h4', null, '현장 정보'), sm.firstChild); bd.appendChild(sm);
+    bd.appendChild(el('p', 'note', '※ 조달청(나라장터) 공개 자료입니다. 일감마켓은 거래 당사자가 아닙니다.'));
+    var key = r.id || '', dg = (key.split('-')[0].replace(/\D/g, '') || '00').slice(-2);
+    if (dg.length < 2) dg = ('0' + dg).slice(-2);
+    var show = function (m) {
+      fb.textContent = ''; var fl = (m && (m[key] || m['T' + key])) || [];
+      if (!fl.length) { fb.appendChild(el('p', 'na', '이 공고에 올라온 첨부파일이 없습니다.')); return; }
+      fl = fl.slice().sort(function (a, b) { return (/내역/.test(a[0]) ? 0 : 1) - (/내역/.test(b[0]) ? 0 : 1); });
+      fh.textContent = '입찰공고 첨부파일 ' + fl.length + '건';
+      var tb = el('table'), th = el('tr'); ['문서구분', '파일명', ''].forEach(function (h) { th.appendChild(el('th', null, h)); }); tb.appendChild(th);
+      fl.forEach(function (f) {
+        var tr = el('tr', /내역/.test(f[0]) ? 'hl' : null), k = bfKind(f[0]);
+        tr.appendChild(el('td', 'k', k)); var tn = el('td', 'n'); tn.appendChild(el('span', null, f[0])); tr.appendChild(tn);
+        var td = el('td', 'g'), a3 = el('a', null, '받기');
+        if (guest) { a3.href = '#'; a3.addEventListener('click', function (e) { e.preventDefault(); d.close(); openLogin('signup'); }); }
+        else { a3.href = f[1]; a3.target = '_blank'; a3.rel = 'noopener'; }
+        td.appendChild(a3); tr.appendChild(td); tb.appendChild(tr); });
+      fb.appendChild(tb);
+    };
+    if (BFC[dg]) show(BFC[dg]); else fetch('/data/bf/' + dg + '.json').then(function (x) { return x.ok ? x.json() : {}; }).then(function (m) { BFC[dg] = m; show(m); }).catch(function () { show({}); });
+    if (!d.open) d.show();
+  }
   function openShare(c, src) {
     var d = $('sh');
     if (!d) {
