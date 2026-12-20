@@ -432,7 +432,7 @@
     var d = new Date(S.maxD + 'T00:00:00'); d.setDate(d.getDate() - days);
     return d.toISOString().slice(0, 10);
   }
-  var AMTR = [['1천만 원 미만', 0, 1e7], ['1천만~5천만', 1e7, 5e7], ['5천만~1억', 5e7, 1e8], ['1억~5억', 1e8, 5e8], ['5억 이상', 5e8, 1e18]];
+  var AMTR = [['1천만 원 미만', 0, 1e7], ['1천만~5천만', 1e7, 5e7], ['5천만~1억', 5e7, 1e8], ['1억~5억', 1e8, 5e8], ['5억~10억', 5e8, 1e9], ['10억 이상', 1e9, 1e18]];
   function filtered(skip) {
     var q = S.q.trim().toLowerCase();
     var from = '';
