@@ -23,7 +23,9 @@ a = json.load(open(os.path.join(ROOT, "data", "about.json"), encoding="utf-8"))
 f, t = a["week"]["from"], a["week"]["to"]
 md = lambda x: f"{int(x[5:7])}/{int(x[8:10])}"
 eok = lambda n: f"{n/1e8:,.1f}억"
-rows = [r for r in d["items"] if r.get("s") == "낙찰" and f <= (r.get("d") or "") <= t and r.get("amt")]
+ALL = os.environ.get("ALL") == "1"  # 1이면 개찰 1순위(낙찰 예정)까지 함께
+WL = "낙찰·개찰 1순위" if ALL else "낙찰"
+rows = [r for r in d["items"] if (r.get("s") == "낙찰" or (ALL and r.get("s") == "낙찰예정")) and f <= (r.get("d") or "") <= t and r.get("amt")]
 byrg = Counter(r.get("rg") for r in rows if r.get("rg"))
 CSS = """@font-face{font-family:'N';src:url('file://@ROOT@/fonts/NotoSansKR-sub.woff');font-weight:400 800}
 *{box-sizing:border-box;margin:0}body{width:1000px;height:1000px;font-family:'N','Noto Sans KR',sans-serif;color:#fff;padding:86px 76px;position:relative;overflow:hidden;
@@ -39,7 +41,7 @@ def card(name, n, mx):
     mxs = eok(mx); fs = 78 if len(mxs) <= 6 else (64 if len(mxs) <= 8 else 54)
     return (f"<html><head><meta charset='utf-8'><style>{CSS}</style></head><body><div class='pill'>{md(f)} ~ {md(t)}</div>"
             f"<div class='h'>이번 주 {name}<br>{sub}<br><em>낙찰 현황</em></div>"
-            f"<div class='bx'><div class='box'><span>낙찰 현장</span><b>{n:,}건</b></div><div class='box'><span>최대 금액</span><b style='font-size:{fs}px;white-space:nowrap'>{mxs}</b></div></div>"
+            f"<div class='bx'><div class='box'><span>{WL}</span><b>{n:,}건</b></div><div class='box'><span>최대 금액</span><b style='font-size:{fs}px;white-space:nowrap'>{mxs}</b></div></div>"
             f"<div class='ln'></div><div class='ft'><b>일감마켓</b><span>ilgammarket.co.kr</span></div></body></html>")
 CSS2 = """@font-face{font-family:'N';src:url('file://@ROOT@/fonts/NotoSansKR-sub.woff');font-weight:400 800}
 *{box-sizing:border-box;margin:0}body{width:1000px;background:#f2ecde;font-family:'N','Noto Sans KR',sans-serif;color:#1c2b4a;padding:60px 56px}
@@ -57,7 +59,7 @@ def top6(name, big):
         f"<div class='r{' f' if i == 1 else ''}'><div class='n'>{i}</div><div class='m'><b>{r['nm']}</b><span>{r.get('dm') or ''}</span></div><div class='a'><b>{eok(r['amt'])}</b></div></div>"
         for i, r in enumerate(big, 1))
     return (f"<html><head><meta charset='utf-8'><style>{CSS2}</style></head><body><div class='t'>금액이 큰 현장 <em>TOP 6</em></div>"
-            f"<div class='s'>{name} · {md(f)} ~ {md(t)} 낙찰</div>{rows_}"
+            f"<div class='s'>{name} · {md(f)} ~ {md(t)} {WL}</div>{rows_}"
             f"<div class='ft'><b>일감마켓</b> · ilgammarket.co.kr<div>출처: 조달청 나라장터 공공데이터</div></div></body></html>")
 posts = []; cards = {}
 def ro(w):
