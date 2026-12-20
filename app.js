@@ -436,11 +436,11 @@
   function filtered(skip) {
     var q = S.q.trim().toLowerCase();
     var from = '';
-    if (S.tab === 'win' && S.maxD && !S.cs) from = S.period === 'last' ? S.maxD : S.period === 'd3' ? ago(2) : S.period === 'week' ? ago(6) : '';
+    if (S.tab === 'win' && S.maxD && !S.cs && skip !== 'cs') from = S.period === 'last' ? S.maxD : S.period === 'd3' ? ago(2) : S.period === 'week' ? ago(6) : '';
     return S.items.filter(function (r) {
       if (from && (r.d || '') < from) return false;
       if (skip === 'all') return true;
-      if (S.cs && (S.cs === 'has' ? !r.cs : (r.cs || '').slice(0, 7) !== S.cs)) return false;
+      if (skip !== 'cs' && S.cs && (S.cs === 'has' ? !r.cs : (r.cs || '').slice(0, 7) !== S.cs)) return false;
       if (skip !== 'region' && S.regions.length && S.regions.indexOf(r.rg || '미분류') < 0) return false;
       if (skip !== 'kind' && S.kinds.length && S.kinds.indexOf(r.cat) < 0) return false;
       if (skip !== 'amt' && S.amts.length && !S.amts.some(function (i) { return (r.amt || 0) >= AMTR[i][1] && (r.amt || 0) < AMTR[i][2]; })) return false;
@@ -549,12 +549,23 @@
     });
     var ab = filtered('amt');
     chipRow(box, '금액대', [{ t: '전체', n: ab.length, m: all.length, on: !S.amts.length, v: -1 }].concat(AMTR.map(function (x, i) { return { t: x[0], m: all.filter(function (r) { return (r.amt || 0) >= x[1] && (r.amt || 0) < x[2]; }).length, n: ab.filter(function (r) { return (r.amt || 0) >= x[1] && (r.amt || 0) < x[2]; }).length, on: S.amts.indexOf(i) >= 0, v: i }; })), function (it) { S.amts = toggle(S.amts, it.v); });
+    if (S.tab === 'win') {
+      // 착공 월: 이번 달부터 6개월, 고르면 착공 빠른 순
+      var cb = filtered('cs'), cm = count(cb.filter(function (r) { return r.cs; }), function (r) { return r.cs.slice(0, 7); });
+      var now = new Date(Date.now() + 9 * 36e5), yy = now.getUTCFullYear(), mm = now.getUTCMonth(), ms = [];
+      for (var k = 0; k < 6; k++) { var dt = new Date(Date.UTC(yy, mm + k, 1)), key = dt.toISOString().slice(0, 7); ms.push({ t: (dt.getUTCFullYear() !== yy ? String(dt.getUTCFullYear()).slice(2) + '년 ' : '') + (dt.getUTCMonth() + 1) + '월', n: cm[key] || 0, on: S.cs === key, v: key }); }
+      chipRow(box, '착공', [{ t: '전체', n: null, on: !S.cs, v: '' }].concat(ms.filter(function (x, i) { return i === 0 || x.n > 0 || x.on; })), function (it) {
+        S.cs = (it.v && S.cs !== it.v) ? it.v : '';
+        if (S.cs) { S.sort = 'cs'; } else if (S.sort === 'cs') S.sort = 'd';
+        if ($('fSort')) $('fSort').value = S.sort;
+      });
+    }
     {
       // 자리는 항상 잡아 두고 보이기만 바꿉니다 (조건을 고를 때 아래 칸이 밀리지 않게)
-      var on = !!(S.regions.length || S.kinds.length || S.amts.length);
+      var on = !!(S.regions.length || S.kinds.length || S.amts.length || S.cs);
       var rs = el('button', 'frs', '조건 모두 지우기'); rs.type = 'button';
       if (!on) { rs.style.visibility = 'hidden'; rs.tabIndex = -1; rs.setAttribute('aria-hidden', 'true'); }
-      rs.addEventListener('click', function () { S.regions = []; S.kinds = []; S.amts = []; S.shown = PAGE; syncSel(); render(); });
+      rs.addEventListener('click', function () { S.regions = []; S.kinds = []; S.amts = []; if (S.cs) { S.cs = ''; if (S.sort === 'cs') { S.sort = 'd'; if ($('fSort')) $('fSort').value = 'd'; } } S.shown = PAGE; syncSel(); render(); });
       box.appendChild(rs);
     }
   }
@@ -582,7 +593,7 @@
     var board = $('board'); board.textContent = '';
     if (!list.length) { board.appendChild(el('div', 'empty', '조건에 맞는 낙찰이 없어요. 지역이나 검색어를 바꿔 보세요.')); return; }
     var hd = el('div', 'hd');
-    ['지역', '분야', (window.IGAUTH && window.IGAUTH.user) ? '현장명 · 발주처 · 낙찰 업체 (누르면 업체 정보)' : '현장명 · 발주처 · 낙찰 업체 (누르면 업체 정보 · 현장은 가입 후 확인)', '낙찰 금액'].forEach(function (t, i) {
+    ['지역', '분야', '현장명 · 발주처 · 낙찰 업체 (누르면 연락처 · 내역서)', '낙찰 금액'].forEach(function (t, i) {
       var s = el('span', null, t); if (i === 3) s.style.textAlign = 'right'; hd.appendChild(s);
     });
     board.appendChild(hd);
