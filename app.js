@@ -666,7 +666,7 @@
   }
   window.IGOpenCo = function (c) { if (gateCo(c.biz)) openShare(c); };
   /* 낙찰 현장을 누르면: 현장 요약 · 낙찰 업체(이름·전화·주소) · 입찰공고 첨부파일(내역서 먼저)을 떠 있는 창으로 */
-  var BFC = {}, CTC = {}, NXC = {};
+  var BFC = {}, CTC = {}, NXC = {}, SJC = {}, SJS = null;
   function bfKind(n) { return /내역/.test(n) ? '내역서' : /공고/.test(n) ? '공고서' : /시방/.test(n) ? '시방서' : /도면/.test(n) ? '도면' : /자재/.test(n) ? '자재' : /현장설명|현설/.test(n) ? '현장설명' : '기타'; }
   function openSite(r, bz, openCo) {
     var d = $('hj');
@@ -722,6 +722,52 @@
     else { put(vT, el('b', 'sk', '000-0000-0000')); put(vA, el('b', 'sk', '주소를 불러오고 있습니다')); pCt = loadCt(false).then(paintQ); }
     if (bz) { var mo = el('button', 'more', '이 업체 낙찰 이력 · 등록 품목 보기'); mo.type = 'button'; mo.addEventListener('click', function () { d.close(); openCo(); }); cc.appendChild(mo); }
     bd.appendChild(cc);
+    /* 낙찰 분석: 이 현장의 사정률·1순위 투찰률·참여 업체 수 + 같은 발주처 흐름 + 전국 사정률 분포 */
+    var an = el('section', 'hja'); an.appendChild(el('h4', null, '낙찰 분석')); bd.appendChild(an);
+    var anBody = el('div', 'anb'); an.appendChild(anBody);
+    if (guest) { an.classList.add('lock'); var aj = el('button', 'more', '가입하면 사정률·투찰률 분석이 보여요'); aj.type = 'button'; aj.addEventListener('click', function () { d.close(); openLogin('signup'); }); an.appendChild(aj); }
+    var num = function (v) { var x = parseFloat(v); return isFinite(x) ? x : null; };
+    var med = function (a) { if (!a.length) return null; var s = a.slice().sort(function (x, y) { return x - y; }); return s[Math.floor(s.length / 2)]; };
+    var pct = function (a, q) { var s = a.slice().sort(function (x, y) { return x - y; }); return s[Math.min(s.length - 1, Math.floor(q * s.length))]; };
+    var kv = function (k, v, sub) { var l = el('div', 'l'); l.appendChild(el('span', null, k)); var b = el('b', null, v); l.appendChild(b); if (sub) l.appendChild(el('small', null, sub)); return l; };
+    var paintAn = function (sj, st) {
+      anBody.textContent = '';
+      var me = el('div', 'ang'); anBody.appendChild(me);
+      var rt = num(r.rate), np = num(r.np), sr = null;
+      if (sj) { sr = sj[1] / sj[0] * 100; me.appendChild(kv('사정률', sr.toFixed(3) + '%', '기초금액 ' + money(sj[0]) + ' → 예정가격 ' + money(sj[1]))); }
+      if (rt) me.appendChild(kv('1순위 투찰률', rt.toFixed(3) + '%', '예정가격 대비 낙찰 금액'));
+      if (np) me.appendChild(kv('참여 업체', np.toLocaleString('ko-KR') + '곳', '이 공고에 투찰한 업체 수'));
+      if (sj && sj[2] && sj[2].length) me.appendChild(kv('추첨된 예비가격', sj[2].join(' · ') + '번', '복수예비가격 15개 중'));
+      // 같은 발주처 흐름 (지금 보고 있는 60일 자료 기준)
+      var same = S.items.filter(function (x) { return x.dm && x.dm === r.dm && x.id !== r.id; });
+      var rr = same.map(function (x) { return num(x.rate); }).filter(function (x) { return x && x > 70 && x < 105; });
+      var nn = same.map(function (x) { return num(x.np); }).filter(function (x) { return x && x > 0; });
+      var dmB = el('div', 'and'); anBody.appendChild(dmB);
+      dmB.appendChild(el('b', 'ht', '같은 발주처 최근 낙찰 ' + same.length.toLocaleString('ko-KR') + '건'));
+      if (rr.length >= 5) {
+        dmB.appendChild(el('p', null, '1순위 투찰률은 ' + pct(rr, .1).toFixed(2) + '% ~ ' + pct(rr, .9).toFixed(2) + '% 사이, 가운데 값 ' + med(rr).toFixed(3) + '%'));
+        if (nn.length >= 5) dmB.appendChild(el('p', null, '참여 업체는 보통 ' + Math.round(med(nn)).toLocaleString('ko-KR') + '곳 (' + Math.round(pct(nn, .1)) + '~' + Math.round(pct(nn, .9)) + '곳)'));
+      } else dmB.appendChild(el('p', 'na', '이 발주처의 최근 낙찰이 ' + rr.length + '건이라 통계로 보기엔 적습니다.'));
+      // 전국 사정률 분포
+      if (st && st.bins && st.bins.length) {
+        var W = 600, H = 120, P = 6, xs = st.bins.map(function (b) { return b[0]; }), mx = Math.max.apply(null, st.bins.map(function (b) { return b[1]; }));
+        var x0 = 97, x1 = 103, bw = (W - P * 2) / ((x1 - x0) * 10);
+        var svg = '<svg viewBox="0 0 ' + W + ' ' + (H + 22) + '" role="img" aria-label="전국 사정률 분포">';
+        st.bins.forEach(function (b) { if (b[0] < x0 || b[0] > x1) return; var h = Math.max(1, b[1] / mx * H), x = P + (b[0] - x0) * 10 * bw; svg += '<rect x="' + x.toFixed(1) + '" y="' + (H - h).toFixed(1) + '" width="' + (bw - 1).toFixed(1) + '" height="' + h.toFixed(1) + '" fill="#cfe1d8"/>'; });
+        if (sr) { var mxp = P + (sr - x0) * 10 * bw; svg += '<line x1="' + mxp.toFixed(1) + '" x2="' + mxp.toFixed(1) + '" y1="0" y2="' + H + '" stroke="#126352" stroke-width="3"/><text x="' + Math.min(W - 70, Math.max(4, mxp + 6)).toFixed(1) + '" y="14" font-size="14" font-weight="800" fill="#126352">이 현장 ' + sr.toFixed(2) + '%</text>'; }
+        [97, 98, 99, 100, 101, 102, 103].forEach(function (v) { svg += '<text x="' + (P + (v - x0) * 10 * bw).toFixed(1) + '" y="' + (H + 18) + '" font-size="13" fill="#6b6f72" text-anchor="middle">' + v + '%</text>'; });
+        svg += '</svg>';
+        var dist = el('div', 'ans'); dist.appendChild(el('b', 'ht', '전국 사정률 분포 · 최근 6개월 ' + st.n.toLocaleString('ko-KR') + '건'));
+        var box = el('div', 'svgw'); box.innerHTML = svg; dist.appendChild(box);
+        dist.appendChild(el('p', 'note2', '사정률은 복수예비가격 추첨으로 정해져 미리 알 수 없습니다. 지난 자료의 분포일 뿐, 낙찰을 보장하지 않습니다.'));
+        anBody.appendChild(dist);
+      }
+    };
+    var sjKey = (r.id || '').split('-')[0], sjDg = (sjKey.replace(/\D/g, '') || '00').slice(-2);
+    if (sjDg.length < 2) sjDg = ('0' + sjDg).slice(-2);
+    var pSj = (SJC[sjDg] ? Promise.resolve(SJC[sjDg]) : fetch('/data/sj/' + sjDg + '.json').then(function (x) { return x.ok ? x.json() : {}; }).catch(function () { return {}; }).then(function (m) { SJC[sjDg] = m; return m; }));
+    var pSs = (SJS ? Promise.resolve(SJS) : fetch('/data/sjstat.json').then(function (x) { return x.ok ? x.json() : null; }).catch(function () { return null; }).then(function (m) { SJS = m; return m; }));
+    var pAn = Promise.all([pSj, pSs]).then(function (a) { paintAn(a[0] && a[0][sjKey], a[1]); });
     var fc = el('section', 'hjf'); var fh = el('h4', null, '입찰공고 첨부파일'); fc.appendChild(fh);
     var fb = el('div', 'fl'); fc.appendChild(fb); bd.appendChild(fc);
     sm.insertBefore(el('h4', null, '현장 정보'), sm.firstChild); bd.appendChild(sm);
@@ -776,7 +822,7 @@
     var pNx = NXC[dg] ? Promise.resolve(NXC[dg]) : fetch('/data/nx/' + dg + '.json').then(function (x) { return x.ok ? x.json() : {}; }).catch(function () { return {}; }).then(function (m) { NXC[dg] = m; return m; });
     pNx.then(showNx);
     var shown = false, go = function () { if (shown) return; shown = true; if (!d.open) d.show(); };
-    Promise.all([pCt, pBf, pNx]).then(go, go); setTimeout(go, 1500);
+    Promise.all([pCt, pBf, pNx, pAn]).then(go, go); setTimeout(go, 1500);
   }
   function openShare(c, src) {
     var d = $('sh');
