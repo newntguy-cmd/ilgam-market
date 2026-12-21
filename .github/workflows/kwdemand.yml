@@ -1,0 +1,19 @@
+name: kw-demand
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  kw:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 키워드 검색량
+        env:
+          NAVER_AD_CUSTOMER_ID: ${{ secrets.NAVER_AD_CUSTOMER_ID }}
+          NAVER_AD_ACCESS_LICENSE: ${{ secrets.NAVER_AD_ACCESS_LICENSE }}
+          NAVER_AD_SECRET_KEY: ${{ secrets.NAVER_AD_SECRET_KEY }}
+        run: python3 tools/kw_demand.py
+      - name: 암호화 저장
+        run: |
+          openssl smime -encrypt -binary -aes256 -in /tmp/kw/kw.json -out /tmp/kw/kw.enc -outform DER tools/ad_cert.pem
+          cd /tmp/kw && rm kw.json && git init -q -b kwstats && git add -A && git -c user.name=bot -c user.email=bot@ilgammarket.co.kr commit -qm "kw" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" kwstats
