@@ -59,7 +59,7 @@
     if (/^[A-Za-z0-9-]{6,40}$/.test(id) && BD.indexOf(id) < 0) { BD.push(id); bdSave(); }
   })();
   function cloudList() { return Object.keys(WL).concat(RG.map(function (r) { return '@지역:' + r; })).concat(BD.map(function (b) { return '@공고:' + b; })); }
-  var NOTIFY = true;            // 이메일 알림 켜짐 여부(로그인 시 클라우드와 동기화)
+  var NOTIFY = (function () { try { return localStorage.getItem('ig_nt') !== '0'; } catch (e) { return true; } })();            // 이메일 알림 켜짐 여부(로그인 시 클라우드와 동기화)
   var syncT = 0;
   function cloudPush() {
     if (!window.IGAUTH || !window.IGAUTH.user) return;
@@ -75,7 +75,7 @@
           else if (k.indexOf('@공고:') === 0) { var bi = k.slice(4); if (BD.indexOf(bi) < 0) BD.push(bi); }
           else if (!WL[k]) WL[k] = { b: bizOf(k), seen: S.maxD };
         });
-        NOTIFY = r.notify !== false;
+        NOTIFY = r.notify !== false; try { localStorage.setItem('ig_nt', NOTIFY ? '1' : '0'); } catch (e) {}
       }
       wlSave(); rgSave(); bdSave(); render(); rgAsk(); return A.push(cloudList(), NOTIFY);
     }).catch(function () {});
@@ -123,7 +123,11 @@
   function bizOf(name) { for (var i = 0; i < S.items.length; i++) if (S.items[i].co === name && S.items[i].b) return S.items[i].b; return ''; }
   var joinShown = false;
   (function () { var j = document.getElementById('hjoin'); if (!j) return; j.addEventListener('click', function () { openLogin('signup'); }); var it = document.getElementById('intro'), ij = document.getElementById('introjoin'); if (ij) ij.addEventListener('click', function () { openLogin('signup'); }); function sync() { var m = !!(window.IGAUTH && window.IGAUTH.user); j.hidden = m; if (it) it.hidden = m; } window.addEventListener('ig-auth', sync); sync(); })();
+  // 로그인 확인 전에도 지난번 로그인 상태로 먼저 그려서, 손님 화면이 잠깐 보였다 바뀌지 않게 합니다
+  function emC() { try { return localStorage.getItem('ig_em') || ''; } catch (e) { return ''; } }
+  function curEmail() { var A = window.IGAUTH; if (A && A.user) return A.user.email; if (A && A.ready) return ''; return emC(); }
   window.addEventListener('ig-auth', function () {
+    try { var A0 = window.IGAUTH; if (A0 && A0.user) localStorage.setItem('ig_em', A0.user.email || ''); else if (A0 && A0.ready) localStorage.removeItem('ig_em'); } catch (e) {}
     if (window.IGAUTH.user) loadMe(); else { try { localStorage.removeItem('ig_me'); } catch (e) {} document.documentElement.classList.add('iggate'); ME = null; CT = {}; CTLOCK = {}; CTNONE = {}; paintTier(); }
     render(); if (window.IGAUTH.user && S.items.length) cloudSync();
     if (!window.IGAUTH.user && !joinShown && /[?&]join=1/.test(location.search)) { joinShown = true; openLogin('signup'); }
@@ -271,7 +275,7 @@
   })();
   function paintTier() {
     var t = $('tier'), dl = $('dl'), A = window.IGAUTH;
-    if (dl) { var locked = !!(A && A.user && ME && ME.tier === 'free'); dl.textContent = locked ? '엑셀로 받기 · 일감 마스터' : '엑셀로 받기'; dl.classList.toggle('locked', locked); }
+    if (dl) { var locked = !!(curEmail() && ME && ME.tier === 'free'); dl.textContent = locked ? '엑셀로 받기 · 일감 마스터' : '엑셀로 받기'; dl.classList.toggle('locked', locked); }
     if (!t) return;
     if (!A || !A.user || !ME) { t.hidden = true; return; }
     t.hidden = false; t.className = 'tier ' + ME.tier;
@@ -337,7 +341,7 @@
     if (box.getAttribute('data-k') === key && box.firstChild) return; // 같은 상태면 다시 그리지 않아 메뉴를 옮겨도 깜빡이지 않게
     box.setAttribute('data-k', key); box.textContent = '';
     document.documentElement.classList.toggle('ig-in', !!(A && A.user) || (ck === '1' && !(window.igKnown && window.igKnown())));
-    var fc = $('fcta'); if (fc) { fc.hidden = !!(A && A.user); if (!fc.getAttribute('data-b')) { fc.setAttribute('data-b', '1'); $('fctab').addEventListener('click', function () { openLogin('signup'); }); } }
+    var fc = $('fcta'); if (fc) { fc.hidden = !!curEmail(); if (!fc.getAttribute('data-b')) { fc.setAttribute('data-b', '1'); $('fctab').addEventListener('click', function () { openLogin('signup'); }); } }
     if (!A || !A.user) {
       var cached = false; try { cached = !!localStorage.getItem('ig_me'); } catch (e) {}
       if (cached && !(window.igKnown && window.igKnown())) { var cp = null; try { cp = (JSON.parse(localStorage.getItem('ig_me')) || {}).tier !== 'pro'; } catch (e) {} if (cp !== null) box.appendChild(payBtn(cp === false)); var bc = el('button', null, '내 계정 ▾'); bc.type = 'button'; box.appendChild(bc); return; }
@@ -364,8 +368,8 @@
   try { renderAcc(); } catch (e) {} // 로그인 확인 전에도 자리를 먼저 채워 둬서, 나중에 나타나며 깜빡이지 않게 함
   document.addEventListener('click', function (e) { var m = document.querySelector('#acc .menu'); if (m && !m.contains(e.target)) { m.hidden = true; var tb = document.querySelector('#acc>button[aria-expanded]'); if (tb) tb.setAttribute('aria-expanded', 'false'); } });
   function accountCard() {
-    var A = window.IGAUTH, box = el('div', 'acct');
-    if (!A || !A.user) {
+    var A = window.IGAUTH, box = el('div', 'acct'), em = curEmail();
+    if (!em) {
       var l = el('div', 'at'); l.appendChild(el('b', null, '로그인하면 새 낙찰을 메일로 보내드려요'));
       l.appendChild(el('span', null, '담은 업체에 새 낙찰이 생기면 아침에 한 통으로 보내고, 폰과 PC에서 같은 목록을 봐요.'));
       box.appendChild(l);
@@ -373,18 +377,18 @@
       return box;
     }
     var l2 = el('div', 'at'); l2.appendChild(el('b', null, '새 낙찰 이메일 알림'));
-    l2.appendChild(el('span', null, A.user.email + ' 로 매일 아침, 담은 업체에 새 낙찰이 있을 때만 보냅니다.'));
+    l2.appendChild(el('span', null, em + ' 로 매일 아침, 담은 업체에 새 낙찰이 있을 때만 보냅니다.'));
     box.appendChild(l2);
     var sw = el('button', 'sw'); sw.type = 'button'; sw.setAttribute('role', 'switch'); sw.setAttribute('aria-checked', String(NOTIFY));
     sw.setAttribute('aria-label', '새 낙찰 이메일 알림'); sw.appendChild(el('i'));
-    sw.addEventListener('click', function () { NOTIFY = !NOTIFY; sw.setAttribute('aria-checked', String(NOTIFY)); cloudPush(); });
+    sw.addEventListener('click', function () { NOTIFY = !NOTIFY; try { localStorage.setItem('ig_nt', NOTIFY ? '1' : '0'); } catch (e) {} sw.setAttribute('aria-checked', String(NOTIFY)); cloudPush(); });
     box.appendChild(sw);
-    var lo = el('button', 'lo', '로그아웃'); lo.type = 'button'; lo.addEventListener('click', function () { A.logout(); }); box.appendChild(lo);
+    var lo = el('button', 'lo', '로그아웃'); lo.type = 'button'; lo.addEventListener('click', function () { try { localStorage.removeItem('ig_em'); } catch (e) {} if (window.IGAUTH && window.IGAUTH.logout) window.IGAUTH.logout(); }); box.appendChild(lo);
     return box;
   }
 
   function regionCard() {
-    var A = window.IGAUTH, logged = !!(A && A.user);
+    var A = window.IGAUTH, logged = !!curEmail();
     var box = el('div', 'acct rgc');
     var free = !!(logged && ME && ME.tier === 'free'), cap = free ? 1 : 20;
     var l = el('div', 'at'); l.appendChild(el('b', null, '지역 알림 · 업체를 고르지 않아도 돼요'));
@@ -579,7 +583,7 @@
 
   // 가입 유도용 열람 제한(비회원). 토스 승인 전에는 GATE.on = false 로 꺼 둡니다. 숫자는 반응을 보고 조절합니다.
   var GATE = { on: false, guestList: 20, guestCo: 3 };
-  function isGuest() { return !(window.IGAUTH && window.IGAUTH.user); }
+  function isGuest() { return !curEmail(); }
   function gateCo(biz) {
     if (!GATE.on || !isGuest()) return true;
     var k = 'ig_co_' + new Date().toISOString().slice(0, 10), a = [];
@@ -604,7 +608,7 @@
       var row = el('div', 'row' + (gated && ri < PV ? ' pv' : ''));
       row.appendChild(el('span', 'rg', r.rg || '-'));
       row.appendChild(el('span', 'kd', r.cat || ''));
-      var nm = el('div', 'nm'), mem = !!(window.IGAUTH && window.IGAUTH.user) || ri < PV;
+      var nm = el('div', 'nm'), mem = !!curEmail() || ri < PV;
       nm.appendChild(mem ? document.createTextNode(r.nm) : lockSplit(r.nm));
       var sm2 = el('small', null); if (mem) sm2.textContent = r.dm; else sm2.appendChild(lockSplit(r.dm)); nm.appendChild(sm2);
       var src = r.u;
@@ -829,7 +833,7 @@
     }).join(' ');
   }
   function coDetail(c) {
-    var A = window.IGAUTH, member = !!(A && A.user);
+    var A = window.IGAUTH, member = !!curEmail();
     var d = el('div', 'cdet');
     var tot = 0; c.rows.forEach(function (r) { tot += r.amt || 0; });
     var top = el('div', 'dtop');
@@ -1053,7 +1057,7 @@
       var cn = renderCo(wlist, true);
       $('board').insertBefore(regionCard(), $('board').firstChild);
       $('board').insertBefore(accountCard(), $('board').firstChild);
-      $('meta').textContent = wlCount() ? '관심업체 ' + wlCount() + '곳' + (window.IGAUTH && window.IGAUTH.user ? '' : ' · 이 기기에 저장돼요') : '';
+      $('meta').textContent = wlCount() ? '관심업체 ' + wlCount() + '곳' + (curEmail() ? '' : ' · 이 기기에 저장돼요') : '';
       $('title').textContent = '관심업체';
       // 이번에 보여 준 낙찰은 확인한 것으로 기록합니다 (다음 방문부터 NEW가 사라집니다)
       if (!S.partial && S.maxD) { Object.keys(WL).forEach(function (k) { WL[k].seen = S.maxD; }); if (JSON.stringify(WL) !== seenBefore) wlSave(); }
@@ -1090,7 +1094,7 @@
 
   try { renderGnb(); } catch (e) {}
   function boot(data) {
-    S.items = data.items || []; S.items.forEach(function (r) { r.cat = catOf(r); }); window.igCsOpts && window.igCsOpts(); S.corp = data.corp || {}; S.sample = !!data.sample; S.partial = !!data.partial;
+    S.items = data.items || []; S.items.forEach(function (r) { r.cat = catOf(r); if (r.ck && !r.cc) r.cc = r.co; }); window.igCsOpts && window.igCsOpts(); S.corp = data.corp || {}; S.sample = !!data.sample; S.partial = !!data.partial;
     S.maxD = S.items.reduce(function (m, r) { return r.d && r.d > m ? r.d : m; }, '');
     fillSelect($('fRegion'), ['전체'].concat(uniq('rg')), '전체');
     fillSelect($('fKind'), ['전체'].concat(CATORDER.filter(function (c) { return S.items.some(function (r) { return r.cat === c; }); })), S.kind);
@@ -1175,7 +1179,7 @@
   function loadFull() {
     if (fullP) return fullP;
     fullP = fetch(DATA_URL, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (data) {
-      S.items = data.items || []; S.items.forEach(function (r) { r.cat = catOf(r); }); window.igCsOpts && window.igCsOpts(); S.partial = false;
+      S.items = data.items || []; S.items.forEach(function (r) { r.cat = catOf(r); if (r.ck && !r.cc) r.cc = r.co; }); window.igCsOpts && window.igCsOpts(); S.partial = false;
       fillSelect($('fRegion'), ['전체'].concat(uniq('rg')), $('fRegion').value || '전체');
       fillSelect($('fKind'), ['전체'].concat(CATORDER.filter(function (c) { return S.items.some(function (r) { return r.cat === c; }); })), S.kind);
       Object.keys(WL).forEach(function (k) { if (!WL[k].b) WL[k].b = bizOf(k); });
