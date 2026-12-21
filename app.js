@@ -464,7 +464,7 @@
       else if (t.href) { b = el('a', 'tablink', t.label); b.href = t.href; }
       else {
         b = el('button', t.ready ? null : 'soonTab', t.label);
-        if (t.id === 'wl') { b.textContent = '관심업체'; if (wlCount()) b.appendChild(el('i', 'cnt', String(wlCount()))); }
+        if (t.id === 'wl') { b.textContent = '관심업체'; if (wlCount()) b.appendChild(el('i', 'cnt', String(wlCount()))); ['pointerenter', 'focus'].forEach(function (ev) { b.addEventListener(ev, function () { if (S.partial) loadFull(); }, { passive: true }); }); }
         b.type = 'button';
         b.setAttribute('aria-current', String(S.tab === t.id || (t.id === 'win' && S.tab === 'co')));
         b.addEventListener('click', function () { var was = S.tab; S.tab = t.id; S.shown = PAGE; goHist(t.id); render(); if (was === 'home' || t.id === 'home') window.scrollTo(0, 0); });
@@ -1196,6 +1196,8 @@
       boot(d);
       // 60일 전체는 필요한 화면(기간 '전체 60일'·검색·관심업체 등)을 열 때 받습니다. 손가락이 닿기 시작하면 미리 받아 둡니다.
       ['fPeriod', 'fQ'].forEach(function (id) { var e = $(id); if (e) ['pointerdown', 'focus'].forEach(function (ev) { e.addEventListener(ev, loadFull, { once: true, passive: true }); }); });
+      // 로그인한 분·관심업체를 담아 둔 분은 전체 자료를 미리 받아 둬서, 관심업체·검색을 눌렀을 때 기다림 없이 바로 뜨게 합니다
+      if (curEmail() || wlCount()) setTimeout(loadFull, 800);
     }).catch(function () {
       loadFull().then(function () { boot({ items: S.items, updated: '' }); }, function () {});
     });
