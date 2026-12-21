@@ -59,7 +59,8 @@
   function refresh() {
     var A = window.IGAUTH;
     if (!A || !A.ready) return;
-    if (!A.user) { built = false; try { localStorage.removeItem('ig_me'); } catch (e) {} return; }
+    if (!A.user) { built = false; try { localStorage.removeItem('ig_me'); localStorage.removeItem('ig_em'); } catch (e) {} return; }
+    try { localStorage.setItem('ig_em', A.user.email || ''); } catch (e) {}
     build(A.user);
     A.token().then(function (tk) {
       var rq = ''; try { var rf = localStorage.getItem('ig_ref'); if (rf) rq = '&r=' + encodeURIComponent(rf); } catch (e) {}
@@ -72,6 +73,8 @@
     }, function () {});
   }
 
+  // 지난번에 로그인했던 기기는 로그인 확인 전에도 같은 머리말(결제·내 계정)을 바로 그려서, 머리말이 뒤늦게 바뀌지 않게 합니다
+  try { var c0 = cached(), em0 = localStorage.getItem('ig_em'); if (c0 && em0 && !built) build({ email: em0 }); } catch (e) {}
   window.addEventListener('ig-auth', refresh);
   if (window.IGAUTH && window.IGAUTH.ready) refresh();
   else if (!window.IGAUTH) { var s = document.createElement('script'); s.type = 'module'; s.src = '/auth.js'; document.head.appendChild(s); }
