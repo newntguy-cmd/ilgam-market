@@ -1021,3 +1021,9 @@ body[data-tab=win] section.hero .wrap{padding-top:16px!important;padding-bottom:
 *,*::before,*::after{animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important}
 .bzco button:hover,.mkc:hover,.ab-nums>div:hover,.ab-pay:hover,.hc[data-act]:hover,.ab-card:hover,a.pc:hover,.ab-rqc button:hover,.go:hover,.fcta button:hover,.btn.go:hover,.corner button:hover,.pbtn:hover,.btn:hover,.btn.ghost:hover,.more button:hover,.gnb a.hot:hover,header nav a.hot:hover,.ab-bdc:hover,html .ab-hero .ab-pay:hover,html .pk:hover,html .pk:nth-child(even):hover,html .pk.rec:hover,.mkc:hover i,.ab-hero .ab-ask .go:hover svg,html .ab-hero .ab-pay:hover::after{transform:none!important}
 @media (min-width:861px){html .ab-pc:hover{transform:rotate(-3deg)!important}}@media (max-width:860px){html .ab-pc:hover{transform:none!important}}
+/* 첫 화면: 손님은 가입하기, 회원은 결제·기간 연장 */
+html:not(.ig-in) .ab-hero .ab-r1 .ab-pm{display:none!important}
+html:not(.ig-in) .ab-hero .ab-r1 .ab-jn{display:inline-flex!important}
+.ab-ht h1.h1q{font-size:clamp(40px,3.6vw,60px)!important;line-height:1.2;letter-spacing:-.02em;word-break:keep-all}
+.ab-ht h1.h1q em{white-space:nowrap}
+@media (max-width:640px){html body .ab-hero .ab-ht h1.h1q{font-size:26px!important}}
