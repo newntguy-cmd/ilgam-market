@@ -527,8 +527,18 @@
     $('fRegion').value = S.regions.length === 1 ? S.regions[0] : '전체';
     $('fKind').value = S.kinds.length === 1 ? S.kinds[0] : '전체';
   }
+  var FOPEN = '';
+  document.addEventListener('click', function (e) { if (FOPEN && e.target.isConnected && !e.target.closest('#regionChips')) { FOPEN = ''; renderChips(); } });
+  document.addEventListener('keydown', function (e) { if (FOPEN && e.key === 'Escape') { FOPEN = ''; renderChips(); } });
   function chipRow(box, label, items, onPick) {
-    var row = el('div', 'frow'); row.appendChild(el('span', 'fl', label));
+    var row = el('div', 'frow' + (FOPEN === label ? ' open' : ''));
+    var sel = items.filter(function (it) { return it.on && it.v !== '' && it.v !== -1; });
+    if (sel.length) row.classList.add('has');
+    var fb = el('button', 'fl'); fb.type = 'button'; fb.setAttribute('aria-expanded', String(FOPEN === label));
+    fb.appendChild(el('span', 'fk', label));
+    fb.appendChild(el('b', null, sel.length ? sel[0].t + (sel.length > 1 ? ' 외 ' + (sel.length - 1) : '') : '전체'));
+    fb.addEventListener('click', function () { FOPEN = FOPEN === label ? '' : label; renderChips(); });
+    row.appendChild(fb);
     var cs = el('div', 'chips');
     items.forEach(function (it) {
       var b = el('button', 'chip'); b.type = 'button';
@@ -603,7 +613,7 @@
     var board = $('board'); board.textContent = '';
     if (!list.length) { board.appendChild(el('div', 'empty', '조건에 맞는 낙찰이 없어요. 지역이나 검색어를 바꿔 보세요.')); return; }
     var hd = el('div', 'hd');
-    ['지역', '분야', '현장명 · 발주처 · 낙찰 업체 (누르면 연락처 · 내역서)', '낙찰 금액'].forEach(function (t, i) {
+    ['지역', '분야', '현장명 · 낙찰 업체 · 발주처 (누르면 연락처 · 내역서)', '낙찰 금액'].forEach(function (t, i) {
       var s = el('span', null, t); if (i === 3) s.style.textAlign = 'right'; hd.appendChild(s);
     });
     board.appendChild(hd);
@@ -615,8 +625,9 @@
       row.appendChild(el('span', 'rg', r.rg || '-'));
       row.appendChild(el('span', 'kd', r.cat || ''));
       var nm = el('div', 'nm'), mem = !!curEmail() || ri < PV;
-      nm.appendChild(mem ? document.createTextNode(r.nm) : lockSplit(r.nm));
-      var sm2 = el('small', null); if (mem) sm2.textContent = r.dm; else sm2.appendChild(lockSplit(r.dm)); nm.appendChild(sm2);
+      var tt = el('div', 'tt'); tt.appendChild(mem ? document.createTextNode(r.nm) : lockSplit(r.nm)); nm.appendChild(tt);
+      var sub = el('div', 'sub');
+      var sm2 = el('small', 'dm'); if (mem) sm2.textContent = r.dm; else sm2.appendChild(lockSplit(r.dm));
       var src = r.u;
       if (!src && /^[A-Z0-9]+-\d{3}$/.test(r.id || '')) {
         var pr = r.id.split('-');
@@ -626,9 +637,9 @@
       wn.appendChild(el('span', 'wlab', r.s === '낙찰예정' ? '낙찰 예정' : '낙찰'));
       wn.appendChild(el('b', null, r.co));
       wn.appendChild(starBtn(r.co, r.b));
-      nm.appendChild(wn);
+      sub.appendChild(wn); sub.appendChild(sm2); nm.appendChild(sub);
       if (r.cs || r.cc) { var ct = el('small', 'ctr'); var yy = String(new Date().getFullYear()), md = function (s) { return s ? (s.slice(0, 4) !== yy ? s.slice(2, 4) + '년 ' : '') + (+s.slice(5, 7)) + '월 ' + (+s.slice(8, 10)) + '일' : ''; };
-        ct.textContent = (r.cs ? '착공 ' + md(r.cs) + (r.ce ? ' · 준공 ' + md(r.ce) : '') : '') + (r.cc ? (r.cs ? ' · ' : '') + (r.cc !== r.co ? '계약 ' + r.cc : '계약 체결') : ''); nm.appendChild(ct); }
+        ct.textContent = (r.cs ? '착공 ' + md(r.cs) + (r.ce ? ' · 준공 ' + md(r.ce) : '') : '') + (r.cc ? (r.cs ? ' · ' : '') + (r.cc !== r.co ? '계약 ' + r.cc : '계약 체결') : ''); sub.appendChild(ct); }
       row.appendChild(nm);
       var am = el('div', 'am', money(r.amt));
       am.appendChild(el('small', null, dshort(r.d) + (r.np ? ' · ' + r.np + '개사 참여' : '')));
