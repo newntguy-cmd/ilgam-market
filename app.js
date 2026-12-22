@@ -2,22 +2,31 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var TABS = [
-    { id: 'home', label: '회사소개', desc: '일감마켓이 시작된 이야기', ready: true, hidden: true },
+    { id: 'home', label: '홈', desc: '일감마켓 첫 화면', ready: true, sx: true },
+    { grp: '낙찰' },
     { id: 'win', label: '낙찰정보', desc: '방금 낙찰된 현장과 업체', ready: true },
-    { id: 'co', label: '업체', ready: true, hidden: true },
+    { id: 'sch', label: '착공 일정', desc: '착공을 앞둔 현장, 착공일 빠른 순', ready: true, sx: true },
+    { id: 'itm', label: '내역서 품목 찾기', desc: '내가 파는 품목이 들어간 현장', ready: true, sx: true },
+    { id: 'co', label: '낙찰 업체', desc: '조건에 맞는 낙찰 업체', ready: true, sx: true },
+    { grp: '내 영업' },
+    { id: 'wl', label: '관심업체', desc: '담아 둔 업체의 새 낙찰 알림', ready: true },
+    { id: 'lst', label: '영업 목록', desc: '체크해 담아 둔 현장', ready: true, sx: true },
+    { id: 'nt', label: '알림 설정', desc: '지역·업체 새 낙찰 아침 메일', ready: true, sx: true },
+    { grp: '거래 · 소식' },
     { id: 'sell', label: '직거래장터', desc: '물건 팔아요 · 견적 받아요 · 같이 입찰해요', href: 'market/' },
-    { id: 'wl', label: '관심', desc: '담아 둔 업체의 새 낙찰 알림', ready: true },
     { id: 'buy', label: '중고매입', desc: '냉난방기·에어컨·사무집기 매입을 일감마켓에서 검토합니다', buy: 'buy' },
     { id: 'news', label: '건설뉴스', desc: '국토교통부 보도자료·입찰안내 중 건설 소식', href: 'news/' },
-    { id: 'cs', label: '고객센터', desc: '문의와 자주 묻는 질문', cs: true },
+    { id: 'cs', label: '고객센터', desc: '문의와 자주 묻는 질문', cs: true, mo: true },
+    { id: 'st', label: '입찰 통계', ready: true, hidden: true },
     { id: 'bid', label: '입찰', ready: false, hidden: true },
     { id: 'con', label: '계약', ready: false, hidden: true },
   ];
   var PAGE = 30;
-  var S = { cs: '', corp: {}, openCo: '', openWin: '', band: 0, tab: 'home', regions: [], kind: '전체', kinds: [], amts: [], q: '', sort: 'd', period: 'd3', shown: PAGE, items: [], sample: false, maxD: '' };
+  var S = { cs: '', corp: {}, openCo: '', openWin: '', band: 0, tab: 'home', regions: [], kind: '전체', kinds: [], amts: [], q: '', sort: 'd', period: 'd3', mode: 'q', qi: [], csr: [], kpi: '', sk: 'd', sd: -1, shown: PAGE, items: [], sample: false, maxD: '' };
 
   var HT = (location.hash || '').slice(1);
-  if (['home', 'win', 'co', 'wl', 'bid', 'con'].indexOf(HT) > -1) S.tab = HT;
+  if (['home', 'win', 'co', 'wl', 'sch', 'itm', 'lst', 'nt', 'bid', 'con'].indexOf(HT) > -1) S.tab = HT;
+  if (S.tab === 'itm') S.mode = 'it'; if (S.tab === 'sch') { S.sk = 'cs'; S.sd = 1; } if (S.tab === 'co' || S.tab === 'wl') { S.sk = 'amt'; S.sd = -1; }
   // 메뉴를 옮길 때마다 기록을 남겨, 브라우저 '뒤로'가 사이트를 떠나지 않고 직전 화면(스크롤 위치 포함)으로 돌아가게 합니다.
   try { history.scrollRestoration = 'manual'; history.replaceState({ tab: S.tab, y: 0 }, ''); } catch (e) {}
   function goHist(tab) {
@@ -443,39 +452,58 @@
     return d.toISOString().slice(0, 10);
   }
   var AMTR = [['1천만 원 미만', 0, 1e7], ['1천만~5천만', 1e7, 5e7], ['5천만~1억', 5e7, 1e8], ['1억~5억', 1e8, 5e8], ['5억~10억', 5e8, 1e9], ['10억 이상', 1e9, 1e18]];
+  var CSR = [['이미 착공', -9999, 0], ['이번 주', 0, 7], ['다음 주', 7, 14], ['이번 달 안', 0, 31], ['1~3개월 뒤', 31, 92]];
+  function dday(x) { return Math.round((Date.parse(x) - Date.parse(S.maxD)) / 864e5); }
+  var FULLD = '';
+  function fromD() { var p = S.period; return p === 'last' ? S.maxD : p === 'd3' ? ago(2) : p === 'week' ? ago(6) : p === 'm1' ? ago(29) : ''; }
   function filtered(skip) {
-    var q = S.q.trim().toLowerCase();
-    var from = '';
-    if (S.tab === 'win' && S.maxD && !S.cs && skip !== 'cs') from = S.period === 'last' ? S.maxD : S.period === 'd3' ? ago(2) : S.period === 'week' ? ago(6) : '';
+    var q = S.q.trim().toLowerCase(), t = S.tab;
+    var from = (t === 'win' || t === 'itm' || t === 'co') && S.maxD && S.kpi !== 'today' ? fromD() : '';
     return S.items.filter(function (r) {
       if (from && (r.d || '') < from) return false;
+      if (S.kpi === 'today' && t === 'win' && r.d !== FULLD) return false;
+      if (t === 'sch' && (!r.cs || dday(r.cs) < 0 || dday(r.cs) > 92)) return false;
+      if (t === 'itm' && !itN(r)) return false;
       if (skip === 'all') return true;
-      if (skip !== 'cs' && S.cs && (S.cs === 'has' ? !r.cs : (r.cs || '').slice(0, 7) !== S.cs)) return false;
       if (skip !== 'region' && S.regions.length && S.regions.indexOf(r.rg || '미분류') < 0) return false;
       if (skip !== 'kind' && S.kinds.length && S.kinds.indexOf(r.cat) < 0) return false;
       if (skip !== 'amt' && S.amts.length && !S.amts.some(function (i) { return (r.amt || 0) >= AMTR[i][1] && (r.amt || 0) < AMTR[i][2]; })) return false;
+      if (skip !== 'csr' && S.csr.length && !(r.cs && S.csr.some(function (i) { var x = dday(r.cs); return x >= CSR[i][1] && x < CSR[i][2]; }))) return false;
       if (q && (r.nm + ' ' + r.co + ' ' + r.dm).toLowerCase().indexOf(q) < 0) return false;
+      if (S.qi.length && !itHits(r)) return false;
       return true;
     });
   }
 
   var IC = { ask: '<rect x="3" y="9" width="18" height="4" rx="1"/><path d="M5 13v7M19 13v7M7 9V5h10v4"/>', buy: '<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>', news: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 12.5h8M8 16h5"/>', home: '<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 8h2M13 8h2M9 12h2M13 12h2M10 21v-4h4v4"/>', cs: '<path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19c0 1.5-2 2.5-5 2.5"/>', win: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>', st: '<path d="M5 20v-7M12 20V5M19 20V10"/>', wl: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>', sell: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/>', need: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/>', about: '<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 8h2M13 8h2M9 12h2M13 12h2M10 21v-4h4v4"/>' };
+  IC.home = '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>';
+  IC.win = '<path d="M4 20h16M7 16l4-4 3 3 6-7"/>';
+  IC.sch = '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>';
+  IC.itm = '<path d="M9 4h6l1 3h4v13H4V7h4zM9 12h6M9 16h4"/>';
+  IC.co = '<path d="M4 21V8l8-5 8 5v13M9 21v-6h6v6"/>';
+  IC.wl = '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>';
+  IC.lst = '<path d="M5 4h14v17l-7-4-7 4z"/>';
+  IC.nt = '<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/>';
+  IC.sell = '<path d="M3 7h18l-2 13H5zM8 7a4 4 0 0 1 8 0"/>';
+  IC.buy = '<path d="M3 12h13M12 7l5 5-5 5M21 4v16"/>';
+  IC.news = '<path d="M5 4h11v16H5zM16 8h3v10a2 2 0 0 1-2 2M8 8h5M8 12h5M8 16h3"/>';
   function renderGnb() {
     var g = $('gnb'); g.textContent = '';
     TABS.forEach(function (t) {
       var b, ic = IC[t.id] || '';
+      if (t.grp) { g.appendChild(el('span', 'grp', t.grp)); return; }
       if (t.hidden) return;
       if (t.cs) { b = el('button', null, t.label); b.type = 'button'; b.setAttribute('data-cs', '1'); }
       else if (t.buy) { b = el('button', null, t.label); b.type = 'button'; b.setAttribute('data-buy', t.buy); }
       else if (t.href) { b = el('a', 'tablink', t.label); b.href = t.href; }
       else {
-        b = el('button', t.ready ? null : 'soonTab', t.label);
-        if (t.id === 'wl') { b.textContent = '관심업체'; if (wlCount()) b.appendChild(el('i', 'cnt', String(wlCount()))); ['pointerenter', 'focus'].forEach(function (ev) { b.addEventListener(ev, function () { if (S.partial) loadFull(); }, { passive: true }); }); }
+        b = el('button', null, t.label);
+        if (t.id === 'wl' || t.id === 'lst') { var n0 = t.id === 'wl' ? wlCount() : lstCount(); if (n0) b.appendChild(el('i', 'cnt', String(n0))); ['pointerenter', 'focus'].forEach(function (ev) { b.addEventListener(ev, function () { if (S.partial) loadFull(); }, { passive: true }); }); }
         b.type = 'button';
-        b.setAttribute('aria-current', String(S.tab === t.id || (t.id === 'win' && S.tab === 'co')));
-        b.addEventListener('click', function () { var was = S.tab; S.tab = t.id; S.shown = PAGE; goHist(t.id); render(); if (was === 'home' || t.id === 'home') window.scrollTo(0, 0); });
+        b.setAttribute('aria-current', String(S.tab === t.id));
+        b.addEventListener('click', function () { var was = S.tab; wsGo(t.id); if (was === 'home' || t.id === 'home') window.scrollTo(0, 0); });
       }
-      
+      if (t.sx) b.classList.add('sx'); if (t.mo) b.classList.add('mo');
       b.setAttribute('data-tab', t.id);
       if (t.desc) b.title = t.desc;
       if (ic) { var sp = el('span', 'em'); sp.setAttribute('aria-hidden', 'true'); sp.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ic + '</svg>'; b.insertBefore(sp, b.firstChild); }
@@ -486,13 +514,13 @@
   // 메뉴는 처음에 한 번만 만들고, 이후에는 현재 위치 표시만 바꿉니다 (탭을 옮길 때 메뉴가 깜빡이지 않게)
   function syncGnb() {
     var g = $('gnb');
-    if (g.getAttribute('data-ok') !== '1') { renderGnb(); g.setAttribute('data-ok', '1'); return; }
+    if (g.getAttribute('data-ok') !== '1' || !g.querySelector('.grp')) { renderGnb(); g.setAttribute('data-ok', '1'); return; }
     var kids = g.children;
     for (var i = 0; i < kids.length; i++) {
       var k = kids[i], id = k.getAttribute('data-tab');
       if (!id) continue;
-      if (k.hasAttribute('aria-current')) k.setAttribute('aria-current', String(S.tab === id || (id === 'win' && S.tab === 'co')));
-      if (id === 'wl') { var n = wlCount(), c = k.querySelector('.cnt'); if (n) { if (!c) { c = el('i', 'cnt'); k.appendChild(c); } c.textContent = String(n); } else if (c) c.remove(); }
+      if (k.hasAttribute('aria-current')) k.setAttribute('aria-current', String(S.tab === id));
+      if (id === 'wl' || id === 'lst') { var n = id === 'wl' ? wlCount() : lstCount(), c = k.querySelector('.cnt'); if (n) { if (!c) { c = el('i', 'cnt'); k.appendChild(c); } c.textContent = String(n); } else if (c) c.remove(); }
     }
   }
 
@@ -523,71 +551,46 @@
     return Object.keys(m).sort(function (a, b) { return m[b] - m[a]; });
   }
 
-  function syncSel() {
-    $('fRegion').value = S.regions.length === 1 ? S.regions[0] : '전체';
-    $('fKind').value = S.kinds.length === 1 ? S.kinds[0] : '전체';
-  }
+  function syncSel() {}
+  // ---- 조건 고르기(드롭다운 · 체크) ----
   var FOPEN = '';
-  document.addEventListener('click', function (e) { if (FOPEN && e.target.isConnected && !e.target.closest('#regionChips')) { FOPEN = ''; renderChips(); } });
+  document.addEventListener('click', function (e) { if (FOPEN && e.target.isConnected && !e.target.closest('.dd')) { FOPEN = ''; renderChips(); } });
   document.addEventListener('keydown', function (e) { if (FOPEN && e.key === 'Escape') { FOPEN = ''; renderChips(); } });
-  function chipRow(box, label, items, onPick) {
-    var row = el('div', 'frow' + (FOPEN === label ? ' open' : ''));
-    var sel = items.filter(function (it) { return it.on && it.v !== '' && it.v !== -1; });
-    if (sel.length) row.classList.add('has');
-    var fb = el('button', 'fl'); fb.type = 'button'; fb.setAttribute('aria-expanded', String(FOPEN === label));
-    fb.appendChild(el('span', 'fk', label));
-    fb.appendChild(el('b', null, sel.length ? sel[0].t + (sel.length > 1 ? ' 외 ' + (sel.length - 1) : '') : '전체'));
-    fb.addEventListener('click', function () { FOPEN = FOPEN === label ? '' : label; renderChips(); });
-    row.appendChild(fb);
-    var cs = el('div', 'chips');
-    items.forEach(function (it) {
-      var b = el('button', 'chip'); b.type = 'button';
-      b.appendChild(document.createTextNode(it.t));
-      if (it.n != null) { var nn = el('i', 'n', it.n.toLocaleString('ko-KR')); if (it.m != null) nn.style.minWidth = Math.max(String(it.m.toLocaleString('ko-KR')).length, String(it.n.toLocaleString('ko-KR')).length) + 'ch'; b.appendChild(nn); }
-      b.setAttribute('aria-pressed', String(!!it.on));
-      b.addEventListener('click', function () { S.shown = PAGE; onPick(it); syncSel(); render(); });
-      cs.appendChild(b);
-    });
-    row.appendChild(cs); box.appendChild(row);
-  }
   function toggle(arr, v) { if (v === '' || v === -1) return []; var i = arr.indexOf(v); return i >= 0 ? arr.filter(function (x) { return x !== v; }) : arr.concat([v]); }
   function count(list, fn) { var m = {}; list.forEach(function (r) { var k = fn(r); m[k] = (m[k] || 0) + 1; }); return m; }
-  function renderChips() {
-    var box = $('regionChips'); box.textContent = '';
-    var base = S.items.length ? filtered('region') : [];
-    var rc = count(base, function (r) { return r.rg || '미분류'; });
-    var all = S.items.length ? filtered('all') : [], rcA = count(all, function (r) { return r.rg || '미분류'; });
-    var RO = ['서울', '경기', '인천', '강원', '충북', '충남', '대전', '세종', '전북', '광주·전남', '경북', '대구', '경남', '부산', '울산', '제주', '미분류'];
-    var regs = RO.filter(function (g) { return g !== '미분류' || rcA[g] != null; }).concat(Object.keys(rcA).filter(function (g) { return RO.indexOf(g) < 0; }));
-    var rgItem = function (g) { return { t: g, n: rc[g] || 0, m: rcA[g], on: S.regions.indexOf(g) >= 0, v: g }; };
-    chipRow(box, '지역', [{ t: '전체', n: base.length, m: all.length, on: !S.regions.length, v: '' }].concat(regs.filter(function (g) { return g === '서울'; }).map(rgItem), regs.filter(function (g) { return g !== '서울'; }).map(rgItem)), function (it) { S.regions = toggle(S.regions, it.v); });
-    if (S.tab === 'st') return;
-    var kb = filtered('kind'), kc = count(kb, function (r) { return r.cat; }), kcA = count(all, function (r) { return r.cat; });
-    chipRow(box, '공종', [{ t: '전체', n: kb.length, m: all.length, on: !S.kinds.length, v: '' }].concat(CATORDER.map(function (c) { return { t: c, n: kc[c] || 0, m: kcA[c] || 0, on: S.kinds.indexOf(c) >= 0, v: c }; })), function (it) {
-      if (!it.v) { S.kinds = []; return; }
-      S.kinds = toggle(S.kinds, it.v);
+  function ddBox(box, key, label, items, onPick) {
+    var w = el('div', 'dd' + (FOPEN === key ? ' open' : '')), sel = items.filter(function (it) { return it.on; });
+    if (sel.length) w.classList.add('has');
+    var b = el('button'); b.type = 'button'; b.setAttribute('aria-expanded', String(FOPEN === key));
+    b.appendChild(document.createTextNode(label + ' ')); b.appendChild(el('b', null, sel.length ? sel[0].t + (sel.length > 1 ? ' 외 ' + (sel.length - 1) : '') : '전체'));
+    b.addEventListener('click', function (e) { e.stopPropagation(); FOPEN = FOPEN === key ? '' : key; renderChips(); });
+    w.appendChild(b);
+    var pop = el('div', 'pop');
+    items.forEach(function (it) {
+      var l = el('label'), c = el('input'); c.type = 'checkbox'; c.checked = !!it.on;
+      c.addEventListener('change', function () { S.shown = PAGE; S.kpi = ''; onPick(it); render(); });
+      l.appendChild(c); l.appendChild(document.createTextNode(it.t)); l.appendChild(el('i', null, (it.n || 0).toLocaleString('ko-KR'))); pop.appendChild(l);
     });
-    var ab = filtered('amt');
-    chipRow(box, '금액대', [{ t: '전체', n: ab.length, m: all.length, on: !S.amts.length, v: -1 }].concat(AMTR.map(function (x, i) { return { t: x[0], m: all.filter(function (r) { return (r.amt || 0) >= x[1] && (r.amt || 0) < x[2]; }).length, n: ab.filter(function (r) { return (r.amt || 0) >= x[1] && (r.amt || 0) < x[2]; }).length, on: S.amts.indexOf(i) >= 0, v: i }; })), function (it) { S.amts = toggle(S.amts, it.v); });
-    if (S.tab === 'win') {
-      // 착공 월: 이번 달부터 6개월, 고르면 착공 빠른 순
-      var cb = filtered('cs'), cm = count(cb.filter(function (r) { return r.cs; }), function (r) { return r.cs.slice(0, 7); });
-      var now = new Date(Date.now() + 9 * 36e5), yy = now.getUTCFullYear(), mm = now.getUTCMonth(), ms = [];
-      for (var k = 0; k < 6; k++) { var dt = new Date(Date.UTC(yy, mm + k, 1)), key = dt.toISOString().slice(0, 7); ms.push({ t: (dt.getUTCFullYear() !== yy ? String(dt.getUTCFullYear()).slice(2) + '년 ' : '') + (dt.getUTCMonth() + 1) + '월', n: cm[key] || 0, on: S.cs === key, v: key }); }
-      chipRow(box, '착공', [{ t: '전체', n: null, on: !S.cs, v: '' }].concat(ms.filter(function (x, i) { return i === 0 || x.n > 0 || x.on; })), function (it) {
-        S.cs = (it.v && S.cs !== it.v) ? it.v : '';
-        if (S.cs) { S.sort = 'cs'; } else if (S.sort === 'cs') S.sort = 'd';
-        if ($('fSort')) $('fSort').value = S.sort;
-      });
-    }
-    {
-      // 자리는 항상 잡아 두고 보이기만 바꿉니다 (조건을 고를 때 아래 칸이 밀리지 않게)
-      var on = !!(S.regions.length || S.kinds.length || S.amts.length || S.cs);
-      var rs = el('button', 'frs', '조건 모두 지우기'); rs.type = 'button';
-      if (!on) { rs.style.visibility = 'hidden'; rs.tabIndex = -1; rs.setAttribute('aria-hidden', 'true'); }
-      rs.addEventListener('click', function () { S.regions = []; S.kinds = []; S.amts = []; if (S.cs) { S.cs = ''; if (S.sort === 'cs') { S.sort = 'd'; if ($('fSort')) $('fSort').value = 'd'; } } S.shown = PAGE; syncSel(); render(); });
-      box.appendChild(rs);
-    }
+    w.appendChild(pop); box.appendChild(w);
+  }
+  var RO = ['서울', '경기', '인천', '강원', '충북', '충남', '대전', '세종', '전북', '광주·전남', '경북', '대구', '경남', '부산', '울산', '제주'];
+  function renderChips() {
+    var box = $('regionChips'); if (!box) return; box.textContent = '';
+    var ok = S.items.length > 0;
+    var rb = ok ? filtered('region') : [], rc = count(rb, function (r) { return r.rg || '미분류'; });
+    ddBox(box, 'rg', '지역', RO.map(function (g) { return { t: g, v: g, n: rc[g], on: S.regions.indexOf(g) >= 0 }; }), function (it) { S.regions = toggle(S.regions, it.v); });
+    var kb = ok ? filtered('kind') : [], kc = count(kb, function (r) { return r.cat; });
+    ddBox(box, 'kd', '공종', CATORDER.map(function (c) { return { t: c, v: c, n: kc[c], on: S.kinds.indexOf(c) >= 0 }; }), function (it) { S.kinds = toggle(S.kinds, it.v); });
+    var ab = ok ? filtered('amt') : [];
+    ddBox(box, 'am', '금액', AMTR.map(function (x, i) { return { t: x[0], v: i, n: ab.filter(function (r) { return (r.amt || 0) >= x[1] && (r.amt || 0) < x[2]; }).length, on: S.amts.indexOf(i) >= 0 }; }), function (it) { S.amts = toggle(S.amts, it.v); });
+    var cb = ok ? filtered('csr') : [];
+    ddBox(box, 'cs', '착공', CSR.map(function (x, i) { return { t: x[0], v: i, n: cb.filter(function (r) { if (!r.cs) return false; var d = dday(r.cs); return d >= x[1] && d < x[2]; }).length, on: S.csr.indexOf(i) >= 0 }; }), function (it) { S.csr = toggle(S.csr, it.v); if (S.csr.length && S.tab === 'win') { S.sk = 'cs'; S.sd = 1; } });
+    // 자리는 항상 잡아 두고 보이기만 바꿉니다 (조건을 고를 때 옆 칸이 밀리지 않게)
+    var on = !!(S.regions.length || S.kinds.length || S.amts.length || S.csr.length || S.q || S.qi.length || S.kpi);
+    var rs = el('button', 'wclr', '조건 모두 지우기'); rs.type = 'button';
+    if (!on) { rs.style.visibility = 'hidden'; rs.tabIndex = -1; rs.setAttribute('aria-hidden', 'true'); }
+    rs.addEventListener('click', function () { S.regions = []; S.kinds = []; S.amts = []; S.csr = []; S.q = ''; S.qi = []; S.kpi = ''; $('fQ').value = ''; S.shown = PAGE; render(); });
+    box.appendChild(rs);
   }
 
   function act(r) {
@@ -609,71 +612,214 @@
     a.push(biz); try { localStorage.setItem(k, JSON.stringify(a)); } catch (e) {}
     return true;
   }
+  // ===== 작업 화면(안채) v1: 숫자 카드 · 탭 · 찾기 · 조건 · 표 =====
+  var WINFO = {
+    win: ['낙찰정보', '관급공사 낙찰 업체 · 내역서 품목 · 착공 시기를 한곳에서. 다음 영업처를 먼저 찾으세요.'],
+    sch: ['착공 일정', '착공을 앞둔 현장, 착공일 빠른 순. 공사 시작 전에 먼저 연락할 곳.'],
+    itm: ['내역서 품목 찾기', '내가 파는 품목이 들어간 현장, 내역서에서 바로.'],
+    co: ['낙찰 업체', '조건에 맞는 낙찰 업체, 낙찰 금액 순. 누르면 업체 정보.'],
+    wl: ['관심업체', '담아 둔 업체의 새 낙찰, 한곳에. 새 낙찰은 아침 메일로.'],
+    lst: ['영업 목록', '체크해 담아 둔 현장. 엑셀로 받아 바로 영업.'],
+    nt: ['알림 설정', '고른 지역 · 업체의 새 낙찰, 매일 아침 메일로.']
+  };
+  var WSV = ['win', 'sch', 'itm', 'co', 'wl', 'lst', 'nt'];
+  var HINT = { q: ['청사 신축', '내진보강', '하수관로', 'LH'], it: ['흡음판', '전선', '시스템비계', '스프링클러헤드', '레미콘', 'LED'] };
+  var SEL = {}, LST = {};
+  try { LST = JSON.parse(localStorage.getItem('ig_lst') || '{}') || {}; } catch (e) { LST = {}; }
+  function lstSave() { try { localStorage.setItem('ig_lst', JSON.stringify(LST)); } catch (e) {} }
+  function lstCount() { return Object.keys(LST).length; }
+  var KPIV = { n: null, cs7: null, n7: null };
+  var ITX = null, ITM = null, itxP = null, itmP = null;
+  function idk(r) { return String(r.id || '').split('-')[0].replace(/^T/, ''); }
+  function itN(r) { return (ITX && ITX[idk(r)]) || 0; }
+  function itHits(r) { if (!S.qi.length || !ITM) return null; var L = ITM[idk(r)]; if (!L) return null; var h = L.filter(function (x) { return S.qi.some(function (w) { return x[0].indexOf(w) >= 0; }); }); return h.length ? h : null; }
+  function loadITX() { if (!itxP) itxP = fetch(DATA_URL.replace('public.json', 'itx.json')).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { ITX = d.k || {}; KPIV.n7 = d.n7; return ITX; }, function () { itxP = null; ITX = ITX || {}; return ITX; }); return itxP; }
+  function loadITM() { if (!itmP) itmP = fetch(DATA_URL.replace('public.json', 'itm.json')).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { ITM = {}; (d.items || []).forEach(function (x) { if (x[6]) ITM[x[6]] = x[5]; }); render(); return ITM; }, function () { itmP = null; }); return itmP; }
+  function nf(n) { return (n || 0).toLocaleString('ko-KR'); }
+  function md(x) { return x ? (+x.slice(5, 7)) + '.' + (+x.slice(8, 10)) : ''; }
+  function bzOf(r) { var bz = r.b || ''; if (!bz) bz = bizOf(r.co); return bz; }
+  function openRow(r) { var bz = bzOf(r); if (bz && !gateCo(bz)) return; openSite(r, bz, function () { if (bz && gateCo(bz)) openShare({ co: r.co, biz: bz }); }); }
+  function wsGo(t) { S.tab = t; S.shown = PAGE; S.kpi = ''; SEL = {}; if (t === 'itm') { S.mode = 'it'; loadITM(); } else if (t !== 'itm' && S.mode === 'it' && !S.qi.length) S.mode = 'q';
+    if (t === 'sch') { S.sk = 'cs'; S.sd = 1; } else if (t === 'co' || t === 'wl') { S.sk = 'amt'; S.sd = -1; } else if (S.sk === 'cs' && !S.csr.length) { S.sk = 'd'; S.sd = -1; }
+    goHist(t); render(); }
+  window.igWsGo = wsGo;
+  window.addEventListener('hashchange', function () { var h = (location.hash || '').slice(1); if (WSV.indexOf(h) > -1 && h !== S.tab) wsGo(h); else if ((h === '' || h === 'home') && S.tab !== 'home') { S.tab = 'home'; render(); } });
+  function sortL(L) {
+    var k = S.sk, d = S.sd;
+    return L.sort(function (a, b) {
+      var x = a[k], y = b[k];
+      if (k === 'rate' || k === 'np' || k === 'amt') { x = +x || 0; y = +y || 0; }
+      if (k === 'cs') { x = x || '9999'; y = y || '9999'; }
+      if (k === 'd') { x = x || ''; y = y || ''; }
+      return x < y ? -d : x > y ? d : ((b.amt || 0) - (a.amt || 0));
+    });
+  }
+  function thS(tr, label, key, cls) {
+    var h = el('th', cls || '', label);
+    if (key) { h.classList.add('s'); if (S.sk === key) h.classList.add(S.sd > 0 ? 'up' : 'dn'); h.addEventListener('click', function () { S.sd = S.sk === key ? -S.sd : (key === 'cs' ? 1 : -1); S.sk = key; render(); }); }
+    tr.appendChild(h); return h;
+  }
+  function cbx(on, fn) { var c = el('input', 'cb'); c.type = 'checkbox'; c.checked = !!on; c.addEventListener('click', function (e) { e.stopPropagation(); fn(c.checked); }); return c; }
+  function gateRow(cols, n) {
+    var tr = el('tr', 'igcard gate'), td = el('td'); td.colSpan = cols;
+    var w = el('div', 'gw'); w.appendChild(el('b', null, '남은 현장 ' + nf(n) + '곳, 한눈에')); w.appendChild(el('span', null, '가입하면 7일, 대표 전화 · 주소와 내역서 품목까지 일감 마스터 그대로'));
+    var b = el('button', 'wbtn pri', '가입하기'); b.type = 'button'; b.addEventListener('click', function () { openLogin('signup'); }); w.appendChild(b);
+    td.appendChild(w); tr.appendChild(td); return tr;
+  }
   function renderWin(list) {
     var board = $('board'); board.textContent = '';
-    if (!list.length) { board.appendChild(el('div', 'empty', '조건에 맞는 낙찰이 없어요. 지역이나 검색어를 바꿔 보세요.')); return; }
-    var hd = el('div', 'hd');
-    ['지역', '분야', '현장명 · 낙찰 업체 · 발주처 (누르면 연락처 · 내역서)', '낙찰 금액'].forEach(function (t, i) {
-      var s = el('span', null, t); if (i === 3) s.style.textAlign = 'right'; hd.appendChild(s);
-    });
-    board.appendChild(hd);
-    var gated = document.documentElement.classList.contains('iggate'), PV = 10;
-    var cap = (GATE.on && isGuest()) ? Math.min(S.shown, GATE.guestList) : S.shown;
-    list.slice(0, cap).forEach(function (r, ri) {
-      if (gated && ri === PV) { var gk = el('div', 'iggt'); gk.innerHTML = '<button type="button"><b></b><span>가입하면 7일, 연락처·내역서까지 일감 마스터 그대로</span><i>가입하기</i></button>'; gk.querySelector('b').textContent = '남은 현장 ' + Math.max(0, list.length - PV).toLocaleString('ko-KR') + '곳, 한눈에'; board.appendChild(gk); }
-      var row = el('div', 'row' + (gated && ri < PV ? ' pv' : ''));
-      row.appendChild(el('span', 'rg', r.rg || '-'));
-      row.appendChild(el('span', 'kd', r.cat || ''));
-      var nm = el('div', 'nm'), mem = !!curEmail() || ri < PV;
-      var tt = el('div', 'tt'); tt.appendChild(mem ? document.createTextNode(r.nm) : lockSplit(r.nm)); nm.appendChild(tt);
-      var sub = el('div', 'sub');
-      var sm2 = el('small', 'dm'); if (mem) sm2.textContent = r.dm; else sm2.appendChild(lockSplit(r.dm));
-      var src = r.u;
-      if (!src && /^[A-Z0-9]+-\d{3}$/.test(r.id || '')) {
-        var pr = r.id.split('-');
-        src = 'https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=' + pr[0] + '&bidPbancOrd=' + pr[1];
-      }
-      var wn = el('div', 'wn');
-      wn.appendChild(el('span', 'wlab', r.s === '낙찰예정' ? '낙찰 예정' : '낙찰'));
-      wn.appendChild(el('b', null, r.co));
-      wn.appendChild(starBtn(r.co, r.b));
-      sub.appendChild(wn); sub.appendChild(sm2); nm.appendChild(sub);
-      if (r.cs || r.cc) { var ct = el('small', 'ctr'); var yy = String(new Date().getFullYear()), md = function (s) { return s ? (s.slice(0, 4) !== yy ? s.slice(2, 4) + '년 ' : '') + (+s.slice(5, 7)) + '월 ' + (+s.slice(8, 10)) + '일' : ''; };
-        ct.textContent = (r.cs ? '착공 ' + md(r.cs) + (r.ce ? ' · 준공 ' + md(r.ce) : '') : '') + (r.cc ? (r.cs ? ' · ' : '') + (r.cc !== r.co ? '계약 ' + r.cc : '계약 체결') : ''); sub.appendChild(ct); }
-      row.appendChild(nm);
-      var am = el('div', 'am', money(r.amt));
-      am.appendChild(el('small', null, dshort(r.d) + (r.np ? ' · ' + r.np + '개사 참여' : '')));
-      row.appendChild(am);
-      var hasBz = !!r.b; if (!hasBz) S.items.forEach(function (x) { if (x.co === r.co && x.b) hasBz = true; });
-      if (hasBz) { row.classList.add('click'); row.tabIndex = 0; row.setAttribute('role', 'button'); row.setAttribute('aria-label', r.co + ' 업체 정보 보기'); }
-      var openCo = function () {
-        var bz = r.b || ''; if (!bz) S.items.forEach(function (x) { if (x.co === r.co && x.b) bz = x.b; });
-        if (bz && gateCo(bz)) openShare({ co: r.co, biz: bz });
-      };
-      row.classList.add('click'); row.tabIndex = 0; row.setAttribute('role', 'button'); row.setAttribute('aria-label', r.nm + ' 현장 정보 보기');
-      var openHj = function () { var bz = r.b || ''; if (!bz) S.items.forEach(function (x) { if (x.co === r.co && x.b) bz = x.b; }); if (bz && !gateCo(bz)) return; openSite(r, bz, openCo); };
-      row.addEventListener('click', function (e) { if (e.target.closest('button,a')) return; openHj(); });
-      row.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target === row) { e.preventDefault(); openHj(); } });
-      board.appendChild(row);
-      if (ri === 5 && isGuest()) {
-        var gr = S.regions.length === 1 ? S.regions[0] : '';
-        var mk = el('div', 'nca');
-        var tx = el('div', 'nct'); tx.appendChild(el('b', null, (gr || '내 지역') + '에 새 낙찰이 나면, 아침마다 메일로'));
-        tx.appendChild(el('span', null, '지역을 정해 두면 그 지역 소식만 보내 드려요.'));
-        var mb = el('button', null, '알림 받아보기'); mb.type = 'button';
-        mb.addEventListener('click', function () { if (gr && !RG.length) { RG.push(gr); rgSave(); } openLogin('signup'); });
-        mk.appendChild(tx); mk.appendChild(mb); board.appendChild(mk);
-      }
-    });
-    if (GATE.on && isGuest() && list.length > cap) {
-      var lk = el('div', 'more'); lk.appendChild(el('span', 'mt', (list.length - cap).toLocaleString('ko-KR') + '건이 더 있어요')); var lb = el('button', null, '가입하기'); lb.type = 'button';
-      lb.addEventListener('click', function () { openLogin('signup'); }); lk.appendChild(lb); board.appendChild(lk);
-    } else if (list.length > S.shown) {
-      var m = el('div', 'more'); var b = el('button', null, '더 보기 (' + (list.length - S.shown) + '건 남음)'); b.type = 'button';
-      b.addEventListener('click', function () { S.shown += PAGE; render(); });
-      m.appendChild(b); board.appendChild(m);
+    if (!list.length) {
+      var e0 = el('div', 'wempty');
+      if (S.tab === 'lst') { e0.appendChild(el('b', null, '아직 담은 현장이 없습니다')); e0.appendChild(document.createTextNode('낙찰정보에서 체크한 뒤 「영업 목록에 담기」를 누르면 여기에 모입니다.')); }
+      else { e0.appendChild(el('b', null, '조건에 맞는 현장이 없습니다')); e0.appendChild(document.createTextNode('기간을 늘리거나 조건을 지워 보세요.')); }
+      board.appendChild(e0); return;
     }
+    var gated = document.documentElement.classList.contains('iggate'), PV = 10, cs = S.tab === 'sch';
+    var pg = list.slice(0, S.shown), t = el('table', 'wt'), th = el('thead'), hr = el('tr');
+    var h0 = el('th'); var all = cbx(pg.length && pg.every(function (r) { return SEL[r.id]; }), function (on) { pg.forEach(function (r) { if (on) SEL[r.id] = 1; else delete SEL[r.id]; }); render(); }); all.title = '이 화면 전부 선택'; h0.appendChild(all); hr.appendChild(h0);
+    if (cs) { thS(hr, '착공', 'cs'); thS(hr, '공종'); thS(hr, '현장명 · 발주처'); thS(hr, '지역'); thS(hr, '낙찰 금액', 'amt', 'tn'); thS(hr, '낙찰 업체'); thS(hr, '낙찰일', 'd'); }
+    else { thS(hr, '낙찰일', 'd'); thS(hr, '공종'); thS(hr, '현장명 · 발주처'); thS(hr, '지역'); thS(hr, '낙찰 금액', 'amt', 'tn'); thS(hr, '투찰률', 'rate', 'tn'); thS(hr, '참여', 'np', 'tn'); thS(hr, '낙찰 업체'); thS(hr, '착공', 'cs'); }
+    th.appendChild(hr); t.appendChild(th);
+    var tb = el('tbody'), ncol = hr.children.length;
+    pg.forEach(function (r, ri) {
+      if (gated && ri === PV) tb.appendChild(gateRow(ncol, list.length - PV));
+      var tr = el('tr', (SEL[r.id] ? 'ck' : '') + (ri < PV ? ' igpv' : '')), mem = !!curEmail() || ri < PV;
+      var c0 = el('td', 'tc0'); c0.appendChild(cbx(SEL[r.id], function (on) { if (on) SEL[r.id] = 1; else delete SEL[r.id]; render(); })); tr.appendChild(c0);
+      var dt = el('td', 'tdd', md(r.d));
+      var kd = el('td', 'tkd'); kd.appendChild(el('span', 'tkp', r.cat || '기타'));
+      var nm = el('td', 'tnm'), nb = el('b'); if (mem) nb.textContent = r.nm; else nb.appendChild(lockSplit(r.nm)); nm.appendChild(nb);
+      var ds = el('span'); if (mem) ds.textContent = r.dm || ''; else ds.appendChild(lockSplit(r.dm)); nm.appendChild(ds);
+      var h = itHits(r), ic = itN(r);
+      if (h) nm.appendChild(el('span', 'thit', '내역서 · ' + h[0][0] + (h[0][1] ? ' ' + nf(h[0][1]) + (h[0][2] ? ' ' + h[0][2] : '') : '') + (h.length > 1 ? ' 외 ' + (h.length - 1) + '개' : '')));
+      else if (ic && !cs) nm.appendChild(el('span', 'tdoc', '내역서 품목 ' + ic + '개'));
+      var rg = el('td', 'trg tnp', r.rg || '-');
+      var am = el('td', 'tam tn', money(r.amt));
+      var co = el('td', 'tco'), cw = el('span', 'tcw'); cw.appendChild(el('span', null, r.co)); cw.appendChild(starBtn(r.co, bzOf(r))); co.appendChild(cw);
+      var cc = el('td', 'tcs');
+      if (r.cs) { var w = el('span', 'tcsw'), x = dday(r.cs); w.appendChild(el('b', null, md(r.cs))); w.appendChild(el('i', x > 31 || x < 0 ? 'tfar' : '', x < 0 ? '착공함' : x === 0 ? '오늘 착공' : 'D-' + x)); cc.appendChild(w); } else cc.appendChild(el('span', 'tcsw none', '-'));
+      if (cs) { [cc, kd, nm, rg, am, co].forEach(function (x) { tr.appendChild(x); });  tr.appendChild(dt); }
+      else {
+        var rt = el('td', 'trt tn', r.rate ? (+r.rate).toFixed(2) + '%' : '-'), np = el('td', 'tnpc tn tnp', r.np ? nf(+r.np) + '곳' : '-');
+        [dt, kd, nm, rg, am, rt, np, co, cc].forEach(function (x) { tr.appendChild(x); });
+      }
+      tr.tabIndex = 0;
+      tr.addEventListener('click', function (e) { if (e.target.closest('button,a,input')) return; openRow(r); });
+      tr.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target === tr) { e.preventDefault(); openRow(r); } });
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb); board.appendChild(t);
+    if (list.length > S.shown) board.appendChild(moreBtn(list.length));
   }
+  function moreBtn(n) { var m = el('div', 'wmore'), b = el('button', 'wbtn', '더 보기 (' + nf(n - S.shown) + ' 남음)'); b.type = 'button'; b.addEventListener('click', function () { S.shown += PAGE; render(); }); m.appendChild(b); return m; }
+  function coAgg(list, wl) {
+    var m = {};
+    list.forEach(function (r) { var x = m[r.co] || (m[r.co] = { co: r.co, n: 0, amt: 0, rg: {}, last: '', cs: 0, biz: '', fresh: 0 }); x.n++; x.amt += r.amt || 0; x.rg[r.rg] = (x.rg[r.rg] || 0) + 1; if ((r.d || '') > x.last) x.last = r.d; if (r.cs && dday(r.cs) >= 0) x.cs++; if (r.b) x.biz = r.b; if (WL[r.co] && r.d > (WL[r.co].seen || '')) x.fresh++; });
+    if (wl) Object.keys(WL).forEach(function (k) { if (!m[k]) m[k] = { co: k, n: 0, amt: 0, rg: {}, last: '', cs: 0, biz: WL[k].b || '', fresh: 0 }; });
+    return Object.keys(m).map(function (k) { var x = m[k]; x.rgs = Object.keys(x.rg).sort(function (a, b) { return x.rg[b] - x.rg[a]; }).slice(0, 2).join(' · ') || '-'; if (!x.biz) x.biz = bizOf(k); return x; });
+  }
+  function renderCoT(list, wl) {
+    var board = $('board'); board.textContent = '';
+    var A = coAgg(list, wl);
+    var k = { n: 1, amt: 1, last: 1, cs: 1, fresh: 1 }[S.sk] ? S.sk : 'amt';
+    A.sort(function (a, b) { var x = a[k], y = b[k]; return (x < y ? 1 : x > y ? -1 : (b.amt - a.amt)) * (S.sd < 0 ? 1 : -1); });
+    if (wl) A.sort(function (a, b) { return (b.fresh > 0) - (a.fresh > 0); });
+    if (!A.length) {
+      var e0 = el('div', 'wempty');
+      if (wl) { e0.appendChild(el('b', null, '아직 담은 업체가 없습니다')); e0.appendChild(document.createTextNode('업체 이름 옆 ☆를 누르면 여기에 모이고, 새 낙찰이 나면 NEW로 표시됩니다.')); var g = el('button', 'wbtn pri', '낙찰 업체 보기'); g.type = 'button'; g.addEventListener('click', function () { wsGo('tcw'); }); e0.appendChild(el('br')); e0.appendChild(g); }
+      else { e0.appendChild(el('b', null, '조건에 맞는 업체가 없습니다')); e0.appendChild(document.createTextNode('기간을 늘리거나 조건을 지워 보세요.')); }
+      board.appendChild(e0); return 0;
+    }
+    var gated = !wl && document.documentElement.classList.contains('iggate'), PV = 10;
+    var t = el('table', 'wt'), th = el('thead'), hr = el('tr');
+    hr.appendChild(el('th')); thS(hr, '낙찰 업체'); thS(hr, '주요 지역'); if (wl) thS(hr, '새 낙찰', 'fresh', 'tn'); thS(hr, '낙찰 건수', 'n', 'tn'); thS(hr, '낙찰 합계', 'amt', 'tn'); thS(hr, '착공 앞둔 현장', 'cs', 'tn'); thS(hr, '최근 낙찰', 'last');
+    th.appendChild(hr); t.appendChild(th);
+    var tb = el('tbody'), ncol = hr.children.length;
+    A.slice(0, S.shown).forEach(function (x, ri) {
+      if (gated && ri === PV) tb.appendChild(gateRow(ncol, A.length - PV));
+      var tr = el('tr', ri < PV ? 'igpv' : '');
+      var c0 = el('td', 'tc0'), cw = el('span', 'tcw'); c0.appendChild(cw); cw.appendChild(starBtn(x.co, x.biz)); tr.appendChild(c0);
+      var nm = el('td', 'tco'), nw = el('span', 'tcw'); nw.appendChild(el('span', null, x.co)); if (x.fresh && wl) nw.appendChild(el('span', 'tnew', 'NEW')); nm.appendChild(nw); tr.appendChild(nm);
+      tr.appendChild(el('td', 'trg tnp', x.rgs));
+      if (wl) tr.appendChild(el('td', 'tn tnp', x.fresh ? x.fresh + '건' : '-'));
+      tr.appendChild(el('td', 'tn tnp', x.n ? nf(x.n) + '건' : '-'));
+      tr.appendChild(el('td', 'tn tam', x.amt ? money(x.amt) : '-'));
+      var c5 = el('td', 'tn'); if (x.cs) { var w = el('span', 'tcsw'); w.appendChild(el('i', null, x.cs + '곳')); c5.appendChild(w); } else c5.appendChild(el('span', 'tcsw none', '-')); tr.appendChild(c5);
+      tr.appendChild(el('td', 'tdd', md(x.last) || '-'));
+      tr.tabIndex = 0;
+      var go = function () { if (x.biz) { if (gateCo(x.biz)) openShare({ co: x.co, biz: x.biz }); } else { S.q = x.co; $('fQ').value = x.co; S.period = 'all'; wsGo('win'); } };
+      tr.addEventListener('click', function (e) { if (e.target.closest('button,a,input')) return; go(); });
+      tr.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target === tr) { e.preventDefault(); go(); } });
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb); board.appendChild(t);
+    if (A.length > S.shown) board.appendChild(moreBtn(A.length));
+    return A.length;
+  }
+  function paintKpi() {
+    var box = $('wkpi'); if (!box) return;
+    var day = FULLD ? S.items.filter(function (r) { return r.d === FULLD; }) : [], sum = 0; day.forEach(function (r) { sum += r.amt || 0; });
+    var V = {
+      today: [(FULLD ? md(FULLD) + ' ' : '') + '하루 낙찰', FULLD ? day.length : null, '건', FULLD ? '합계 ' + money(sum) : '\u00a0'],
+      cs7: ['이번 주 착공', KPIV.cs7, '곳', '지금 찾아갈 현장'],
+      doc: ['내역서 품목이 있는 현장', KPIV.n7, '곳', '최근 7일 · 품목으로 찾기'],
+      all: ['두 달 낙찰', KPIV.n, '건', '관급공사 전체']
+    };
+    var ON = { today: S.kpi === 'today' && S.tab === 'win', cs7: S.tab === 'sch' && S.csr.length === 1 && S.csr[0] === 1, doc: S.tab === 'itm' && S.period === 'week' && !S.qi.length, all: S.tab === 'win' && S.period === 'all' && !S.kpi };
+    Array.prototype.forEach.call(box.children, function (b) {
+      var k = b.getAttribute('data-k'), v = V[k]; if (!v) return;
+      b.children[0].textContent = v[0];
+      var bb = b.children[1]; bb.textContent = v[1] == null ? '\u00a0' : nf(v[1]); if (v[1] != null) bb.appendChild(el('i', null, v[2]));
+      b.children[2].textContent = v[3];
+      b.classList.toggle('on', !!ON[k]);
+    });
+  }
+  (function () {
+    var box = $('wkpi'); if (box) box.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-k]'); if (!b) return; var k = b.getAttribute('data-k'), on = b.classList.contains('on');
+      S.kpi = ''; S.csr = []; S.qi = []; if (S.mode === 'it') S.mode = 'q';
+      if (on) { S.period = 'd3'; wsGo('win'); return; }
+      if (k === 'today') { S.tab = 'win'; S.kpi = 'today'; S.shown = PAGE; S.sk = 'd'; S.sd = -1; goHist('win'); render(); }
+      else if (k === 'cs7') { S.csr = [1]; wsGo('sch'); }
+      else if (k === 'doc') { S.period = 'week'; wsGo('itm'); }
+      else { S.period = 'all'; wsGo('win'); }
+    });
+    var tb = $('wtabs'); if (tb) tb.addEventListener('click', function (e) { var b = e.target.closest('button[data-t]'); if (b) wsGo(b.getAttribute('data-t')); });
+    var mo = $('wmode'); if (mo) mo.addEventListener('click', function (e) { var b = e.target.closest('button[data-m]'); if (!b) return; S.mode = b.getAttribute('data-m'); if (S.mode === 'it') loadITM(); paintFind(); $('fQ').focus(); });
+    var pe = $('wper'); if (pe) pe.addEventListener('click', function (e) { var b = e.target.closest('button[data-v]'); if (!b) return; S.period = b.getAttribute('data-v'); S.kpi = ''; S.shown = PAGE; if (S.tab === 'sch' || S.tab === 'wl' || S.tab === 'lst' || S.tab === 'nt') { S.tab = 'win'; goHist('win'); } render(); });
+    var ad = $('waddL'); if (ad) ad.addEventListener('click', function () {
+      var ks = Object.keys(SEL); if (!ks.length) return;
+      if (S.tab === 'lst') { ks.forEach(function (k) { delete LST[k]; }); SEL = {}; lstSave(); render(); say(ks.length + '건을 영업 목록에서 뺐습니다'); return; }
+      ks.forEach(function (k) { LST[k] = 1; }); SEL = {}; lstSave(); render(); say(ks.length + '건을 영업 목록에 담았습니다');
+    });
+  })();
+  var lastMode = '';
+  function paintFind() {
+    var it = S.mode === 'it', mo = $('wmode');
+    if (mo) Array.prototype.forEach.call(mo.children, function (b) { b.classList.toggle('on', b.getAttribute('data-m') === S.mode); });
+    var q = $('fQ'); q.placeholder = it ? '내가 파는 품목을 쉼표로 (예: 흡음판, 전선, 시스템비계)' : '현장명 · 업체명 · 발주처로 찾기';
+    if (lastMode !== S.mode) { lastMode = S.mode; var h = $('whint'); h.textContent = ''; h.appendChild(document.createTextNode(it ? '내역서 품목 예시' : '자주 찾는 말'));
+      HINT[S.mode].forEach(function (w) { var b = el('button', null, w); b.type = 'button'; b.addEventListener('click', function () { $('fQ').value = w; doFind(); }); h.appendChild(b); }); }
+  }
+  function doFind() {
+    var v = $('fQ').value.trim();
+    if (S.mode === 'it') { S.q = ''; S.qi = v ? v.split(/[,，]/).map(function (x) { return x.trim(); }).filter(Boolean) : []; if (S.qi.length) { loadITM(); if (S.period === 'last' || S.period === 'd3' || S.period === 'week') S.period = 'm1'; if (S.tab !== 'win' && S.tab !== 'itm') S.tab = 'win'; } }
+    else { S.qi = []; S.q = v; if (S.tab === 'wl' || S.tab === 'lst' || S.tab === 'nt') S.tab = 'win'; }
+    S.kpi = ''; S.shown = PAGE; goHist(S.tab); render();
+  }
+  function paintFrame(t) {
+    var inf = WINFO[t] || WINFO.win;
+    if ($('title').textContent !== inf[0]) $('title').textContent = inf[0];
+    if ($('wdesc').textContent !== inf[1]) $('wdesc').textContent = inf[1];
+    var tb = $('wtabs'); if (tb) Array.prototype.forEach.call(tb.children, function (b) { b.classList.toggle('on', b.getAttribute('data-t') === t); });
+    var pe = $('wper'); if (pe) Array.prototype.forEach.call(pe.children, function (b) { b.classList.toggle('on', (t === 'win' || t === 'itm' || t === 'co') && S.kpi !== 'today' && b.getAttribute('data-v') === S.period); });
+    $('wq').hidden = t === 'wl' || t === 'lst' || t === 'nt';
+    var n = Object.keys(SEL).length, sn = $('wselN'); sn.textContent = ''; sn.appendChild(document.createTextNode('선택 ')); sn.appendChild(el('b', null, n)); sn.appendChild(document.createTextNode('건'));
+    var ad = $('waddL'); ad.disabled = !n; ad.textContent = t === 'lst' ? '목록에서 빼기' : '영업 목록에 담기';
+    var rows = !(t === 'co' || t === 'wl' || t === 'nt');
+    sn.style.visibility = rows ? '' : 'hidden'; ad.style.visibility = rows ? '' : 'hidden'; $('dl').style.visibility = t === 'nt' ? 'hidden' : '';
+    paintFind(); paintKpi();
+  }
+  function sumLine(n, unit, extra) { var m = $('meta'); m.textContent = ''; m.appendChild(el('b', null, nf(n))); m.appendChild(document.createTextNode(unit + ' ')); if (extra) m.appendChild(el('span', null, '· ' + extra)); }
 
   function fmtBiz(b) { b = (b || '').replace(/\D/g, ''); return b.length === 10 ? b.slice(0, 3) + '-' + b.slice(3, 5) + '-' + b.slice(5) : b; }
   function srcOf(r) {
@@ -1084,53 +1230,42 @@
   function render() {
     if (lastTab === 'home' && S.tab !== 'home') { document.documentElement.classList.add('ig-seen'); try { sessionStorage.setItem('ig_intro', '1'); } catch (e) {} }
     lastTab = S.tab;
-    syncGnb(); renderChips(); renderAcc();
+    if (WSV.indexOf(S.tab) < 0 && S.tab !== 'home' && S.tab !== 'st') S.tab = 'win';
+    syncGnb(); renderAcc();
     document.body.classList.toggle('ph', S.tab === 'home'); document.body.setAttribute('data-tab', S.tab);
     if (S.tab === 'home') { markReady(); return; }
-    var wlc = S.tab === 'wl' && S.partial ? wlCached() : null;
-    if (S.partial && !wlc && (['win'].indexOf(S.tab) < 0 || S.period === 'all' || S.q.trim())) {   // 최근 7일치로는 부족한 화면: 전체가 올 때까지 잠깐 기다립니다
-      pendingRender = true; loadFull();
-      var bd = $('board'); if (!bd.querySelector('.ld')) { bd.textContent = ''; bd.appendChild(el('div', 'soon ld', '낙찰 데이터를 불러오는 중이에요')); } return;
-    }
-    if (S.items.length || wlc) markReady();
-    var tab = TABS.filter(function (t) { return t.id === S.tab; })[0];
+    var t = S.tab;
+    paintFrame(t); renderChips();
     var board = $('board');
-    $('title').textContent = tab.id === 'win' || tab.id === 'co' ? '낙찰정보' : tab.label;
-    $('fPeriod').hidden = tab.id !== 'win'; $('fSort').hidden = false; $('dl').hidden = true;
-    if (!tab.ready) {
-      board.textContent = '';
-      var s = el('div', 'soon'); s.appendChild(el('b', null, tab.label + ' 데이터는 준비 중입니다.'));
-      s.appendChild(el('p', null, '지금은 낙찰과 업체를 먼저 열었습니다.')); board.appendChild(s);
-      $('meta').textContent = ''; return;
+    if (t === 'nt') {
+      board.textContent = ''; var cw = el('div', 'wcards'); cw.appendChild(accountCard()); cw.appendChild(regionCard()); board.appendChild(cw);
+      var mm = $('meta'); mm.textContent = ''; mm.appendChild(document.createTextNode('관심업체 ')); mm.appendChild(el('b', null, nf(wlCount()))); mm.appendChild(document.createTextNode('곳 · 알림 지역 ')); mm.appendChild(el('b', null, nf(RG.length))); mm.appendChild(document.createTextNode('곳')); markReady(); return;
     }
-    if (S.tab === 'st') {
-      $('regionChips').hidden = false; $('fSort').hidden = true; $('fPeriod').hidden = true;
-      var sl = filtered(); renderStats(sl); $('title').textContent = '입찰 통계';
-      $('meta').textContent = '최근 60일 · ' + sl.length.toLocaleString('ko-KR') + '건 기준';
+    var wlc = t === 'wl' && S.partial ? wlCached() : null;
+    var needFull = t === 'sch' || t === 'wl' || t === 'lst' || S.period === 'm1' || S.period === 'all' || !!S.q.trim() || S.csr.length;
+    if (S.partial && !wlc && needFull) {   // 최근 8일치로는 부족한 화면: 전체가 올 때까지 같은 자리에서 기다립니다
+      pendingRender = true; loadFull();
+      if (!board.querySelector('.wload')) { board.textContent = ''; board.appendChild(el('div', 'wload', '낙찰 자료를 불러오는 중입니다')); }
       return;
     }
-    if (S.tab === 'wl') {
-      $('fPeriod').hidden = true;
-      $('regionChips').hidden = true; $('fSort').hidden = true;
+    if (!S.items.length && !wlc) { if (!board.querySelector('.wload')) { board.textContent = ''; board.appendChild(el('div', 'wload', '낙찰 자료를 불러오는 중입니다')); } return; }
+    if ((t === 'itm' || S.qi.length) && !ITM) { loadITM(); if (S.qi.length) { if (!board.querySelector('.wload')) { board.textContent = ''; board.appendChild(el('div', 'wload', '내역서 품목을 찾는 중입니다')); } return; } }
+    markReady();
+    if (t === 'wl') {
       var wlist = S.items.filter(function (r) { return WL[r.co]; });
       if (wlc) { pendingRender = true; loadFull(); var seenId = {}; wlist.forEach(function (r) { seenId[r.id] = 1; }); wlc.forEach(function (r) { if (WL[r.co] && !seenId[r.id]) wlist.push(r); }); }
       else if (!S.partial) { try { localStorage.setItem('ig_wlrows', JSON.stringify(wlist.slice(0, 400))); } catch (e) {} }
-      wlist.sort(function (a, b) { return b.d < a.d ? -1 : b.d > a.d ? 1 : 0; });
-      var seenBefore = JSON.stringify(WL);
-      var cn = renderCo(wlist, true);
-      $('board').insertBefore(regionCard(), $('board').firstChild);
-      $('board').insertBefore(accountCard(), $('board').firstChild);
-      $('meta').textContent = wlCount() ? '관심업체 ' + wlCount() + '곳' + (curEmail() ? '' : ' · 이 기기에 저장돼요') : '';
-      $('title').textContent = '관심업체';
-      // 이번에 보여 준 낙찰은 확인한 것으로 기록합니다 (다음 방문부터 NEW가 사라집니다)
+      var seenBefore = JSON.stringify(WL), fr = 0;
+      var cn = renderCoT(wlist, true); coAgg(wlist, true).forEach(function (x) { fr += x.fresh ? 1 : 0; });
+      sumLine(cn, '곳', fr ? '새 낙찰이 난 업체 ' + fr + '곳' : (curEmail() ? '담은 업체 · 새 낙찰은 아침 메일로' : '이 기기에 저장 · 로그인하면 폰과 PC에서 같이'));
       if (!S.partial && S.maxD) { Object.keys(WL).forEach(function (k) { WL[k].seen = S.maxD; }); if (JSON.stringify(WL) !== seenBefore) wlSave(); }
       return;
     }
-    $('regionChips').hidden = false; $('fSort').hidden = false; $('dl').hidden = false;
-    var list = filtered().slice();
-    list.sort(function (a, b) { if (S.sort === 'cs') { var td = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10), x = a.cs || '', y = b.cs || '', gx = !x ? 2 : x >= td ? 0 : 1, gy = !y ? 2 : y >= td ? 0 : 1; if (gx !== gy) return gx - gy; if (x !== y) return (gx === 0 ? x < y : x > y) ? -1 : 1; return b.amt - a.amt; } return S.sort === 'amt' ? (b.amt - a.amt) : S.sort === 'amt0' ? ((a.amt || 0) - (b.amt || 0)) : (b.d < a.d ? -1 : b.d > a.d ? 1 : b.amt - a.amt); });
-    if (S.tab === 'win') { renderWin(list); var sm = 0, cm = {}; list.forEach(function (r) { sm += r.amt || 0; cm[r.co] = 1; }); $('meta').textContent = '총 ' + list.length.toLocaleString('ko-KR') + '건' + (list.length ? ' · 낙찰 금액 합계 ' + money(sm) + ' · 업체 ' + Object.keys(cm).length.toLocaleString('ko-KR') + '곳' : '') + (S.maxD ? ' · ' + ((+S.maxD.slice(5,7))+'월 '+(+S.maxD.slice(8,10))) + '일 기준' : ''); }
-    else { var n = renderCo(list); $('meta').textContent = '낙찰 업체 ' + (n || 0) + '곳 · 아래 조건 기준'; }
+    var list = t === 'lst' ? S.items.filter(function (r) { return LST[r.id]; }) : filtered().slice();
+    if (t === 'co') { var n = renderCoT(list); sumLine(n || 0, '곳', '조건에 맞는 낙찰 업체 · 누르면 업체 정보'); return; }
+    sortL(list); renderWin(list);
+    var sm = 0; list.forEach(function (r) { sm += r.amt || 0; });
+    sumLine(list.length, '건', '합계 ' + money(sm) + (S.qi.length ? ' · 내역서에 「' + S.qi.join(', ') + '」' : '') + (S.kpi === 'today' ? ' · ' + md(FULLD) + ' 하루' : ''));
   }
 
   function renderStat() {
@@ -1156,24 +1291,18 @@
   }
 
   try { renderGnb(); } catch (e) {}
+  function setDay() { var dc = {}; S.items.forEach(function (r) { if (r.d) dc[r.d] = (dc[r.d] || 0) + 1; }); FULLD = Object.keys(dc).sort().reverse().filter(function (k) { return dc[k] >= 200; })[0] || S.maxD; }
   function boot(data) {
-    S.items = data.items || []; S.items.forEach(function (r) { r.cat = catOf(r); if (r.ck && !r.cc) r.cc = r.co; }); window.igCsOpts && window.igCsOpts(); S.corp = data.corp || {}; S.sample = !!data.sample; S.partial = !!data.partial;
-    S.maxD = S.items.reduce(function (m, r) { return r.d && r.d > m ? r.d : m; }, '');
-    fillSelect($('fRegion'), ['전체'].concat(uniq('rg')), '전체');
-    fillSelect($('fKind'), ['전체'].concat(CATORDER.filter(function (c) { return S.items.some(function (r) { return r.cat === c; }); })), S.kind);
-    if (data.updated) $('upd').textContent = data.updated.replace('T', ' ').replace(/(\d{2}:\d{2}).*$/, '$1') + ' 갱신';
+    S.items = data.items || []; S.items.forEach(function (r) { r.cat = catOf(r); if (r.ck && !r.cc) r.cc = r.co; }); S.corp = data.corp || {}; S.sample = !!data.sample; S.partial = !!data.partial;
+    S.maxD = S.items.reduce(function (m, r) { return r.d && r.d > m ? r.d : m; }, ''); setDay();
+    if (data.n) KPIV.n = data.n; if (data.cs7 != null) KPIV.cs7 = data.cs7;
+    if (data.updated) { $('upd').textContent = data.updated.replace('T', ' ').replace(/(\d{2}:\d{2}).*$/, '$1') + ' 갱신'; $('wupd').textContent = md(data.updated.slice(0, 10)) + ' 아침 기준 · 매일 갱신'; }
     if (S.sample) { var b = el('div', 'banner', '지금 보이는 데이터는 화면 확인용 예시입니다. 실제 낙찰정보가 아닙니다.'); $('banner').appendChild(b); }
     Object.keys(WL).forEach(function (k) { if (!WL[k].b) WL[k].b = bizOf(k); });
     renderStat(); render(); cloudSync();
   }
 
-  $('form').addEventListener('submit', function (e) {
-    e.preventDefault();
-    S.regions = $('fRegion').value === '전체' ? [] : [$('fRegion').value]; S.kinds = $('fKind').value === '전체' ? [] : [$('fKind').value]; S.q = $('fQ').value; S.shown = PAGE;
-    render();
-  });
-  $('fRegion').addEventListener('change', function () { S.regions = this.value === '전체' ? [] : [this.value]; S.shown = PAGE; render(); });
-  $('fKind').addEventListener('change', function () { S.kinds = this.value === '전체' ? [] : [this.value]; S.shown = PAGE; render(); });
+  $('form').addEventListener('submit', function (e) { e.preventDefault(); doFind(); });
 
   // 지금 화면 조건 그대로 엑셀(CSV, 한글 깨짐 방지 BOM)로 저장
   function csvCell(v) { v = v == null ? '' : String(v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
@@ -1183,7 +1312,7 @@
     if (!A || !A.user) { openLogin('signup'); return; }
     if (!ME) { say('잠시 뒤 다시 눌러 주세요'); loadMe(); return; }
     if (ME.tier === 'free') { location.href = 'pro.html'; return; }
-    var list = filtered().slice();
+    var sk = Object.keys(SEL), list = sk.length ? S.items.filter(function (r) { return SEL[r.id]; }) : S.tab === 'lst' ? S.items.filter(function (r) { return LST[r.id]; }) : S.tab === 'wl' ? S.items.filter(function (r) { return WL[r.co]; }) : filtered().slice();
     list.sort(function (a, b) { return b.d < a.d ? -1 : b.d > a.d ? 1 : b.amt - a.amt; });
     var bizs = []; list.forEach(function (r) { if (r.b && bizs.indexOf(r.b) < 0) bizs.push(r.b); });
     say('연락처를 불러오는 중입니다');
@@ -1209,13 +1338,10 @@
     }, function () { say('연락처를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요'); });
   }
   $('dl').addEventListener('click', downloadList);
-  $('fSort').addEventListener('change', function () { S.sort = this.value; render(); });
-  if ($('fCs')) $('fCs').addEventListener('change', function () { S.cs = this.value; S.shown = PAGE; if (S.cs && S.sort === 'd') { S.sort = 'cs'; $('fSort').value = 'cs'; } render(); });
   function csOpts() { var f = $('fCs'); if (!f) return; var m = {}; S.items.forEach(function (r) { if (r.cs) m[r.cs.slice(0, 7)] = (m[r.cs.slice(0, 7)] || 0) + 1; });
     var ks = Object.keys(m).sort().filter(function (k) { return k >= new Date(Date.now() - 62 * 864e5).toISOString().slice(0, 7); }).slice(0, 8), v = S.cs || '';
     f.innerHTML = '<option value="">착공 전체</option><option value="has">착공일 나온 현장</option>' + ks.map(function (k) { return '<option value="' + k + '">착공 ' + k.slice(0, 4) + '년 ' + (+k.slice(5)) + '월 (' + m[k] + ')</option>'; }).join(''); f.value = v; f.hidden = !ks.length; }
   window.igCsOpts = csOpts;
-  $('fPeriod').addEventListener('change', function () { S.period = this.value; S.shown = PAGE; render(); });
 
   document.addEventListener('click', function (e) {
     var t = e.target.closest && e.target.closest('[data-act]'); if (!t) return;
@@ -1225,12 +1351,12 @@
     if (act === 'join') { openLogin('signup'); return; }
     if (act === 'login') { openLogin('login'); return; }
     if (act.indexOf('rg:') === 0) { var rg = act.slice(3); S.regions = rg ? [rg] : []; S.kinds = []; S.amts = []; S.tab = 'win'; S.shown = PAGE; if (rg && window.igSetRg) window.igSetRg(rg); goHist(S.tab); syncSel(); render(); window.scrollTo(0, 0); return; }
-    if (act.indexOf('tab:') === 0) { S.tab = act.slice(4); S.shown = PAGE; goHist(S.tab); render(); window.scrollTo(0, 0); }
+    if (act.indexOf('tab:') === 0) { wsGo(act.slice(4)); window.scrollTo(0, 0); }
   });
   document.querySelector('.brand').addEventListener('click', function (e) {
     e.preventDefault();
-    S.tab = 'home'; S.regions = []; S.kinds = []; S.amts = []; S.q = ''; S.sort = 'd'; S.period = 'd3'; S.shown = PAGE;
-    $('fRegion').value = '전체'; $('fKind').value = '전체'; $('fQ').value = ''; $('fSort').value = 'd'; $('fPeriod').value = 'd3';
+    S.tab = 'home'; S.regions = []; S.kinds = []; S.amts = []; S.csr = []; S.q = ''; S.qi = []; S.kpi = ''; S.sk = 'd'; S.sd = -1; S.period = 'd3'; S.shown = PAGE;
+    $('fQ').value = '';
     goHist('home');
     render(); window.scrollTo(0, 0);
   });
@@ -1244,8 +1370,7 @@
     if (fullP) return fullP;
     fullP = fetch(DATA_URL, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (data) {
       S.items = data.items || []; S.items.forEach(function (r) { r.cat = catOf(r); if (r.ck && !r.cc) r.cc = r.co; }); window.igCsOpts && window.igCsOpts(); S.partial = false;
-      fillSelect($('fRegion'), ['전체'].concat(uniq('rg')), $('fRegion').value || '전체');
-      fillSelect($('fKind'), ['전체'].concat(CATORDER.filter(function (c) { return S.items.some(function (r) { return r.cat === c; }); })), S.kind);
+      S.maxD = S.items.reduce(function (m, r) { return r.d && r.d > m ? r.d : m; }, S.maxD); setDay();
       Object.keys(WL).forEach(function (k) { if (!WL[k].b) WL[k].b = bizOf(k); });
       if (pendingRender) { pendingRender = false; render(); }
     }).catch(function () { fullP = null; if (pendingRender) { var b = $('board'); b.textContent = ''; b.appendChild(el('div', 'err', '데이터를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.')); } });
@@ -1254,12 +1379,13 @@
   function startData() {
     if (S.tab === 'wl' && wlCached()) { S.partial = true; render(); }
     // 먼저 최근 8일치(가벼운 파일)로 바로 보여 줍니다.
-    fetch(RECENT_URL, { cache: 'no-cache' }).then(function (r) {
+    Promise.all([fetch(RECENT_URL, { cache: 'no-cache' }).then(function (r) {
       if (!r.ok) throw new Error(r.status); return r.json();
-    }).then(function (d) {
+    }), loadITX()]).then(function (dd) {
+      var d = dd[0];
       boot(d);
       // 60일 전체는 필요한 화면(기간 '전체 60일'·검색·관심업체 등)을 열 때 받습니다. 손가락이 닿기 시작하면 미리 받아 둡니다.
-      ['fPeriod', 'fQ'].forEach(function (id) { var e = $(id); if (e) ['pointerdown', 'focus'].forEach(function (ev) { e.addEventListener(ev, loadFull, { once: true, passive: true }); }); });
+      ['wper', 'fQ', 'wtabs', 'wkpi'].forEach(function (id) { var e = $(id); if (e) ['pointerdown', 'focus'].forEach(function (ev) { e.addEventListener(ev, loadFull, { once: true, passive: true }); }); });
       // 로그인한 분·관심업체를 담아 둔 분은 전체 자료를 미리 받아 둬서, 관심업체·검색을 눌렀을 때 기다림 없이 바로 뜨게 합니다
       if (curEmail() || wlCount()) setTimeout(loadFull, 800);
     }).catch(function () {

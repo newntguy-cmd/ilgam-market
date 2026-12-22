@@ -22,5 +22,8 @@ if mx:
     out = {k: v for k, v in d.items() if k != "items"}
     out["items"] = sub
     out["partial"] = True
+    # 작업 화면 숫자 카드: 처음 그릴 때부터 끝 숫자로 (뒤늦게 바뀌지 않게)
+    to7 = (datetime.date.fromisoformat(mx) + datetime.timedelta(days=6)).isoformat()
+    out["cs7"] = sum(1 for r in items if mx <= (r.get("cs") or "") <= to7)
     json.dump(out, open(os.path.join(ROOT, "data", "recent.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print("recent.json", len(sub), "건 /", len(items), "건")

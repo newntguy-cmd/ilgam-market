@@ -49,13 +49,20 @@ def main():
                         seen[nm][1] += q
                     continue
                 seen[nm] = [nm, q, u, r[4] or 0]
-            its = sorted(seen.values(), key=lambda x: -(x[3] or 0))[:14]
+            nall = len(seen)
+            its = sorted(seen.values(), key=lambda x: -(x[3] or 0))
             if not its:
                 continue
             out.append([m.get('nm', ''), m.get('rg', ''), int(m.get('amt') or 0), m.get('d', ''), m.get('cs', ''),
-                        [[a, round(b, 1) if b else 0, c] for a, b, c, _ in its]])
+                        [([a, round(b, 1) if b else 0, c] if i < 14 else [a]) for i, (a, b, c, _) in enumerate(its)], key, nall])
     out.sort(key=lambda x: x[3], reverse=True)
     json.dump({'n': len(out), 'items': out}, open('data/itm.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+    # 작업 화면용 작은 색인: 현장 번호 → 품목 개수, 최근 7일 내역서 있는 현장 수
+    mx = max((x[3] for x in out), default='')
+    import datetime
+    f7 = (datetime.date.fromisoformat(mx) - datetime.timedelta(days=6)).isoformat() if mx else ''
+    json.dump({'n7': sum(1 for x in out if x[3] >= f7), 'k': {x[6]: x[7] for x in out}},
+              open('data/itx.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     # 첫 화면이 바로 보여 줄 예시(가벼운 파일): 예시 품목마다 최근 현장 5곳과 전체 곳 수
     demo = {}
     for w in DEMO:

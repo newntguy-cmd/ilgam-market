@@ -18,21 +18,44 @@ TITLE = {
 }
 ORDER = ['낙찰정보', '직거래장터', '관심업체', '중고매입', '건설뉴스', '고객센터']
 
+NAV = [  # (이름, 해시/주소, 아이콘, 설명, 왼쪽 메뉴에만)
+ ('홈', '', '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', '일감마켓 첫 화면', True),
+ ('#낙찰',),
+ ('낙찰정보', '#win', '<path d="M4 20h16M7 16l4-4 3 3 6-7"/>', '방금 낙찰된 현장과 업체', False),
+ ('착공 일정', '#sch', '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', '착공을 앞둔 현장, 착공일 빠른 순', True),
+ ('내역서 품목 찾기', '#itm', '<path d="M9 4h6l1 3h4v13H4V7h4zM9 12h6M9 16h4"/>', '내가 파는 품목이 들어간 현장', True),
+ ('낙찰 업체', '#co', '<path d="M4 21V8l8-5 8 5v13M9 21v-6h6v6"/>', '조건에 맞는 낙찰 업체', True),
+ ('#내 영업',),
+ ('관심업체', '#wl', '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>', '담아 둔 업체의 새 낙찰 알림', False),
+ ('영업 목록', '#lst', '<path d="M5 4h14v17l-7-4-7 4z"/>', '체크해 담아 둔 현장', True),
+ ('알림 설정', '#nt', '<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/>', '지역·업체 새 낙찰 아침 메일', True),
+ ('#거래 · 소식',),
+ ('직거래장터', 'market/', '<path d="M3 7h18l-2 13H5zM8 7a4 4 0 0 1 8 0"/>', '물건 팔아요 · 견적 받아요 · 같이 입찰해요', False),
+ ('중고매입', 'buy.html', '<path d="M3 12h13M12 7l5 5-5 5M21 4v16"/>', '냉난방기·에어컨·사무집기 매입을 일감마켓에서 검토합니다', False),
+ ('건설뉴스', 'news/', '<path d="M5 4h11v16H5zM16 8h3v10a2 2 0 0 1-2 2M8 8h5M8 12h5M8 16h3"/>', '국토교통부 보도자료·입찰안내 중 건설 소식', False),
+ ('고객센터', 'help.html', SVG['고객센터'], '문의와 자주 묻는 질문', None),
+]
+
 def header(active='', base='/'):
-    """base: 사이트 루트까지의 경로('/' 또는 시장 페이지용 '../')."""
-    href = {'회사소개': base + '#home', '낙찰정보': base + '#win', '직거래장터': base + 'market/' if base == '/' else './',
-            '관심업체': base + '#wl', '중고매입': base + 'buy.html', '건설뉴스': base + 'news/', '고객센터': base + 'help.html'}
+    """base: 사이트 루트까지의 경로('/' 또는 시장 페이지용 '../'). PC는 왼쪽 세로 메뉴, 폰은 위 메뉴."""
     out = []
-    for n in ORDER:
+    for it in NAV:
+        if len(it) == 1:
+            out.append('<span class="grp">%s</span>' % it[0][1:]); continue
+        n, h, ic, ttl, sx = it
+        href = (base + h) if not (n == '직거래장터' and base != '/') else './'
+        if n == '홈': href = base
         extra = ' data-buy="buy"' if n == '중고매입' else (' data-cs="1"' if n == '고객센터' else '')
+        cls = ' class="sx"' if sx else (' class="mo"' if sx is None else '')
         cur = ' aria-current="true"' if n == active else ''
-        out.append('<a href="%s"%s%s title="%s"><span class="em" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">%s</svg></span>%s</a>'
-                   % (href[n], cur, extra, TITLE[n], SVG[n], n))
-    acc = ('<a id="tcta" class="tcta" href="/pro.html#buy"><span class="n">일감 마스터</span><span class="m">마스터</span></a>'
+        out.append('<a href="%s"%s%s%s title="%s"><span class="em" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">%s</svg></span>%s</a>'
+                   % (href, cls, cur, extra, ttl, ic, n))
+    acc = ('<i class="wft" aria-hidden="true"></i><a id="tcta" class="tcta" href="/pro.html#buy"><span class="n">일감 마스터</span><span class="m">마스터</span></a>'
            '<div class="acc" id="acc"><button type="button" id="tjn" class="jn">가입하기</button><button type="button" id="tme">로그인</button></div>'
-           "<script>document.getElementById('acc').classList.add('ok');var _tc=document.getElementById('tcta');if(_tc)_tc.classList.add('ok');try{var m=localStorage.getItem('ig_me');if(m){var tc=document.getElementById('tcta');if(tc)tc.hidden=true;var j=document.getElementById('tjn');document.getElementById('tme').textContent='내 계정 ▾';if((JSON.parse(m)||{}).tier==='pro'){j.hidden=true}else{j.textContent='결제하기';j.className='jn pay'}}}catch(e){}</script>")
+           "<script>document.getElementById('acc').classList.add('ok');var _tc=document.getElementById('tcta');if(_tc)_tc.classList.add('ok');try{var m=localStorage.getItem('ig_me');if(m){var tc=document.getElementById('tcta');if(tc)tc.hidden=true;var j=document.getElementById('tjn');document.getElementById('tme').textContent='내 계정 ▾';if((JSON.parse(m)||{}).tier==='pro'){j.hidden=true}else{j.textContent='결제하기';j.className='jn pay'}}}catch(e){}</script>"
+           '<button type="button" class="wcs" data-cs="1">고객센터 · 톡톡 문의</button>')
     return ('<header class="top"><div class="wrap"><a class="brand" href="%s" aria-label="일감마켓"><span class="logo"><i></i><i></i><i></i><i></i></span></a>'
-            '<nav class="gnb" aria-label="메뉴">%s</nav>%s</div></header>' % (base, ''.join(out), acc))
+            '<span class="slg">관급공사 낙찰, 다음 영업처를 찾는 곳</span><nav class="gnb" aria-label="메뉴">%s</nav>%s</div></header>' % (base, ''.join(out), acc))
 
 def patch(path, active, base='/'):
     s = open(path, encoding='utf-8').read()
