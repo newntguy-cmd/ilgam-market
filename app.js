@@ -610,7 +610,7 @@
     var gated = document.documentElement.classList.contains('iggate'), PV = 10;
     var cap = (GATE.on && isGuest()) ? Math.min(S.shown, GATE.guestList) : S.shown;
     list.slice(0, cap).forEach(function (r, ri) {
-      if (gated && ri === PV) { var gk = el('div', 'iggt'); gk.innerHTML = '<button type="button"><b></b><span>낙찰 업체 연락처 · 내역서 품목까지, 한곳에서</span><i>가입하기</i></button>'; gk.querySelector('b').textContent = '남은 현장 ' + Math.max(0, list.length - PV).toLocaleString('ko-KR') + '곳, 한눈에'; board.appendChild(gk); }
+      if (gated && ri === PV) { var gk = el('div', 'iggt'); gk.innerHTML = '<button type="button"><b></b><span>가입하면 7일, 연락처·내역서까지 일감 마스터 그대로</span><i>가입하기</i></button>'; gk.querySelector('b').textContent = '남은 현장 ' + Math.max(0, list.length - PV).toLocaleString('ko-KR') + '곳, 한눈에'; board.appendChild(gk); }
       var row = el('div', 'row' + (gated && ri < PV ? ' pv' : ''));
       row.appendChild(el('span', 'rg', r.rg || '-'));
       row.appendChild(el('span', 'kd', r.cat || ''));
@@ -723,7 +723,7 @@
       }).then(function (q) { if (!q || !q.ok) throw 0; if (q.contacts && q.contacts[bz]) CTC[bz] = q; return q; }).catch(function () { return null; });
     };
     var pCt;
-    if (guest) { var jn = function () { d.close(); openLogin('signup'); }; put(vT, lockBtn('가입하면 바로 보여요', jn)); put(vA, lockBtn('가입하면 바로 보여요', jn)); pCt = Promise.resolve(); }
+    if (guest) { var jn = function () { d.close(); openLogin('signup'); }; put(vT, lockBtn('가입하면 7일 동안 바로', jn)); put(vA, lockBtn('가입하면 7일 동안 바로', jn)); pCt = Promise.resolve(); }
     else if (!bz) { put(vT, none()); put(vA, none()); pCt = Promise.resolve(); }
     else { put(vT, el('b', 'sk', '000-0000-0000')); put(vA, el('b', 'sk', '주소를 불러오고 있습니다')); pCt = loadCt(false).then(paintQ); }
     if (bz) { var mo = el('button', 'more', '이 업체 낙찰 이력 · 등록 품목 보기'); mo.type = 'button'; mo.addEventListener('click', function () { d.close(); openCo(); }); cc.appendChild(mo); }
@@ -731,7 +731,7 @@
     /* 낙찰 분석: 이 현장의 사정률·1순위 투찰률·참여 업체 수 + 같은 발주처 흐름 + 전국 사정률 분포 */
     var an = el('section', 'hja'); an.appendChild(el('h4', null, '낙찰 분석')); bd.appendChild(an);
     var anBody = el('div', 'anb'); an.appendChild(anBody);
-    if (guest) { an.classList.add('lock'); var aj = el('button', 'more', '가입하면 사정률·투찰률 분석이 보여요'); aj.type = 'button'; aj.addEventListener('click', function () { d.close(); openLogin('signup'); }); an.appendChild(aj); }
+    if (guest) { an.classList.add('lock'); var aj = el('button', 'more', '가입하면 7일 동안 사정률·투찰률 분석까지'); aj.type = 'button'; aj.addEventListener('click', function () { d.close(); openLogin('signup'); }); an.appendChild(aj); }
     var num = function (v) { var x = parseFloat(v); return isFinite(x) ? x : null; };
     var med = function (a) { if (!a.length) return null; var s = a.slice().sort(function (x, y) { return x - y; }); return s[Math.floor(s.length / 2)]; };
     var pct = function (a, q) { var s = a.slice().sort(function (x, y) { return x - y; }); return s[Math.min(s.length - 1, Math.floor(q * s.length))]; };
@@ -804,7 +804,7 @@
         if (!list.length) { var er = el('tr'), et = el('td', 'na', '찾는 품목이 없습니다.'); et.colSpan = 3; er.appendChild(et); tb.appendChild(er); }
       };
       q.addEventListener('input', draw); draw(); nxc.appendChild(tb);
-      if (guest && rows.length > 3) { var gb = el('button', 'more', '가입하면 품목 ' + rows.length + '개 전부 보여요'); gb.type = 'button'; gb.addEventListener('click', function () { d.close(); openLogin('signup'); }); nxc.appendChild(gb); }
+      if (guest && rows.length > 3) { var gb = el('button', 'more', '가입하면 7일 동안 품목 ' + rows.length + '개 전부'); gb.type = 'button'; gb.addEventListener('click', function () { d.close(); openLogin('signup'); }); nxc.appendChild(gb); }
     };
     var key = r.id || '', dg = (key.split('-')[0].replace(/\D/g, '') || '00').slice(-2);
     if (dg.length < 2) dg = ('0' + dg).slice(-2);

@@ -57,7 +57,7 @@ try{var igDn=null;document.addEventListener('mousedown',function(e){igDn=[e.clie
       for (var j = 0; j < n; j++) { if (j < 10) rs[j].classList.add('igpv'); cols = Math.max(cols, rs[j].children.length); }
       var ref = rs[Math.min(10, n)] || null, body = (rs[0] && rs[0].parentNode) || tb.querySelector('tbody') || tb;
       var tr = document.createElement('tr'); tr.className = 'igcard'; var td = document.createElement('td'); td.colSpan = cols;
-      td.innerHTML = '<div class="iggt"><button type="button"><b></b><span>낙찰 업체 연락처 · 내역서 품목까지, 한곳에서</span><i>가입하기</i></button></div>';
+      td.innerHTML = '<div class="iggt"><button type="button"><b></b><span>가입하면 7일, 연락처·내역서까지 일감 마스터 그대로</span><i>가입하기</i></button></div>';
       td.querySelector('b').textContent = n > 10 ? '남은 ' + (n - 10).toLocaleString('ko-KR') + '건, 한눈에' : '연락처 · 내역서까지 한눈에';
       tr.appendChild(td); body.insertBefore(tr, ref);
     }
