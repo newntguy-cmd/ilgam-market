@@ -129,3 +129,103 @@
 #lp .lp-hero .lp-bt a{color:#fff!important;text-decoration:none!important}
 #lp .lp-hd .lp-r a.lp-b{color:#fff!important}
 #lp,#lp h1,#lp h2,#lp h3,#lp p,#lp a,#lp button,#lp summary{font-family:'Pretendard Variable',Pretendard,'Noto Sans KR',system-ui,sans-serif}
+/* 품목 찾기 (일감마켓에만) */
+#lp .lp-find{padding:96px 0 40px}
+#lp .lp-fbox{display:flex;align-items:center;gap:10px;max-width:760px;margin:40px auto 0;height:60px;padding:0 8px 0 20px;border:1.5px solid #0e5a47;border-radius:14px;background:#fff;box-shadow:0 10px 30px rgba(14,90,71,.10)}
+#lp .lp-fbox svg{width:22px;height:22px;stroke:#64748b;fill:none;stroke-width:2;flex:none}
+#lp .lp-fbox input{flex:1;min-width:0;height:100%;border:0;outline:0;font-size:18px;font-family:inherit;background:transparent;color:#0f172a}
+#lp .lp-fbox button{height:46px;padding:0 26px;border:0;border-radius:10px;background:#0e5a47;color:#fff;font-size:16.5px;font-weight:700;font-family:inherit;cursor:pointer}
+#lp .lp-chips{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:16px auto 0;max-width:760px}
+#lp .lp-chips button{height:36px;padding:0 16px;border:1px solid #e2e8f0;border-radius:999px;background:#fff;font-size:15px;color:#475569;font-family:inherit;cursor:pointer}
+#lp .lp-chips button.lp-on{border-color:#0e5a47;background:#ecf5f1;color:#0e5a47;font-weight:700}
+#lp .lp-res{max-width:1040px;margin:34px auto 0;border:1px solid #e2e8f0;border-radius:18px;background:#fff;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,.06)}
+#lp .lp-rh{padding:16px 24px;border-bottom:1px solid #e2e8f0;font-size:16px;color:#475569;min-height:56px}
+#lp .lp-rh b{color:#0e5a47}
+#lp .lp-rows{min-height:380px}
+#lp .lp-row{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1.1fr) 90px 180px;gap:16px;align-items:center;padding:0 24px;height:76px;border-bottom:1px solid #eef2f6}
+#lp .lp-rn b{display:block;font-size:16px;font-weight:700;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lp .lp-rn span{display:block;margin-top:3px;font-size:13.5px;color:#64748b}
+#lp .lp-ri em{display:inline-block;max-width:100%;font-style:normal;padding:4px 9px;border-radius:7px;background:#ecf5f1;color:#0e5a47;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lp .lp-ri small{display:block;margin-top:3px;font-size:12.5px;color:#94a3b8}
+#lp .lp-ra{text-align:right;font-size:17px;font-weight:800;color:#0f172a}
+#lp .lp-rk{display:flex;align-items:center;gap:8px;font-size:13px;color:#94a3b8}
+#lp .lp-rk i{width:56px;height:12px;border-radius:4px;background:linear-gradient(90deg,#e2e8f0,#f1f5f9);flex:none}
+#lp .lp-emp{padding:60px 24px;text-align:center;color:#64748b}
+#lp .lp-gate{display:flex;align-items:center;gap:16px;padding:18px 24px;background:#f8fafc}
+#lp .lp-gate b{display:block;font-size:16px;color:#0f172a}
+#lp .lp-gate span{display:block;margin-top:2px;font-size:14px;color:#64748b}
+#lp .lp-gate .lp-gb{margin-left:auto;height:46px;padding:0 24px;border-radius:10px;background:#0e5a47;color:#fff!important;font-weight:700;display:inline-flex;align-items:center;white-space:nowrap;text-decoration:none!important}
+/* 요금 */
+#lp .lp-plans{display:grid;grid-template-columns:1fr 1.15fr;gap:24px;max-width:900px;margin:56px auto 0}
+#lp .lp-pl{position:relative;background:#fff;border:1px solid #e2e8f0;border-radius:22px;padding:34px 32px}
+#lp .lp-pl.lp-pro{border:2px solid #0e5a47;box-shadow:0 24px 60px rgba(14,90,71,.14)}
+#lp .lp-rec{position:absolute;top:-14px;left:28px;padding:4px 12px;border-radius:999px;background:#0e5a47;color:#fff;font-size:13px;font-weight:700}
+#lp .lp-pl h3{margin:0;font-size:22px;font-weight:800}
+#lp .lp-pr{margin:10px 0 0;font-size:38px;font-weight:800;letter-spacing:-.02em}
+#lp .lp-pr small{font-size:16px;font-weight:600;color:#64748b;margin-left:4px}
+#lp .lp-ev{margin:6px 0 0;font-size:14px;font-weight:600;color:#b45309}
+#lp .lp-pl ul{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:12px}
+#lp .lp-pl li{position:relative;padding-left:28px;font-size:16px;line-height:1.5;color:#334155}
+#lp .lp-pl li::before{content:"";position:absolute;left:0;top:3px;width:18px;height:18px;border-radius:50%;background:#ecf5f1 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M6 10.5l2.5 2.5L14 7.5' fill='none' stroke='%230e5a47' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px}
+#lp .lp-pb{display:flex;align-items:center;justify-content:center;height:52px;margin-top:26px;border-radius:12px;background:#0e5a47;color:#fff!important;font-weight:700;text-decoration:none!important}
+@media (max-width:760px){
+#lp .lp-find{padding:64px 0 20px}
+#lp .lp-fbox{height:54px;padding-left:14px}#lp .lp-fbox input{font-size:16px}#lp .lp-fbox button{padding:0 16px}
+#lp .lp-row{grid-template-columns:minmax(0,1fr) auto;height:auto;padding:14px 16px;row-gap:6px}
+#lp .lp-rn{grid-column:1/-1}#lp .lp-rk{display:none}#lp .lp-ra{font-size:16px}
+#lp .lp-rows{min-height:560px}
+#lp .lp-gate{flex-wrap:wrap}#lp .lp-gate .lp-gb{margin-left:0}
+#lp .lp-plans{grid-template-columns:1fr}
+}
+#lp .lp-row{grid-template-columns:minmax(0,1.6fr) minmax(0,1.1fr) 90px 210px}
+#lp .lp-rk span{white-space:nowrap}
+/* 큼직하게: 머리말 · 메뉴 · 본문 글자 한 단계씩 키움 */
+#lp .lp-hd{height:84px}
+#lp .lp-hd .lp-logo{font-size:23px;gap:10px}
+#lp .lp-hd .lp-logo img{width:38px;height:38px;border-radius:9px}
+#lp .lp-hd nav{gap:44px!important}
+#lp .lp-hd nav a{font-size:18px!important;font-weight:600!important;letter-spacing:-.01em}
+#lp .lp-hd .lp-r{gap:22px;font-size:17px}
+#lp .lp-hd .lp-r a.lp-lg{font-size:17px;font-weight:600}
+#lp .lp-hd .lp-r .lp-b{height:46px;padding:0 22px;border-radius:11px;font-size:17px}
+#lp .lp-hero p{font-size:21px;line-height:34px}
+#lp .lp-hero .lp-bt a{height:58px;font-size:19px;padding:0 34px}
+#lp .lp-hero .lp-fine{font-size:16px}
+#lp .lp-tt p.lp-d{font-size:20px;line-height:31px}
+#lp .lp-pain h3{font-size:20px}
+#lp .lp-pain p{font-size:18px;line-height:29px}
+#lp .lp-steps h3{font-size:24px}
+#lp .lp-steps p{font-size:17px;line-height:27px}
+#lp .lp-card>p{font-size:18px;line-height:29px}
+#lp .lp-card li b{font-size:18px}
+#lp .lp-card li span{font-size:16px;line-height:26px}
+#lp .lp-ask .lp-q{font-size:18.5px;line-height:27px}
+#lp .lp-ask .lp-v small{font-size:16px;line-height:23px}
+#lp .lp-faq summary{font-size:20px;padding:26px 30px}
+#lp .lp-faq details p{font-size:18px;line-height:29px}
+#lp .lp-fbox{height:68px}#lp .lp-fbox input{font-size:20px}#lp .lp-fbox button{height:52px;font-size:18px;padding:0 30px}
+#lp .lp-chips button{height:42px;font-size:17px;padding:0 20px}
+#lp .lp-rh{font-size:18px}
+#lp .lp-row{height:86px}
+#lp .lp-rn b{font-size:18px}#lp .lp-rn span{font-size:15px}
+#lp .lp-ri em{font-size:15px}#lp .lp-ri small{font-size:14px}
+#lp .lp-ra{font-size:19px}#lp .lp-rk{font-size:14.5px}
+#lp .lp-rows{min-height:430px}
+#lp .lp-gate b{font-size:18px}#lp .lp-gate span{font-size:15.5px}#lp .lp-gate .lp-gb{height:52px;font-size:17px}
+#lp .lp-pl li{font-size:18px}#lp .lp-pl h3{font-size:24px}
+#lp .lp-end .lp-s2{font-size:21px;line-height:34px}
+@media (max-width:760px){
+#lp .lp-hd{height:64px}#lp .lp-hd .lp-logo{font-size:20px}#lp .lp-hd .lp-logo img{width:32px;height:32px}
+#lp .lp-hd .lp-r .lp-b{height:42px;font-size:16px;padding:0 16px}
+#lp .lp-hero p{font-size:17px;line-height:28px}
+#lp .lp-tt p.lp-d{font-size:17px;line-height:27px}
+#lp .lp-pain p{font-size:15.5px;line-height:25px}#lp .lp-pain h3{font-size:17px}
+#lp .lp-steps p{font-size:15px;line-height:24px}
+#lp .lp-fbox{height:58px}#lp .lp-fbox input{font-size:17px}#lp .lp-fbox button{height:46px;font-size:16px;padding:0 18px}
+#lp .lp-chips button{height:38px;font-size:15.5px}
+#lp .lp-row{height:auto}#lp .lp-rows{min-height:620px}
+#lp .lp-faq summary{font-size:17px;padding:20px 20px}
+}
+#lp .lp-row{grid-template-columns:minmax(0,1.45fr) minmax(0,1.35fr) 100px 200px}
+#lp .lp-hero h1{font-size:68px;line-height:84px}
+@media (max-width:760px){#lp .lp-hero h1{font-size:36px;line-height:48px}#lp .lp-row{grid-template-columns:minmax(0,1fr) auto}}
