@@ -4,7 +4,7 @@
 #lp{--ink:#0f172a;--ink2:#475569;--line:#e2e8f0;--soft:#f1f5f9;--brand:#0e5a47;--g1:#0e5a47;--g2:#22a06b;--gl1:#86efac;--gl2:#d1fae5}
 #lp,#lp *{box-sizing:border-box}
 
-#lp{font-family:Pretendard,system-ui,sans-serif;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased;word-break:keep-all;line-height:1.5}#lp a{color:inherit;text-decoration:none}
+#lp{font-family:'Pretendard Variable',Pretendard,'Noto Sans KR',system-ui,sans-serif;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased;word-break:keep-all;line-height:1.5}#lp a{color:inherit;text-decoration:none}
 .lp-gx{background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent}
 .lp-gl{background:linear-gradient(90deg,var(--gl1),var(--gl2));-webkit-background-clip:text;background-clip:text;color:transparent}
 .lp-in{max-width:1200px;margin:0 auto;padding:0 24px}
@@ -127,3 +127,5 @@
 #lp .lp-more a{color:#fff!important;text-decoration:none!important}
 #lp .lp-end a.lp-b{color:#fff!important}
 #lp .lp-hero .lp-bt a{color:#fff!important;text-decoration:none!important}
+#lp .lp-hd .lp-r a.lp-b{color:#fff!important}
+#lp,#lp h1,#lp h2,#lp h3,#lp p,#lp a,#lp button,#lp summary{font-family:'Pretendard Variable',Pretendard,'Noto Sans KR',system-ui,sans-serif}
