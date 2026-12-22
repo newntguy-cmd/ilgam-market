@@ -1018,6 +1018,6 @@ body[data-tab=win] section.hero form.search .go.jn{display:none!important}
 body[data-tab=win] section.hero .wrap{padding-top:16px!important;padding-bottom:16px!important}
 }
 /* ── 차분한 화면(2026-12-22): 저절로 움직이는 것·반짝이는 것·마우스를 올리면 들썩이는 것 전부 멈춤 ── */
-*,*::before,*::after{animation:none!important}
+*,*::before,*::after{animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important}
 .bzco button:hover,.mkc:hover,.ab-nums>div:hover,.ab-pay:hover,.hc[data-act]:hover,.ab-card:hover,a.pc:hover,.ab-rqc button:hover,.go:hover,.fcta button:hover,.btn.go:hover,.corner button:hover,.pbtn:hover,.btn:hover,.btn.ghost:hover,.more button:hover,.gnb a.hot:hover,header nav a.hot:hover,.ab-bdc:hover,html .ab-hero .ab-pay:hover,html .pk:hover,html .pk:nth-child(even):hover,html .pk.rec:hover,.mkc:hover i,.ab-hero .ab-ask .go:hover svg,html .ab-hero .ab-pay:hover::after{transform:none!important}
 @media (min-width:861px){html .ab-pc:hover{transform:rotate(-3deg)!important}}@media (max-width:860px){html .ab-pc:hover{transform:none!important}}
