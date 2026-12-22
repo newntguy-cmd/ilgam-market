@@ -249,3 +249,32 @@
 #lp .lp-ask .lp-v{flex:1}
 #lp .lp-ask .lp-q{min-height:104px}
 @media (max-width:760px){#lp .lp-pain p{min-height:75px}#lp .lp-ask .lp-q{min-height:96px}}
+/* ===== 디자이너 기준 흡수 (토스 TDS · 원티드 Montage · 시프티드 실측) =====
+   글자: 큰 제목 -0.04em, 제목 -0.03em, 본문 -0.02em (한글을 단단하게)
+   색: 글자 #191f28 / 보조 #4e5968 / 흐림 #6b7684 / 선 #e5e8eb / 연회색 바탕 #f2f4f6
+   모서리: 버튼·입력 14, 카드 24, 큰 사진 28 / 그림자는 떠 있는 것에만 */
+#lp{--ink:#191f28;--ink2:#4e5968;--ink3:#6b7684;--line:#e5e8eb;--soft:#f2f4f6;letter-spacing:-.02em;color:#191f28}
+#lp h1,#lp .lp-hero h1{letter-spacing:-.04em}
+#lp h2,#lp .lp-tt h2{letter-spacing:-.035em}
+#lp h3,#lp .lp-tt .lp-sub,#lp .lp-tt .lp-sub2{letter-spacing:-.03em}
+#lp p,#lp li,#lp span,#lp small,#lp summary,#lp a,#lp button,#lp input{letter-spacing:-.02em}
+#lp .lp-sec.lp-gray,#lp .lp-gray{background:#f2f4f6!important}
+#lp .lp-tt p.lp-d,#lp .lp-pain p,#lp .lp-steps p,#lp .lp-card>p,#lp .lp-card li span,#lp .lp-faq details p{color:#4e5968}
+#lp .lp-pain img{border-radius:28px}
+#lp .lp-card{border-radius:28px;padding:36px}
+#lp .lp-card .lp-shot{border-radius:18px}
+#lp .lp-res,#lp .lp-faq,#lp .lp-pl{border-radius:28px}
+#lp .lp-res{border-color:#e5e8eb;box-shadow:0 16px 40px rgba(0,23,51,.08)}
+#lp .lp-fbox{border-radius:18px;border-width:2px;box-shadow:0 8px 24px rgba(0,23,51,.08)}
+#lp .lp-fbox button,#lp .lp-gate .lp-gb,#lp .lp-pb,#lp .lp-hd .lp-r .lp-b,#lp .lp-end a.lp-b{border-radius:14px;font-weight:700}
+#lp .lp-hero .lp-bt a{border-radius:16px;font-weight:700}
+#lp .lp-ask .lp-q{border-radius:22px;background:linear-gradient(140deg,#1aa874 0%,#0e5a47 100%)}
+#lp .lp-ask .lp-v{border-radius:22px;background:#f2f4f6}
+#lp .lp-chips button{border-color:#e5e8eb;font-weight:600}
+#lp .lp-row{border-bottom-color:#f2f4f6}
+#lp .lp-rh{background:#f9fafb}
+#lp .lp-pl{border-color:#e5e8eb}
+#lp .lp-pl.lp-pro{box-shadow:0 28px 72px rgba(14,90,71,.16)}
+#lp .lp-faq{background:#f2f4f6}
+#lp .lp-faq details{border-bottom-color:#e5e8eb}
+@media (max-width:760px){#lp .lp-pain img{border-radius:20px}#lp .lp-card{border-radius:22px;padding:22px}#lp .lp-res,#lp .lp-faq,#lp .lp-pl{border-radius:22px}}
