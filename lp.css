@@ -278,3 +278,21 @@
 #lp .lp-faq{background:#f2f4f6}
 #lp .lp-faq details{border-bottom-color:#e5e8eb}
 @media (max-width:760px){#lp .lp-pain img{border-radius:20px}#lp .lp-card{border-radius:22px;padding:22px}#lp .lp-res,#lp .lp-faq,#lp .lp-pl{border-radius:22px}}
+/* ===== 실제 화면 보여 주기 (브라우저 틀 + 설명 카드) ===== */
+#lp .lp-frame{position:relative;margin:44px 0 0;border:1px solid #e2e8f0;border-radius:20px;background:#fff;box-shadow:0 30px 80px rgba(15,23,42,.14),0 6px 18px rgba(15,23,42,.06);overflow:visible}
+#lp .lp-frame>img{display:block;width:100%;height:auto;border-radius:0 0 20px 20px;aspect-ratio:1800/1125}
+#lp .lp-fb{display:flex;align-items:center;gap:7px;height:42px;padding:0 16px;border-bottom:1px solid #e2e8f0;background:#f8fafc;border-radius:20px 20px 0 0}
+#lp .lp-fb i{width:11px;height:11px;border-radius:50%;background:#e2e8f0}
+#lp .lp-fb span{margin:0 auto;padding:4px 18px;border-radius:8px;background:#fff;border:1px solid #e2e8f0;font-size:13px;color:#64748b;transform:translateX(-24px)}
+#lp .lp-co{position:absolute;display:flex;flex-direction:column;gap:3px;padding:14px 18px;border-radius:14px;background:#fff;border:1px solid #cfe5dc;box-shadow:0 16px 40px rgba(15,23,42,.16);min-width:230px}
+#lp .lp-co b{font-size:17px;font-weight:800;color:#0e5a47;letter-spacing:-.02em}
+#lp .lp-co span{font-size:14px;color:#475569}
+#lp .lp-co.c1{right:28px;top:56%}
+#lp .lp-co.c2{left:28px;top:70%}
+#lp .lp-co.c3{right:28px;top:22%}
+@media (max-width:900px){
+#lp .lp-frame{margin-top:28px;border-radius:14px}
+#lp .lp-fb{height:30px;border-radius:14px 14px 0 0}#lp .lp-fb i{width:8px;height:8px}#lp .lp-fb span{font-size:12.5px;padding:2px 10px}
+#lp .lp-frame>img{border-radius:0 0 14px 14px}
+#lp .lp-co{position:static;margin:10px 0 0;min-width:0;box-shadow:none}
+}

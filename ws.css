@@ -322,3 +322,18 @@ html body #igtab{background:#fff!important;border-top:1px solid var(--w-line)!im
 html body #igtab a,html body #igtab button{color:var(--w-ink2)!important}
 html body #igtab [aria-current=true]{color:var(--w-brand)!important;font-weight:700!important}
 html body #igtab [aria-current=true] svg{stroke:var(--w-brand)!important}
+/* 로그인·가입 창 */
+html body #lg{border-radius:16px!important;border:1px solid var(--w-line)!important;box-shadow:0 24px 60px rgba(15,23,42,.22)!important;font-family:'Pretendard Variable',Pretendard,system-ui,sans-serif!important;color:var(--w-ink)!important;width:min(420px,calc(100vw - 32px))!important}
+html body #lg::backdrop{background:rgba(15,23,42,.45)}
+html body #lg .lh{background:#fff!important;background-image:none!important;color:var(--w-ink)!important;border-bottom:1px solid var(--w-line)!important;padding:16px 16px 14px 22px!important}
+html body #lg .lh h3{font-size:19px!important;font-weight:700!important;color:var(--w-ink)!important}
+html body #lg .lh button{width:38px!important;height:38px!important;border-radius:10px!important;background:var(--w-soft)!important;color:var(--w-ink2)!important;font-size:22px!important}
+html body #lg form{background:#fff!important}
+html body #lg label{color:var(--w-ink2)!important;font-size:14px!important}
+html body #lg input:not([type=checkbox]){height:48px!important;border:1px solid var(--w-line)!important;border-radius:var(--w-rc)!important;background:#fff!important;color:var(--w-ink)!important}
+html body #lg input:focus{outline:0!important;border-color:var(--w-brand)!important;box-shadow:0 0 0 3px rgba(14,90,71,.12)!important}
+html body #lg .pitch{border:1px solid var(--w-bline)!important;border-left:1px solid var(--w-bline)!important;background:var(--w-bsoft)!important;border-radius:12px!important}
+html body #lg .pitch b{color:var(--w-brand)!important}html body #lg .pitch span{color:var(--w-ink2)!important}
+html body #lg .go{height:50px!important;border-radius:var(--w-rc)!important;background:var(--w-brand)!important;background-image:none!important;color:#fff!important;box-shadow:none!important;text-shadow:none!important;font-weight:700!important}
+html body #lg .row2 button{color:var(--w-ink2)!important}
+.ws .wt .tcsw b{font-size:var(--w-s)!important;font-weight:600!important;line-height:1.3}
