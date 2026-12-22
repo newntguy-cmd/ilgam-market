@@ -1027,3 +1027,40 @@ html:not(.ig-in) .ab-hero .ab-r1 .ab-jn{display:inline-flex!important}
 .ab-ht h1.h1q{font-size:clamp(40px,3.6vw,60px)!important;line-height:1.2;letter-spacing:-.02em;word-break:keep-all}
 .ab-ht h1.h1q em{white-space:nowrap}
 @media (max-width:640px){html body .ab-hero .ab-ht h1.h1q{font-size:26px!important}}
+/* ===== 낙찰정보 화면 리디자인 v1: 밝은 바탕 · 얇은 선 · 한 가지 강조색 ===== */
+html body[data-tab=win]{background:#f6f6f3!important}
+html body[data-tab=win] section.hero{background:#f6f6f3!important}
+html body[data-tab=win] section.hero form.search{background:#fff!important;border:1px solid #e3e5e9!important;border-radius:14px!important;box-shadow:0 1px 2px rgba(16,24,40,.04)!important;padding:10px!important;gap:8px!important}
+html body[data-tab=win] form.search .fld{background:#f7f8fa!important;border:1px solid transparent!important;border-radius:10px!important;box-shadow:none!important}
+html body[data-tab=win] form.search .fld:focus-within{border-color:#0e5a47!important;background:#fff!important}
+html body[data-tab=win] form.search .fld label{color:#6b7280!important;font-weight:500!important}
+html body[data-tab=win] form.search .fld select,html body[data-tab=win] form.search .fld input{color:#111827!important;font-weight:600!important;background:transparent!important}
+html body[data-tab=win] form.search .fld input::placeholder{color:#9aa1ab!important;font-weight:500!important}
+html body[data-tab=win] form.search button.go{background:#0e5a47!important;color:#fff!important;border:0!important;border-radius:10px!important;box-shadow:none!important;text-shadow:none!important;font-weight:700!important}
+html body[data-tab=win] form.search button.go.jn{background:#1b2130!important}
+html body[data-tab=win] form.search button.go::before,html body[data-tab=win] form.search button.go::after{display:none!important}
+html body[data-tab=win] #res .tools select{background-color:#fff!important;border:1px solid #e3e5e9!important;border-radius:10px!important;color:#1b2130!important;font-weight:600!important;box-shadow:none!important}
+html body[data-tab=win] #res .tools .dl{background:#fff!important;color:#1b2130!important;border:1px solid #e3e5e9!important;border-radius:10px!important;box-shadow:none!important;font-weight:600!important}
+html body[data-tab=win] #res .fpan{background:#fff!important;border:1px solid #e3e5e9!important;border-radius:14px!important;padding:6px 18px!important;box-shadow:none!important}
+html body[data-tab=win] #res .frow{border-color:#eef0f3!important;padding-top:10px!important;padding-bottom:10px!important}
+html body[data-tab=win] #res .fl{color:#6b7280!important;font-size:15px!important;font-weight:600!important}
+html body[data-tab=win] #res .chips{gap:6px!important}
+html body[data-tab=win] #res .chip{min-height:36px!important;padding:6px 13px!important;font-size:15px!important;font-weight:600!important;color:#374151!important;background:#fff!important;border:1px solid #e3e5e9!important;border-radius:9px!important;box-shadow:none!important}
+html body[data-tab=win] #res .chip:hover{background:#f7f8fa!important}
+html body[data-tab=win] #res .chip .n{color:#9aa1ab!important;font-weight:600!important;margin-left:3px}
+html body[data-tab=win] #res .chip[aria-pressed="true"],html body[data-tab=win] #res .chip.on{background:#0e5a47!important;border-color:#0e5a47!important;color:#fff!important}
+html body[data-tab=win] #res .chip[aria-pressed="true"] .n,html body[data-tab=win] #res .chip.on .n{color:rgba(255,255,255,.75)!important}
+html body[data-tab=win] #res .board{background:#fff!important;border:1px solid #e3e5e9!important;border-top:1px solid #e3e5e9!important;border-radius:14px!important;overflow:hidden;box-shadow:none!important}
+html body[data-tab=win] #res .board .hd{background:#f8f9fb!important;border-bottom:1px solid #eceef2!important;color:#6b7280!important;font-weight:600!important}
+html body[data-tab=win] #res .board .row{border-bottom:1px solid #f0f1f4!important;background:#fff!important}
+html body[data-tab=win] #res .board .row:hover{background:#fafbfc!important}
+html body[data-tab=win] #res .board .row .rg{border-left:0!important;color:#374151!important}
+/* ===== 공통 틀 v1: 흰 머리말 · 밝은 바탕 (모든 메뉴 같은 틀) ===== */
+html body{background:#f6f6f3!important}
+html body header.top{background:#fff!important;border-bottom:1px solid #e9e9e4!important;box-shadow:none!important}
+html body header.top .gnb a,html body header.top .gnb button{color:#374151!important}
+html body header.top .gnb a[aria-current=true],html body header.top .gnb button[aria-current=true],html body header.top .gnb a[aria-current=page]{color:#0e5a47!important;background:transparent!important;border-bottom:3px solid #0e5a47!important;box-shadow:none!important}
+html body header.top .acc .jn{background:#1b2130!important;color:#fff!important;border:0!important;box-shadow:none!important;text-shadow:none!important}
+html body header.top .acc button:not(.jn){background:#fff!important;border:1px solid #e3e5e9!important;color:#1b2130!important;box-shadow:none!important}
+html body[data-tab=win] #res .board .row{padding-top:14px!important;padding-bottom:14px!important}
+@media (max-width:640px){html body[data-tab=win] section.hero form.search{padding:8px!important}}

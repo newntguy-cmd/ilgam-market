@@ -433,7 +433,7 @@
     if (!n) return '-';
     var eok = n / 1e8;
     if (eok >= 10000) return (eok / 1e4).toFixed(1) + '조';
-    if (eok >= 1) return (eok >= 100 ? eok.toFixed(0) : eok.toFixed(1)) + '억';
+    if (eok >= 1) return (eok >= 100 ? Math.round(eok).toLocaleString('ko-KR') : eok.toFixed(1)) + '억';
     return Math.round(n / 1e4).toLocaleString('ko-KR') + '만';
   }
   function dshort(d) { return d ? d.slice(5).replace('-', '.') : ''; }
