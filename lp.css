@@ -229,3 +229,23 @@
 #lp .lp-row{grid-template-columns:minmax(0,1.45fr) minmax(0,1.35fr) 100px 200px}
 #lp .lp-hero h1{font-size:68px;line-height:84px}
 @media (max-width:760px){#lp .lp-hero h1{font-size:36px;line-height:48px}#lp .lp-row{grid-template-columns:minmax(0,1fr) auto}}
+/* 모든 칸의 처음과 끝을 머리말(로고 ~ 버튼)과 한 줄로 */
+#lp .lp-in{max-width:1200px;padding:0 24px}
+#lp .lp-fbox,#lp .lp-res,#lp .lp-faq,#lp .lp-plans,#lp .lp-chips{max-width:none;margin-left:0;margin-right:0}
+#lp .lp-chips{justify-content:flex-start}
+#lp .lp-pain{grid-template-columns:repeat(4,minmax(0,1fr));gap:32px;justify-content:stretch}
+#lp .lp-pain img{width:100%;height:auto;aspect-ratio:1/1}
+#lp .lp-steps{grid-template-columns:repeat(5,minmax(0,1fr));gap:24px;justify-content:stretch}
+#lp .lp-ask{gap:24px}
+#lp .lp-plans{grid-template-columns:1fr 1fr;gap:32px}
+#lp .lp-cards{margin-left:0;margin-right:0}
+@media (max-width:1180px){#lp .lp-steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:760px){#lp .lp-in{padding:0 16px}#lp .lp-pain{grid-template-columns:1fr 1fr;gap:16px}#lp .lp-steps{grid-template-columns:1fr 1fr}#lp .lp-plans{grid-template-columns:1fr}}
+/* 같은 줄의 사진 · 답 상자 높이를 나란히 */
+#lp .lp-pain>div{display:flex;flex-direction:column}
+#lp .lp-pain p{min-height:87px}
+#lp .lp-pain img{margin-top:auto}
+#lp .lp-ask>div{display:flex;flex-direction:column}
+#lp .lp-ask .lp-v{flex:1}
+#lp .lp-ask .lp-q{min-height:104px}
+@media (max-width:760px){#lp .lp-pain p{min-height:75px}#lp .lp-ask .lp-q{min-height:96px}}
