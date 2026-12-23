@@ -819,6 +819,24 @@
     sn.style.visibility = rows ? '' : 'hidden'; ad.style.visibility = rows ? '' : 'hidden'; $('dl').style.visibility = t === 'nt' ? 'hidden' : '';
     paintFind(); paintKpi();
   }
+  function paintLive() {
+    var tb = $('lpLive'); if (!tb || !S.items.length || !FULLD) return;
+    var day = S.items.filter(function (r) { return r.d === FULLD; }), sm = 0; day.forEach(function (r) { sm += r.amt || 0; });
+    var top = day.slice().sort(function (a, b) { return (b.amt || 0) - (a.amt || 0); }).slice(0, 6);
+    tb.textContent = '';
+    top.forEach(function (r) {
+      var tr = el('tr', 'igpv'); tr.tabIndex = 0;
+      var k = el('td'); k.appendChild(el('span', 'lkd', r.cat || '기타')); tr.appendChild(k);
+      var n = el('td', 'lnm'); n.appendChild(el('b', null, r.nm)); n.appendChild(el('span', null, r.dm || '')); tr.appendChild(n);
+      tr.appendChild(el('td', 'lrg', r.rg || '-')); tr.appendChild(el('td', 'ln lam', money(r.amt))); tr.appendChild(el('td', 'ln lrt', r.rate ? (+r.rate).toFixed(2) + '%' : '-'));
+      tr.appendChild(el('td', 'lco', r.co));
+      var c = el('td', 'lcs'); if (r.cs) { var x = dday(r.cs); c.appendChild(el('b', null, md(r.cs))); c.appendChild(el('i', null, x < 0 ? '착공함' : x === 0 ? '오늘 착공' : 'D-' + x)); } else c.textContent = '-'; tr.appendChild(c);
+      tr.addEventListener('click', function () { openRow(r); });
+      tr.addEventListener('keydown', function (e) { if (e.key === 'Enter') openRow(r); });
+      tb.appendChild(tr);
+    });
+    $('lpLiveN').textContent = (+FULLD.slice(5, 7)) + '월 ' + (+FULLD.slice(8, 10)) + '일 하루 ' + nf(day.length) + '건 · 합계 ' + money(sm) + ' 중 금액 큰 순';
+  }
   function sumLine(n, unit, extra) { var m = $('meta'); m.textContent = ''; m.appendChild(el('b', null, nf(n))); m.appendChild(document.createTextNode(unit + ' ')); if (extra) m.appendChild(el('span', null, '· ' + extra)); }
 
   function fmtBiz(b) { b = (b || '').replace(/\D/g, ''); return b.length === 10 ? b.slice(0, 3) + '-' + b.slice(3, 5) + '-' + b.slice(5) : b; }
@@ -1233,7 +1251,7 @@
     if (WSV.indexOf(S.tab) < 0 && S.tab !== 'home' && S.tab !== 'st') S.tab = 'win';
     syncGnb(); renderAcc();
     document.body.classList.toggle('ph', S.tab === 'home'); document.body.setAttribute('data-tab', S.tab);
-    if (S.tab === 'home') { markReady(); return; }
+    if (S.tab === 'home') { paintLive(); markReady(); return; }
     var t = S.tab;
     paintFrame(t); renderChips();
     var board = $('board');
