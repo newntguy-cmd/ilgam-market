@@ -852,21 +852,26 @@
   }
   function paintLive() {
     var tb = $('lpLive'); if (!tb || !S.items.length || !FULLD) return;
-    var day = S.items.filter(function (r) { return r.d === FULLD; }), sm = 0; day.forEach(function (r) { sm += r.amt || 0; });
-    var top = day.slice().sort(function (a, b) { return (b.amt || 0) - (a.amt || 0); }).slice(0, 6);
+    var pool = S.items.filter(function (r) { if (!r.cs || !r.co) return false; var x = dday(r.cs); return x >= 0 && x <= 10; });
+    var byAmt = function (a, b) { return (b.amt || 0) - (a.amt || 0); }, top = [];
+    [[0, 1], [2, 5], [6, 10]].forEach(function (g) { top = top.concat(pool.filter(function (r) { var x = dday(r.cs); return x >= g[0] && x <= g[1]; }).sort(byAmt).slice(0, 2)); });
+    if (top.length < 6) top = top.concat(pool.filter(function (r) { return top.indexOf(r) < 0; }).sort(byAmt).slice(0, 6 - top.length));
+    top.sort(function (a, b) { return (dday(a.cs) - dday(b.cs)) || byAmt(a, b); });
+    var now = new Date(), tdy = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2);
+    var bind = function (tr, r) { tr.addEventListener('click', function () { openRow(r); }); tr.addEventListener('keydown', function (e) { if (e.key === 'Enter') openRow(r); }); };
+    if (tb.dataset.d === tdy && tb.rows.length === top.length) { [].forEach.call(tb.rows, function (tr, i) { bind(tr, top[i]); }); return; }
     tb.textContent = '';
     top.forEach(function (r) {
-      var tr = el('tr', 'igpv'); tr.tabIndex = 0;
-      var k = el('td'); k.appendChild(el('span', 'lkd', r.cat || '기타')); tr.appendChild(k);
+      var tr = el('tr', 'igpv'); tr.tabIndex = 0; var x = dday(r.cs);
+      var c = el('td', 'lcs'); c.appendChild(el('i', x <= 3 ? 'hot' : null, x === 0 ? '오늘 착공' : 'D-' + x)); c.appendChild(el('b', null, md(r.cs))); tr.appendChild(c);
       var n = el('td', 'lnm'); n.appendChild(el('b', null, r.nm)); n.appendChild(el('span', null, r.dm || '')); tr.appendChild(n);
-      tr.appendChild(el('td', 'lrg', r.rg || '-')); tr.appendChild(el('td', 'ln lam', money(r.amt))); tr.appendChild(el('td', 'ln lrt', r.rate ? (+r.rate).toFixed(2) + '%' : '-'));
-      tr.appendChild(el('td', 'lco', r.co));
-      var c = el('td', 'lcs'); if (r.cs) { var x = dday(r.cs); c.appendChild(el('b', null, md(r.cs))); c.appendChild(el('i', null, x < 0 ? '착공함' : x === 0 ? '오늘 착공' : 'D-' + x)); } else c.textContent = '-'; tr.appendChild(c);
+      tr.appendChild(el('td', 'lrg', r.rg || '-')); tr.appendChild(el('td', 'lco', r.co)); tr.appendChild(el('td', 'ln lam', money(r.amt)));
+      var t = el('td', 'ltd'); t.appendChild(el('span', x <= 3 ? 'now' : null, x <= 3 ? '오늘 전화' : x <= 7 ? '이번 주 전화' : '미리 연락')); tr.appendChild(t);
       tr.addEventListener('click', function () { openRow(r); });
       tr.addEventListener('keydown', function (e) { if (e.key === 'Enter') openRow(r); });
       tb.appendChild(tr);
     });
-    $('lpLiveN').textContent = (+FULLD.slice(5, 7)) + '월 ' + (+FULLD.slice(8, 10)) + '일 하루 ' + nf(day.length) + '건 · 합계 ' + money(sm) + ' 중 금액 큰 순';
+    $('lpLiveN').textContent = '착공 10일 안 낙찰 현장 ' + nf(pool.length) + '곳 중 착공 가까운 순';
   }
   function sumLine(n, unit, extra) { var m = $('meta'); m.textContent = ''; m.appendChild(el('b', null, nf(n))); m.appendChild(document.createTextNode(unit + ' ')); if (extra) m.appendChild(el('span', null, '· ' + extra)); }
 
@@ -1284,7 +1289,7 @@
     document.body.classList.toggle('ph', S.tab === 'home'); document.body.setAttribute('data-tab', S.tab);
     if (S.tab === 'home') { paintLive(); paintTicker(); markReady(); return; }
     var t = S.tab;
-    paintFrame(t); renderChips();
+    paintFrame(t); renderChips(); markReady();
     var board = $('board');
     if (t === 'nt') {
       board.textContent = ''; var cw = el('div', 'wcards'); cw.appendChild(itemCard()); cw.appendChild(regionCard()); cw.appendChild(accountCard()); board.appendChild(cw);
@@ -1432,6 +1437,7 @@
   }
   function startData() {
     if (S.tab === 'wl' && wlCached()) { S.partial = true; render(); }
+    else if (S.tab !== 'home') render();   // 자료가 오기 전에 틀(제목·숫자 칸·찾기)부터 바로
     // 먼저 최근 8일치(가벼운 파일)로 바로 보여 줍니다.
     Promise.all([fetch(RECENT_URL, { cache: 'no-cache' }).then(function (r) {
       if (!r.ok) throw new Error(r.status); return r.json();

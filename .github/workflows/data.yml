@@ -52,6 +52,8 @@ jobs:
         continue-on-error: true
       - name: 업체별·지역별 전용 페이지·사이트맵 만들기
         run: python3 tools/gen_pages.py
+      - name: 첫 화면 미리 채우기
+        run: python3 tools/bake_home.py || echo "첫 화면 미리 채움 건너뜀"
       - name: 연락처 묶음을 공개 파일에서 빼기 (번호는 서버에만 둡니다)
         run: |
           python3 - <<'PY'

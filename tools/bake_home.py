@@ -1,0 +1,58 @@
+"""첫 화면의 '실시간 낙찰' 띠와 '오늘 전화할 곳' 표를 HTML에 미리 채웁니다.
+화면이 열린 뒤 자료가 늦게 들어와 글자가 생기거나 바뀌어 보이는 일을 없애기 위함."""
+import json, os, re, html, datetime as dt
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+def money(n):
+    if not n: return "-"
+    e = n / 1e8
+    if e >= 10000: return "%.1f조" % (e / 1e4)
+    if e >= 1: return ("{:,}".format(round(e)) if e >= 100 else "%.1f" % e) + "억"
+    return "{:,}만".format(round(n / 1e4))
+def md(x): return "%d.%d" % (int(x[5:7]), int(x[8:10])) if x else ""
+E = html.escape
+def main():
+    p = os.path.join(ROOT, "index.html"); s = open(p, encoding="utf-8").read()
+    it = json.load(open(os.path.join(ROOT, "data", "recent.json"), encoding="utf-8"))["items"]
+    today = (dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) + dt.timedelta(hours=9)).date()
+    mx = dt.date.fromisoformat(max(x["d"] for x in it))
+    # 실시간 낙찰 띠 (app.js paintTicker 와 같은 규칙)
+    rows = sorted([x for x in it if x["d"] >= str(mx - dt.timedelta(days=2))], key=lambda x: -(x.get("amt") or 0))[:14]
+    one = "".join('<span class="lp-tki"><em>%s · %s</em><b>%s</b><strong>%s</strong><span>%s</span></span>' % (
+        md(x["d"]), E(x.get("rg") or ""), E(x["nm"][:26] + "…" if len(x["nm"]) > 26 else x["nm"]), money(x.get("amt")), E(x.get("co") or "")) for x in rows)
+    s = re.sub(r'(<div class="lp-tkr" id="lpTk")[^>]*>.*?(</div></div></div>)', lambda m: m.group(1) + '>' + one + one + m.group(2), s, count=1, flags=re.S)
+    # 오늘 전화할 곳 (app.js paintLive 와 같은 규칙)
+    dd = lambda x: (dt.date.fromisoformat(x["cs"]) - today).days
+    pool = [x for x in it if x.get("cs") and x.get("co") and 0 <= dd(x) <= 10]
+    top = []
+    for a, b in ((0, 1), (2, 5), (6, 10)):
+        top += sorted([x for x in pool if a <= dd(x) <= b], key=lambda x: -(x.get("amt") or 0))[:2]
+    if len(top) < 6: top += sorted([x for x in pool if x not in top], key=lambda x: -(x.get("amt") or 0))[:6 - len(top)]
+    top.sort(key=lambda x: (dd(x), -(x.get("amt") or 0)))
+    tr = ""
+    for x in top:
+        d = dd(x); hot = ' class="hot"' if d <= 3 else ""
+        todo = ('<span class="now">오늘 전화</span>' if d <= 3 else '<span>이번 주 전화</span>' if d <= 7 else '<span>미리 연락</span>')
+        tr += ('<tr class="igpv" tabindex="0"><td class="lcs"><i%s>%s</i><b>%s</b></td><td class="lnm"><b>%s</b><span>%s</span></td>'
+               '<td class="lrg">%s</td><td class="lco">%s</td><td class="ln lam">%s</td><td class="ltd">%s</td></tr>') % (
+            hot, "오늘 착공" if d == 0 else "D-%d" % d, md(x["cs"]), E(x["nm"]), E(x.get("dm") or ""), E(x.get("rg") or "-"), E(x["co"]), money(x.get("amt")), todo)
+    s = re.sub(r'(<tbody id="lpLive")[^>]*>.*?(</tbody>)', lambda m: m.group(1) + ' data-d="%s">' % today + tr + m.group(2), s, count=1, flags=re.S)
+    s = re.sub(r'(<span id="lpLiveN">).*?(</span>)', lambda m: m.group(1) + "착공 10일 안 낙찰 현장 {:,}곳 중 착공 가까운 순".format(len(pool)) + m.group(2), s, count=1, flags=re.S)
+    # 낙찰정보 화면 위 숫자 칸 4개 (app.js paintKpi 와 같은 값) — 화면이 열릴 때 빈칸에서 숫자로 바뀌어 보이지 않게
+    R = json.load(open(os.path.join(ROOT, "data", "recent.json"), encoding="utf-8"))
+    dc = {}
+    for x in it: dc[x["d"]] = dc.get(x["d"], 0) + 1
+    full = ([k for k in sorted(dc, reverse=True) if dc[k] >= 200] or [max(dc)])[0]
+    day = [x for x in it if x["d"] == full]; sm = sum(x.get("amt") or 0 for x in day)
+    n7 = json.load(open(os.path.join(ROOT, "data", "itx.json"), encoding="utf-8")).get("n7")
+    V = {"today": (md(full) + " 하루 낙찰", len(day), "건", "합계 " + money(sm)), "cs7": ("이번 주 착공", R.get("cs7"), "곳", "지금 찾아갈 현장"),
+         "doc": ("내역서 품목이 있는 현장", n7, "곳", "최근 7일 · 품목으로 찾기"), "all": ("두 달 낙찰", R.get("n"), "건", "관급공사 전체")}
+    for k, (a, v, u, sub) in V.items():
+        if v is None: continue
+        s = re.sub(r'(<button type="button" data-k="%s"[^>]*>)<small>[^<]*</small><b>.*?</b><span>[^<]*</span>' % k,
+                   lambda m: m.group(1) + '<small>%s</small><b>%s<i>%s</i></b><span>%s</span>' % (E(a), "{:,}".format(v), u, E(sub)), s, count=1)
+    if R.get("updated"):
+        s = re.sub(r'(id="wupd"[^>]*>)[^<]*(<)', lambda m: m.group(1) + md(R["updated"][:10]) + " 아침 기준 · 매일 갱신" + m.group(2), s, count=1)
+    open(p, "w", encoding="utf-8").write(s)
+    print("첫 화면 미리 채움:", len(rows), "띠,", len(top), "줄")
+if __name__ == "__main__":
+    main()

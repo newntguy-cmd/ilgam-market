@@ -1,4 +1,4 @@
-@import url("/fonts/pretendard/pretendard.css");
+
 /* 입체(볼록) 버튼 공통 */
 :root{--lift:0 1px 0 rgba(255,255,255,.55) inset,0 -2px 0 rgba(0,0,0,.16) inset}
 .go,.fcta button,.btn.go,.corner button{background:linear-gradient(180deg,#ecd08c 0%,#d2ac62 48%,#b48f47 100%)!important;color:#2d3134;border:0;box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 -2px 0 rgba(0,0,0,.18) inset,0 3px 0 #8a6a28,0 9px 16px rgba(0,0,0,.28)!important;text-shadow:0 1px 0 rgba(255,255,255,.35);transition:transform .08s,box-shadow .08s,filter .15s}
@@ -134,7 +134,7 @@ header.top .wrap .acc{margin-left:auto!important}
 }
 @media (min-width:761px) and (max-width:1100px){.gnb>*,header.top nav>*{flex:0 0 clamp(110px,11vw,160px)!important;width:clamp(110px,11vw,160px)!important}}
 /* 모든 페이지 상단 메뉴: 글꼴·크기·굵기·높이·아이콘 완전히 동일, 눌러도 크기가 변하지 않음 */
-header.top nav>*,.gnb>*{font-family:"Noto Sans KR",system-ui,sans-serif!important;font-size:17px!important;font-weight:500!important;letter-spacing:0!important;line-height:1!important;height:48px!important;min-height:48px!important;box-sizing:border-box!important;padding:0 6px!important;margin:0!important;display:flex!important;align-items:center;justify-content:center;gap:7px;border-bottom:3px solid transparent!important;border-radius:6px}
+header.top nav>*,.gnb>*{font-family:'Pretendard Variable',Pretendard,system-ui,sans-serif!important;font-size:17px!important;font-weight:500!important;letter-spacing:0!important;line-height:1!important;height:48px!important;min-height:48px!important;box-sizing:border-box!important;padding:0 6px!important;margin:0!important;display:flex!important;align-items:center;justify-content:center;gap:7px;border-bottom:3px solid transparent!important;border-radius:6px}
 header.top nav>* .em,.gnb>* .em{display:inline-flex!important;width:18px;height:18px;flex:none;opacity:.85!important}
 header.top nav>* .em svg,.gnb>* .em svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 header.top nav>*[aria-current=true],header.top nav>*[aria-current=page],.gnb>*[aria-current=true]{font-weight:500!important;border-bottom-color:#c9a45c!important}
@@ -347,7 +347,7 @@ html .card.hero.drop{box-shadow:0 22px 48px rgba(42,45,48,.30),inset 0 1px 0 rgb
 /* v96 상단 메뉴 아래 줄: 모든 페이지에서 같은 굵기·색·그림자 (남색 영역 위에서도 사라지지 않게 안쪽 흰 선을 한 겹 더) */
 html header.top{border-bottom:1px solid #d6c79f!important;box-shadow:0 4px 12px rgba(45,49,52,.08),0 1px 0 rgba(255,255,255,.7) inset!important}
 /* v97 계정 버튼 글씨꼴 통일: 정적 페이지에서 Arial·보통 굵기로 나오던 것을 index와 같게 */
-html header.top .acc>button{font-family:"Noto Sans KR",system-ui,sans-serif!important;font-size:16px!important;letter-spacing:-.01em!important}
+html header.top .acc>button{font-family:'Pretendard Variable',Pretendard,system-ui,sans-serif!important;font-size:16px!important;letter-spacing:-.01em!important}
 html header.top .acc>button:not(.jn){font-weight:600!important}
 html header.top .acc>button.jn{font-weight:800!important}
 

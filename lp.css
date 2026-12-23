@@ -422,7 +422,6 @@ html body #lp .lp-hero a.lp-s{color:#fff!important;border:1.5px solid rgba(255,2
 /* 실제 화면: 비스듬히 누워 있다가 내려오면 바로 섬 */
 @supports (animation-timeline:view()){
 @media (prefers-reduced-motion:no-preference) and (min-width:901px){
-#lp .lp-up{perspective:1800px}
 #lp .lp-up .lp-frame{transform-origin:50% 0;animation:lpTilt linear both;animation-timeline:view();animation-range:entry 0% cover 45%}
 @keyframes lpTilt{from{transform:rotateX(18deg) scale(.94)}to{transform:rotateX(0) scale(1)}}
 }}
@@ -481,3 +480,12 @@ html body #lp .lp-hero a.lp-s{color:#fff!important;border:1.5px solid rgba(255,2
 #lp .lp-hero .lp-c{width:100%!important;max-width:1080px!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box}
 #lp .lp-tk{width:100%;box-sizing:border-box}
 #lp .lp-tkw{min-width:0}
+/* 오늘 전화할 곳 */
+#lp .lp-live td.lcs{white-space:nowrap}
+#lp .lp-live td.lcs i{display:inline-block;font-style:normal;font-weight:800;font-size:14px;padding:4px 10px;border-radius:999px;background:#f1eee8;color:#14171c;margin-right:8px}
+#lp .lp-live td.lcs i.hot{background:linear-gradient(180deg,#ffd257,#f5a20a);color:#141006}
+#lp .lp-live td.lcs b{font-weight:600;color:#4a4f57}
+#lp .lp-live td.ltd span{display:inline-block;white-space:nowrap;font-size:14px;font-weight:700;padding:6px 12px;border-radius:10px;border:1px solid #e6e3dc;color:#14171c}
+#lp .lp-live td.ltd span.now{border-color:#0e5a47;background:#0e5a47;color:#fff}
+/* 스크롤에 따라 화면이 기울었다 섰다 하는 움직임 없앰 */
+#lp .lp-up .lp-frame{animation:none!important;transform:none!important}

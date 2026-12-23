@@ -376,3 +376,6 @@ html body:not(.ph) section.view.view{max-width:1320px!important;padding-left:40p
 /* 업체 페이지: 잠금 줄과 일반 줄 높이 통일(로그인 뒤 줄이 줄어들며 아래가 올라가지 않게) */
 section.card>.l{min-height:57px;box-sizing:border-box;align-items:center}
 html body .skel{background-image:linear-gradient(90deg,#f1eee8,#faf9f6,#f1eee8)!important}
+/* 모든 화면 같은 틀: 고객센터·중고매입도 본문 폭을 끝선(머리말 기준)까지 */
+html body:not(.ph) main.wrap #igcs.pg,html body:not(.ph) main.wrap #igbuy.pg,html body:not(.ph) main.wrap p.buyonly{max-width:none!important;width:100%!important;margin-left:0!important;margin-right:0!important}
+html body:not(.ph) main.wrap #igbuy .bf2,html body:not(.ph) main.wrap #igbuy form{max-width:none}

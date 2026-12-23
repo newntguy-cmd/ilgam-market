@@ -84,7 +84,7 @@ for r in d["items"]:
     if r.get("b"):
         by.setdefault(r["b"], []).append(r)
 
-STYLE = "/page.css?v=18"
+STYLE = "/page.css?v=19"
 # 공고 첨부 문서(내역서·공고문): data/bf 조각을 모두 읽어 낙찰 이력 행에 붙입니다
 BF = {}
 for _f in (os.listdir(os.path.join(ROOT, "data", "bf")) if os.path.isdir(os.path.join(ROOT, "data", "bf")) else []):
@@ -203,9 +203,9 @@ for biz, rows in by.items():
 <link rel="canonical" href="{url}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="일감마켓"><meta property="og:title" content="{e(name)} · 낙찰 {len(rows)}건 {money(total)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="https://ilgammarket.co.kr/og-2.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://ilgammarket.co.kr/og-2.png">
 <link rel="icon" type="image/svg+xml" href="/img/icon.svg">
-<meta name="theme-color" content="#2d3134"><link rel="stylesheet" href="{STYLE}"><link rel="stylesheet" href="/btn3d.css?v=237"><link rel="stylesheet" href="/ws.css?v=19">
+<meta name="theme-color" content="#2d3134"><link rel="stylesheet" href="{STYLE}"><link rel="stylesheet" href="/btn3d.css?v=238"><link rel="stylesheet" href="/ws.css?v=20">
 <script>if(location.search.indexOf("embed")>-1)document.documentElement.className="embed"</script>
-<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script><link rel="preload" href="/fonts/NotoSansKR-sub.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/font.css?v=1"></head>
+<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script><link rel="stylesheet" href="/fonts/pretendard/pretendard.css"><link rel="preload" href="/fonts/pretendard/woff2-dynamic-subset/PretendardVariable.subset.91.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/pretendard/woff2-dynamic-subset/PretendardVariable.subset.90.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/pretendard/woff2-dynamic-subset/PretendardVariable.subset.89.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/pretendard/woff2-dynamic-subset/PretendardVariable.subset.87.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/pretendard/woff2-dynamic-subset/PretendardVariable.subset.88.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/pretendard/woff2-dynamic-subset/PretendardVariable.subset.86.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/pretendard/woff2-dynamic-subset/PretendardVariable.subset.85.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/pretendard/woff2-dynamic-subset/PretendardVariable.subset.84.woff2" as="font" type="font/woff2" crossorigin></head>
 <body>{HEADER}
 <main class="wrap"><p class="crumb"><a href="/">홈</a> › 업체</p>
 <div class="pgband"><h1>{e(name)}</h1>
@@ -390,6 +390,17 @@ try:
             _st = ('<p class="st" id="st">최근 7일, <span style="white-space:nowrap">낙찰된 업체 <b>{:,}곳</b></span> '
                    '<span style="white-space:nowrap">· 낙찰 <b>{:,}건</b></span></p>').format(_pv.get("wc") or 0, _pv["wn"])
             _ph = _re.sub(r'<p class="st" id="st"[^>]*>.*?</p>', lambda m: _st, _ph, count=1, flags=_re.S)
+            try:
+                import datetime as _dt
+                _ri = json.load(open(os.path.join(OUT, "data", "recent.json"), encoding="utf-8"))["items"]
+                _mx = max(x["d"] for x in _ri); _t = _dt.date.fromisoformat(_mx)
+                _wk = {x.get("co") for x in _ri if x["d"] >= str(_t - _dt.timedelta(days=6)) and x.get("co")}
+                _c7 = sum(1 for x in _ri if x.get("cs") and str(_t) <= x["cs"] <= str(_t + _dt.timedelta(days=7)))
+                _n7 = json.load(open(os.path.join(OUT, "data", "itx.json"), encoding="utf-8")).get("n7") or 0
+                for _k, _v in (("pkA", len(_wk)), ("pkB", _c7), ("pkC", _n7)):
+                    if _v: _ph = _re.sub(r'(id="%s">)[^<]*(<)' % _k, lambda m, v=_v: m.group(1) + "{:,}곳".format(v) + m.group(2), _ph, count=1)
+            except Exception as _e4:
+                print("일감 마스터 숫자 칸 건너뜀:", _e4)
             open(_pp, "w", encoding="utf-8").write(_ph)
     except Exception as _e3:
         print("일감 마스터 첫 줄 채움 건너뜀:", _e3)
