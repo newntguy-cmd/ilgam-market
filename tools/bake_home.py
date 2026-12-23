@@ -22,7 +22,8 @@ def main():
     s = re.sub(r'(<div class="lp-tkr" id="lpTk")[^>]*>.*?(</div></div></div>)', lambda m: m.group(1) + '>' + one + one + m.group(2), s, count=1, flags=re.S)
     # 오늘 전화할 곳 (app.js paintLive 와 같은 규칙)
     dd = lambda x: (dt.date.fromisoformat(x["cs"]) - today).days
-    pool = [x for x in it if x.get("cs") and x.get("co") and 0 <= dd(x) <= 10]
+    lo = str(mx - dt.timedelta(days=7))
+    pool = [x for x in it if x.get("cs") and x.get("co") and x["d"] >= lo and 0 <= dd(x) <= 10]
     top = []
     for a, b in ((0, 1), (2, 5), (6, 10)):
         top += sorted([x for x in pool if a <= dd(x) <= b], key=lambda x: -(x.get("amt") or 0))[:2]

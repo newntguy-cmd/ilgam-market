@@ -845,8 +845,9 @@
     paintFind(); paintKpi();
   }
   /* 첫 화면 '오늘 전화할 곳': 지역을 고르면 그 자리에서 착공 가까운 낙찰 현장 3곳 */
+  function recentLo() { if (!S.maxD) return ''; var d = new Date(S.maxD + 'T00:00:00'); d.setDate(d.getDate() - 7); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function callPick(rg) {
-    var pool = S.items.filter(function (r) { if (!r.cs || !r.co || (rg && r.rg !== rg)) return false; var x = dday(r.cs); return x >= 0 && x <= 10; });
+    var lo = recentLo(); var pool = S.items.filter(function (r) { if (!r.cs || !r.co || (rg && r.rg !== rg) || r.d < lo) return false; var x = dday(r.cs); return x >= 0 && x <= 10; });
     var byAmt = function (a, b) { return (b.amt || 0) - (a.amt || 0); }, top = [];
     [[0, 1], [2, 5], [6, 10]].forEach(function (g) { top = top.concat(pool.filter(function (r) { var x = dday(r.cs); return x >= g[0] && x <= g[1]; }).sort(byAmt).slice(0, 1)); });
     if (top.length < 3) top = top.concat(pool.filter(function (r) { return top.indexOf(r) < 0; }).sort(byAmt).slice(0, 3 - top.length));
@@ -890,7 +891,7 @@
   }
   function paintLive() {
     var tb = $('lpLive'); if (!tb || !S.items.length || !FULLD) return;
-    var pool = S.items.filter(function (r) { if (!r.cs || !r.co) return false; var x = dday(r.cs); return x >= 0 && x <= 10; });
+    var lo = recentLo(); var pool = S.items.filter(function (r) { if (!r.cs || !r.co || r.d < lo) return false; var x = dday(r.cs); return x >= 0 && x <= 10; });
     var byAmt = function (a, b) { return (b.amt || 0) - (a.amt || 0); }, top = [];
     [[0, 1], [2, 5], [6, 10]].forEach(function (g) { top = top.concat(pool.filter(function (r) { var x = dday(r.cs); return x >= g[0] && x <= g[1]; }).sort(byAmt).slice(0, 2)); });
     if (top.length < 6) top = top.concat(pool.filter(function (r) { return top.indexOf(r) < 0; }).sort(byAmt).slice(0, 6 - top.length));
