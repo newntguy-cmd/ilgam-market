@@ -166,7 +166,7 @@
 #lp .lp-ev{margin:6px 0 0;font-size:14px;font-weight:600;color:#b45309}
 #lp .lp-pl ul{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:12px}
 #lp .lp-pl li{position:relative;padding-left:28px;font-size:16px;line-height:1.5;color:#334155}
-#lp .lp-pl li::before{content:"";position:absolute;left:0;top:3px;width:18px;height:18px;border-radius:50%;background:#faf6ec url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M6 10.5l2.5 2.5L14 7.5' fill='none' stroke='%230e5a47' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px}
+#lp .lp-pl li::before{content:"";position:absolute;left:0;top:3px;width:18px;height:18px;border-radius:50%;background:#faf6ec url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M6 10.5l2.5 2.5L14 7.5' fill='none' stroke='%23c27a0a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px}
 #lp .lp-pb{display:flex;align-items:center;justify-content:center;height:52px;margin-top:26px;border-radius:12px;background:#14171c;color:#fff!important;font-weight:700;text-decoration:none!important}
 @media (max-width:760px){
 #lp .lp-find{padding:64px 0 20px}
@@ -538,3 +538,7 @@ html.ig-in #lp .lp-hero .lp-fine{visibility:hidden}
 #lp .lp-cl3 li:hover em{border-color:#ffd257;color:#ffd257}
 #lp .lp-cl3 li.emp{cursor:default;justify-content:center;color:rgba(255,255,255,.7);font-size:15px;min-height:200px}
 @media (max-width:900px){#lp .lp-call{margin-top:24px;border-radius:18px}#lp .lp-ch{flex-direction:column;align-items:stretch;padding:14px}#lp .lp-rs select{flex:1}#lp .lp-cl3 li{flex-wrap:wrap;gap:8px 12px;padding:12px 8px}#lp .lp-cl3 .cn{flex-basis:100%;order:3}#lp .lp-cl3 strong{margin-left:auto}#lp .lp-cl3{min-height:0}}
+/* 황금 테두리가 '영업 담당 추천' 딱지를 가로지르지 않게 */
+#lp .lp-pl .lp-rec{z-index:7!important}
+#lp .lp-pl li,#lp .lp-pl p{word-break:keep-all}
+#lp .lp-pl.lp-pro a.lp-pb,html body #lp .lp-pl a.lp-pb{background:linear-gradient(180deg,#ffd257 0%,#f5a20a 100%)!important;color:#141006!important;border:0!important;font-weight:800!important;box-shadow:0 8px 22px rgba(245,162,10,.32)!important}
