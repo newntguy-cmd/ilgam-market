@@ -2,9 +2,9 @@
 (function(){
   var CLIENT_KEY='live_ck_6BYq7GWPVvDjmOGMJDvn8NE5vbo1';
   window.IGPAY={WORKER:'https://ilgam-pay.newntguy.workers.dev',CLIENT_KEY:CLIENT_KEY,
-    plans:{'30':{amount:79000,name:'일감 마스터 30일 이용권'},'90':{amount:209000,name:'일감 마스터 90일 이용권'},'180':{amount:379000,name:'일감 마스터 180일 이용권'},'365':{amount:690000,name:'일감 마스터 12개월(365일) 이용권'}}};
+    plans:{'30':{amount:49900,name:'일감 마스터 30일 이용권'},'90':{amount:139000,name:'일감 마스터 90일 이용권'},'180':{amount:269000,name:'일감 마스터 180일 이용권'},'365':{amount:499000,name:'일감 마스터 12개월(365일) 이용권'}}};
   var $=function(i){return document.getElementById(i);};
-  var P30END=Date.UTC(2026,11,31,15);
+  var P30END=Date.UTC(2026,11,22,15);
   function p30(){var O=window.IGOFFER;return O&&O.on?O.price:IGPAY.plans['30'].amount;}
   function pp(plan){var S=window.IGST;return S&&S.promoPrices&&S.promoPrices[plan]?S.promoPrices[plan]:(plan==='30'?p30():IGPAY.plans[plan].amount);}
   function fmt(t){var d=new Date(t);return d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일';}

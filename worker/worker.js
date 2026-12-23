@@ -5,8 +5,8 @@ const TRIAL_DAYS = 7;    // 가입하면 7일 체험: 일감 마스터와 같지
 const TRIAL_DAILY = 20;
 const TRIAL_START = Date.UTC(2026, 11, 8, 8, 40);   // 체험 시작 시각. 이전에 가입한 무료 회원도 이때부터 7일 체험
 const FREE_GIFT = 10;    // 가입 선물: 무료 회원이 대표 전화·주소를 열 수 있는 업체 수(계정당 총 10곳, 소진되면 일감 마스터)
-const PLANS = { '30': { amount: 79000, days: 30 }, '90': { amount: 209000, days: 90 }, '180': { amount: 379000, days: 180 }, '365': { amount: 690000, days: 365 } };
-const PROMO_END = Date.UTC(2026, 11, 31, 15, 0, 0);   // 연말 혜택: 2026-12-31 23:59(한국시간)까지 12개월권 결제 시 30일 더
+const PLANS = { '30': { amount: 49900, days: 30 }, '90': { amount: 139000, days: 90 }, '180': { amount: 269000, days: 180 }, '365': { amount: 499000, days: 365 } };
+const PROMO_END = Date.UTC(2026, 11, 22, 15, 0, 0);   // 2026-12-23 정가를 49,900원으로 내리며 연말 혜택 종료   // 연말 혜택: 2026-12-31 23:59(한국시간)까지 12개월권 결제 시 30일 더
 const promoDays = (k) => (k === '365' && Date.now() < PROMO_END ? 30 : 0);
 const FIRST_30 = 49900;   // 오픈 프로모션: 2026-12-31(한국시간)까지 결제분, 계정당 1회 (30일 49,900원 기준 비례)
 const PROMO_PLANS = { '30': 49900, '90': 129900, '180': 239000, '365': 399000 };
@@ -15,7 +15,7 @@ const MFREE = 3;
 const MPLANS = { m5: { amount: 9900, n: 5, name: '물건 파는 글 5회 이용권' }, m10: { amount: 15900, n: 10, name: '물건 파는 글 10회 이용권' }, m30: { amount: 39900, days: 30, name: '물건 파는 글 30일 이용권' } };
 async function mqGet(env, uid) { const q = { used: 0, credits: 0, until: 0 }; try { Object.assign(q, JSON.parse((await env.PRO.get('mq:' + uid)) || '{}')); } catch (e) {} return q; }
 function mqView(q) { const on = q.until > Date.now(); const freeLeft = Math.max(0, MFREE - q.used); return { ok: true, free: MFREE, freeLeft, credits: q.credits, until: q.until, period: on, left: on ? null : freeLeft + q.credits, plans: MPLANS }; }
-const P30_PAY_END = Date.UTC(2026, 11, 31, 15, 0, 0);   // 이 시각 전 결제분까지
+const P30_PAY_END = Date.UTC(2026, 11, 22, 15, 0, 0);   // 2026-12-23 정가 49,900원 전환으로 오픈 프로모션 종료   // 이 시각 전 결제분까지
 const ORIGINS = ['https://ilgammarket.co.kr', 'https://www.ilgammarket.co.kr', 'http://localhost:8077', 'capacitor://localhost', 'https://localhost'];
 
 function cors(req) {
