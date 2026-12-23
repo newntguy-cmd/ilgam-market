@@ -844,6 +844,33 @@
     sn.style.visibility = rows ? '' : 'hidden'; ad.style.visibility = rows ? '' : 'hidden'; $('dl').style.visibility = t === 'nt' ? 'hidden' : '';
     paintFind(); paintKpi();
   }
+  /* 첫 화면 '오늘 전화할 곳': 지역을 고르면 그 자리에서 착공 가까운 낙찰 현장 3곳 */
+  function callPick(rg) {
+    var pool = S.items.filter(function (r) { if (!r.cs || !r.co || (rg && r.rg !== rg)) return false; var x = dday(r.cs); return x >= 0 && x <= 10; });
+    var byAmt = function (a, b) { return (b.amt || 0) - (a.amt || 0); }, top = [];
+    [[0, 1], [2, 5], [6, 10]].forEach(function (g) { top = top.concat(pool.filter(function (r) { var x = dday(r.cs); return x >= g[0] && x <= g[1]; }).sort(byAmt).slice(0, 1)); });
+    if (top.length < 3) top = top.concat(pool.filter(function (r) { return top.indexOf(r) < 0; }).sort(byAmt).slice(0, 3 - top.length));
+    top.sort(function (a, b) { return (dday(a.cs) - dday(b.cs)) || byAmt(a, b); });
+    return { pool: pool, top: top };
+  }
+  document.addEventListener('change', function (e) { if (e.target && e.target.id === 'lpRg') paintCall(); });
+  function paintCall() {
+    var ol = $('lpCallL'), sel = $('lpRg'); if (!ol || !sel || !S.items.length) return;
+    var rg = sel.value, P = callPick(rg);
+    var now = new Date(), tdy = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2);
+    var bind = function (li, r) { li.addEventListener('click', function () { openRow(r); }); li.addEventListener('keydown', function (e) { if (e.key === 'Enter') openRow(r); }); };
+    if (!rg && ol.dataset.d === tdy && ol.children.length === P.top.length && !ol.dataset.b) { ol.dataset.b = '1'; [].forEach.call(ol.children, function (li, i) { bind(li, P.top[i]); }); return; }
+    ol.textContent = ''; ol.dataset.d = ''; ol.dataset.b = '1';
+    if (!P.top.length) { ol.appendChild(el('li', 'emp', (rg || '전국') + '은 10일 안에 착공하는 낙찰 현장이 아직 없습니다')); }
+    P.top.forEach(function (r) {
+      var x = dday(r.cs), li = el('li', 'igpv'); li.tabIndex = 0;
+      li.appendChild(el('i', x <= 3 ? 'hot' : null, x === 0 ? '오늘 착공' : 'D-' + x));
+      var c = el('div', 'cn'); c.appendChild(el('b', null, r.nm)); c.appendChild(el('span', null, (r.rg || '') + ' · ' + r.co)); li.appendChild(c);
+      li.appendChild(el('strong', null, money(r.amt))); li.appendChild(el('em', null, '업체 보기'));
+      bind(li, r); ol.appendChild(li);
+    });
+    $('lpCallS').textContent = (rg || '전국') + ' · 착공 10일 안 낙찰 현장 ' + nf(P.pool.length) + '곳 중 가까운 순';
+  }
   function paintTicker() {
     var tk = $('lpTk'); if (!tk || tk.childNodes.length || !S.items.length) return;
     var rows = S.items.filter(function (r) { return r.d >= ago(2); }).sort(function (a, b) { return (b.amt || 0) - (a.amt || 0); }).slice(0, 14);
@@ -1287,7 +1314,7 @@
     if (WSV.indexOf(S.tab) < 0 && S.tab !== 'home' && S.tab !== 'st') S.tab = 'win';
     syncGnb(); renderAcc();
     document.body.classList.toggle('ph', S.tab === 'home'); document.body.setAttribute('data-tab', S.tab);
-    if (S.tab === 'home') { paintLive(); paintTicker(); markReady(); return; }
+    if (S.tab === 'home') { paintLive(); paintTicker(); paintCall(); markReady(); return; }
     var t = S.tab;
     paintFrame(t); renderChips(); markReady();
     var board = $('board');

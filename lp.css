@@ -515,3 +515,26 @@ html.ig-in #lp .lp-hero .lp-fine{visibility:hidden}
 #lp .lp-hero p{margin-top:24px!important;font-size:20px!important;line-height:1.7!important;color:rgba(255,255,255,.86)!important}
 #lp .lp-hero .lp-bt{margin-top:36px}
 @media (max-width:900px){#lp .lp-hero h1{font-size:38px!important}#lp .lp-hero p{font-size:16px!important}}
+/* ===== 첫 화면 '오늘 전화할 곳' — 질문 바로 아래에 답 ===== */
+#lp .lp-call{max-width:880px;margin:34px auto 0;text-align:left;border-radius:22px;background:rgba(12,15,22,.62);border:1px solid rgba(255,210,87,.35);box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow:hidden}
+#lp .lp-ch{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 22px;border-bottom:1px solid rgba(255,255,255,.08)}
+#lp .lp-ch b{display:block;font-size:19px;font-weight:800;color:#fff;letter-spacing:-.02em}
+#lp .lp-ch span{display:block;margin-top:3px;font-size:14px;color:rgba(255,255,255,.6)}
+#lp .lp-rs{display:flex;align-items:center;gap:10px;flex:none}
+#lp .lp-rs span{margin:0;font-size:14px;font-weight:700;color:#ffd257}
+#lp .lp-rs select{appearance:none;-webkit-appearance:none;height:42px;min-width:140px;padding:0 38px 0 16px;border-radius:12px;border:1px solid rgba(255,210,87,.55);background:#141820 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23ffd257' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;color:#fff;font:700 16px 'Pretendard Variable',Pretendard,sans-serif;cursor:pointer}
+#lp .lp-rs select:focus-visible{outline:2px solid #ffd257;outline-offset:2px}
+#lp .lp-cl3{list-style:none;margin:0;padding:6px 10px 10px;min-height:234px}
+#lp .lp-cl3 li{display:flex;align-items:center;gap:16px;padding:14px 12px;border-radius:14px;cursor:pointer;transition:background .15s}
+#lp .lp-cl3 li+li{border-top:1px solid rgba(255,255,255,.06)}
+#lp .lp-cl3 li:hover,#lp .lp-cl3 li:focus-visible{background:rgba(255,210,87,.08);outline:0}
+#lp .lp-cl3 i{flex:none;min-width:84px;text-align:center;font-style:normal;font-size:14px;font-weight:800;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.1);color:#fff}
+#lp .lp-cl3 i.hot{background:linear-gradient(180deg,#ffd257,#f5a20a);color:#141006}
+#lp .lp-cl3 .cn{flex:1;min-width:0}
+#lp .lp-cl3 .cn b{display:block;font-size:17px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lp .lp-cl3 .cn span{display:block;margin-top:3px;font-size:14px;color:rgba(255,255,255,.62);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lp .lp-cl3 strong{flex:none;font-size:18px;font-weight:800;color:#ffd257;font-variant-numeric:tabular-nums}
+#lp .lp-cl3 em{flex:none;font-style:normal;font-size:14px;font-weight:700;color:#fff;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.25)}
+#lp .lp-cl3 li:hover em{border-color:#ffd257;color:#ffd257}
+#lp .lp-cl3 li.emp{cursor:default;justify-content:center;color:rgba(255,255,255,.7);font-size:15px;min-height:200px}
+@media (max-width:900px){#lp .lp-call{margin-top:24px;border-radius:18px}#lp .lp-ch{flex-direction:column;align-items:stretch;padding:14px}#lp .lp-rs select{flex:1}#lp .lp-cl3 li{flex-wrap:wrap;gap:8px 12px;padding:12px 8px}#lp .lp-cl3 .cn{flex-basis:100%;order:3}#lp .lp-cl3 strong{margin-left:auto}#lp .lp-cl3{min-height:0}}

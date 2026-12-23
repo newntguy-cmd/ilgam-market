@@ -263,3 +263,13 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
+/* 메뉴 이동을 매끄럽게: 마우스를 올리면 다음 화면을 미리 받아 두고(크롬·엣지), 화면이 바뀔 때 하얗게 번쩍이지 않게 */
+(function () {
+  try {
+    if (!HTMLScriptElement.supports || !HTMLScriptElement.supports('speculationrules')) return;
+    var s = document.createElement('script'); s.type = 'speculationrules';
+    s.textContent = JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/data/*' } }, { not: { selector_matches: '[target=_blank]' } }] }, eagerness: 'moderate' }],
+      prerender: [{ where: { href_matches: ['/market/', '/market/index.html', '/news/', '/help.html', '/buy.html', '/pro.html'] }, eagerness: 'moderate' }] });
+    document.head.appendChild(s);
+  } catch (e) {}
+})();
