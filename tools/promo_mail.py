@@ -23,7 +23,7 @@ def body(nm):
 <table role="presentation" width="100%" style="max-width:560px;margin:0 auto;background:#fff;border-radius:6px;overflow:hidden;border-collapse:collapse">
 <tr><td style="background:#1f3a2e;padding:18px 20px;color:#fff;font-size:18px;font-weight:700">일감마켓</td></tr>
 <tr><td style="padding:26px 20px 4px;font-size:15px;color:#8a6d2f;font-weight:700">오픈 프로모션 · 12월 31일까지</td></tr>
-<tr><td style="padding:4px 20px 0;font-size:26px;font-weight:800;color:#1f3a2e;line-height:1.4">일감 마스터 30일<br>49,900원 <span style="font-size:18px;color:#8b9096;text-decoration:line-through;font-weight:600">79,000원</span></td></tr>
+<tr><td style="padding:4px 20px 0;font-size:26px;font-weight:800;color:#1f3a2e;line-height:1.4">일감 마스터 30일<br>49,900원 <span style="font-size:18px;color:#8b9096;text-decoration:line-through;font-weight:600">89,000원</span></td></tr>
 <tr><td style="padding:14px 20px 4px;font-size:16px;color:#3b3f44;line-height:1.75">{who}, 일감마켓을 찾아 주셔서 감사합니다.<br>12월 한 달, 30일 이용권을 계정당 한 번 49,900원에 드립니다.</td></tr>
 <tr><td style="padding:12px 20px 0"><table role="presentation" style="border-collapse:collapse">
 {li("내 지역 새 낙찰 현장, 매일 아침 7:30 메일")}{li("관심 업체 새 낙찰 알림")}{li("영업 리스트 엑셀 저장")}</table></td></tr>

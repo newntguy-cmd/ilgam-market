@@ -334,7 +334,7 @@
         lockLine(box, '대표 전화', '한 번 열면 다시 열어도 차감되지 않아요', '전화·주소 보기', function () { delete CTLOCK[biz]; box.textContent = ''; row('연락처', '불러오는 중…'); getContacts([biz], true).then(function () { paintContact(box, biz); }, function () { box.textContent = ''; row('연락처', '불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.'); }); });
         return;
       }
-      lockLine(box, '주소', '일감 마스터에서 확인해요', null, null, '••• ••••• ••• ••••'); lockLine(box, '대표 전화', '가입 선물 ' + (ME && ME.limit || 10) + '곳을 모두 열람했어요' + (/IlgamApp/.test(navigator.userAgent) ? '' : ' · 30일 79,000원'), '전화번호 보기', function () { location.href = 'pro.html'; }); return;
+      lockLine(box, '주소', '일감 마스터에서 확인해요', null, null, '••• ••••• ••• ••••'); lockLine(box, '대표 전화', '가입 선물 ' + (ME && ME.limit || 10) + '곳을 모두 열람했어요' + (/IlgamApp/.test(navigator.userAgent) ? '' : ' · 30일 89,000원'), '전화번호 보기', function () { location.href = 'pro.html'; }); return;
     }
     row('연락처', '불러오는 중…');
     getContacts([biz], true).then(function () { paintContact(box, biz); }, function () { box.textContent = ''; row('연락처', '불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'); });
@@ -696,7 +696,7 @@
       var am = el('td', 'tam tn', money(r.amt));
       var co = el('td', 'tco'), cw = el('span', 'tcw'); cw.appendChild(el('span', null, r.co)); cw.appendChild(starBtn(r.co, bzOf(r))); co.appendChild(cw);
       var cc = el('td', 'tcs');
-      if (r.cs) { var w = el('span', 'tcsw'), x = dday(r.cs); w.appendChild(el('b', null, md(r.cs))); w.appendChild(el('i', x > 31 || x < 0 ? 'tfar' : '', x < 0 ? '착공함' : x === 0 ? '오늘 착공' : 'D-' + x)); cc.appendChild(w); } else cc.appendChild(el('span', 'tcsw none', '-'));
+      if (r.cs) { var w = el('span', 'tcsw'), x = dday(r.cs); w.appendChild(el('b', null, md(r.cs))); w.appendChild(el('i', x > 31 || x < 0 ? 'tfar' : x === 0 ? 'tnow' : x <= 7 ? 'thot' : '', x < 0 ? '착공함' : x === 0 ? '오늘 착공' : 'D-' + x)); cc.appendChild(w); } else cc.appendChild(el('span', 'tcsw none', '-'));
       if (cs) { [cc, kd, nm, rg, am, co].forEach(function (x) { tr.appendChild(x); });  tr.appendChild(dt); }
       else {
         var rt = el('td', 'trt tn', r.rate ? (+r.rate).toFixed(2) + '%' : '-'), np = el('td', 'tnpc tn tnp', r.np ? nf(+r.np) + '곳' : '-');
