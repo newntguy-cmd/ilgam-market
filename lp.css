@@ -395,3 +395,9 @@
 #lp .lp-end2 a.lp-b{background:linear-gradient(100deg,#f7dc96,#e6b552)!important;color:#1a1306!important}
 /* 설명 카드: 먹색 제목 */
 #lp .lp-cl{border-color:#e6dcc3!important}#lp .lp-cl b{color:#14171c!important}
+/* 황금: 더 진하고 선명하게 */
+#lp .lp-gl{background:linear-gradient(100deg,#ffe08a 0%,#ffc53d 45%,#f5a20a 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;filter:drop-shadow(0 2px 12px rgba(245,162,10,.35))}
+html body #lp .lp-hero a.lp-p,html body #lp .lp-hd:not(.lp-on) .lp-r a.lp-b,html body #lp .lp-end2 a.lp-b{background:linear-gradient(180deg,#ffd257 0%,#f5a20a 100%)!important;color:#141006!important;font-weight:800!important;border:0!important;box-shadow:0 10px 30px rgba(245,162,10,.45),inset 0 1px 0 rgba(255,255,255,.5)!important;text-shadow:none!important}
+html body #lp .lp-hero a.lp-p:hover,html body #lp .lp-hd:not(.lp-on) .lp-r a.lp-b:hover{filter:brightness(1.06)}
+html body #lp .lp-hero a.lp-s{color:#fff!important;border:1.5px solid rgba(255,255,255,.85)!important;background:rgba(255,255,255,.08)!important;font-weight:700!important}
+#lp .lp-hero p{color:rgba(255,255,255,.92)!important}
