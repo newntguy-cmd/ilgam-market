@@ -32,7 +32,7 @@ def money(n):
 def by_rg_new(items, regs, last, test):
     return [r for r in items if r.get("rg") in regs and (test or (r.get("d") or "") > last)]
 
-def build(rows, total=None, first=False, corp=None):
+def build(rows, total=None, first=False, corp=None, words=None, tease=0):
     total = total or len(rows)
     cards = ""
     for r in rows:
@@ -40,16 +40,41 @@ def build(rows, total=None, first=False, corp=None):
                   f'<div style="font-size:16px;font-weight:700;color:#2b2e32">{html.escape(r["co"])}</div>'
                   f'<div style="font-size:14px;color:#4b5157;margin-top:4px">{html.escape(r["nm"])}</div>'
                   f'<div style="font-size:13px;color:#6b788e;margin-top:4px">{html.escape(r.get("rg") or "")} · {html.escape(r.get("d") or "")} · '
-                  f'<b style="color:#2b2e32">{money(r.get("amt"))}</b></div>{tel_line(r, corp)}</td></tr>')
+                  f'<b style="color:#2b2e32">{money(r.get("amt"))}</b>{cs_txt(r)}</div>{hit_line(r)}{tel_line(r, corp)}</td></tr>')
     return f"""<div style="background:#eef0f3;padding:24px 12px;font-family:'Malgun Gothic',Apple SD Gothic Neo,sans-serif">
 <table role="presentation" width="100%" style="max-width:560px;margin:0 auto;background:#fff;border-radius:4px;overflow:hidden;border-collapse:collapse">
 <tr><td style="background:#2b2e32;padding:18px 20px;border-bottom:3px solid #c9a45c;color:#fff;font-size:18px;font-weight:700">일감마켓 <span style="font-weight:400;font-size:13px;color:#aebbd1">새 낙찰 알림</span></td></tr>
 <tr><td style="padding:18px 20px 6px;font-size:15px;color:#2b2e32">{'알림이 켜졌어요. 담아 두신 업체와 지역의 <b>최근 낙찰 '+str(total)+'건</b>을 먼저 보여 드려요. 다음부터는 새 낙찰이 나올 때만 보내요.' if first else '담아 두신 업체와 지역에 새 낙찰 <b>'+str(total)+'건</b>이 있어요.'}{f' 금액이 큰 순서로 {len(rows)}건만 보여 드려요.' if total > len(rows) else ''}</td></tr>
 {cards}
+{tease_box(tease) if tease else ''}
 {'' if corp else up_box(total)}
 <tr><td style="padding:20px;text-align:center"><a href="{SITE}/#wl" style="display:inline-block;padding:12px 22px;background:#c9a45c;color:#2b2e32;font-weight:700;text-decoration:none;border-radius:4px">일감마켓에서 보기</a></td></tr>
 <tr><td style="padding:16px 20px;background:#f8f9fb;font-size:12px;color:#6b788e;line-height:1.6">이 메일은 일감마켓에서 알림을 켜 두셔서 보내드렸어요. 받고 싶지 않으시면 {SITE}/#wl 에서 로그인 후 알림을 끄시거나 {FROM} 으로 알려 주세요.<br>겟잇타운 · 통신판매업 신고 완료</td></tr>
 </table></div>"""
+
+def _now_ms():
+    import time
+    return int(time.time() * 1000)
+
+def cs_txt(r):
+    cs = r.get("cs") or ""
+    if not cs: return ""
+    return f' · 착공 <b style="color:#b45309">{html.escape(cs[5:].replace("-", "."))}</b>'
+
+def hit_line(r):
+    h = r.get("_hit")
+    if not h: return ""
+    t = html.escape(h[0]) + (f" 외 {len(h) - 1}개" if len(h) > 1 else "")
+    return (f'<div style="margin-top:8px"><span style="display:inline-block;padding:4px 10px;background:#0e5a47;color:#fff;font-size:13px;font-weight:700;border-radius:6px">내역서 · {t}</span></div>')
+
+def tease_box(n):
+    return (f'<tr><td style="padding:18px 20px 4px"><div style="padding:18px;border:1px solid #cfe5dc;border-radius:10px;background:#ecf5f1">'
+            f'<div style="font-size:16px;font-weight:700;color:#0e5a47">내 품목이 들어간 새 낙찰 {n}곳</div>'
+            f'<div style="font-size:14px;color:#4b5157;margin-top:6px;line-height:1.6">어느 현장인지 · 품목 수량 · 착공 D-day는 일감 마스터에서 매일 아침 이 메일에 바로 담아 드립니다.</div>'
+            f'<a href="{SITE}/pro.html" style="display:inline-block;margin-top:12px;padding:11px 20px;background:#0e5a47;color:#fff;font-weight:700;text-decoration:none;border-radius:8px">일감 마스터 보기</a>'
+            f'</div></td></tr>')
+
+ITM = {}
 
 WORKER = os.environ.get("WORKER_URL", "https://ilgam-pay.newntguy.workers.dev")
 
@@ -121,7 +146,12 @@ def main():
         BIDS = {}
     import datetime as _dt
     TMR = (_dt.datetime.utcnow() + _dt.timedelta(hours=9) + _dt.timedelta(days=1)).date().isoformat()
-    print("알림 대상", len(docs), "명, 기준일", max_d)
+    global ITM
+    try:
+        ITM = {x[6]: [i[0] for i in x[5]] for x in json.load(open("data/itm.json", encoding="utf-8")).get("items", []) if len(x) > 6}
+    except Exception:
+        ITM = {}
+    print("알림 대상", len(docs), "명, 기준일", max_d, "· 내역서 품목 현장", len(ITM))
 
     smtp = smtplib.SMTP("smtp.gmail.com", 587, timeout=30); smtp.starttls()
     smtp.login(os.environ["SMTP_USER"], os.environ["SMTP_PASS"])
@@ -168,6 +198,19 @@ def main():
         rows = [r for c in cos for r in by_co.get(c, []) if test or (r.get("d") or "") > last]
         if regs:
             rows += [r for r in by_rg_new(items, regs, last, test)]
+        words = [c[4:] for c in allc if c.startswith("@품목:")]   # 내 품목 아침 알림: 내역서에 그 품목이 들어간 새 낙찰
+        master = email.lower() in pros or (f.get("tr", {}).get("integerValue") and int(f["tr"]["integerValue"]) > _now_ms())
+        it_rows = []
+        if words and ITM:
+            for r in items:
+                if not (test or (r.get("d") or "") > last): continue
+                names = ITM.get(str(r.get("id") or "").split("-")[0].lstrip("T"))
+                if not names: continue
+                hit = [n for n in names if any(w in n for w in words)]
+                if hit: it_rows.append(dict(r, _hit=hit))
+            if test: it_rows = sorted(it_rows, key=lambda r: r.get("d") or "", reverse=True)[:5]
+        if it_rows and master:
+            rows += it_rows
         seen_ids, uniq_rows = set(), []
         for r in rows:                       # 업체와 지역이 겹치는 낙찰은 한 번만 보냅니다
             if r["id"] in seen_ids: continue
@@ -176,14 +219,15 @@ def main():
         if test: rows = sorted(rows, key=lambda r: r.get("d") or "", reverse=True)[:5 if first else 3]
         rows.sort(key=lambda r: (r.get("d") or "", r.get("amt") or 0), reverse=True)
         total = len(rows)
-        if email and rows:
+        it_tease = len(it_rows) if (it_rows and not master) else 0
+        if email and (rows or it_tease):
             m = MIMEMultipart("alternative")
-            m["Subject"] = (f"[일감마켓] 알림이 켜졌어요 · 최근 낙찰 {total}건" if first else f"[일감마켓] 새 낙찰 {total}건")
+            m["Subject"] = (f"[일감마켓] 알림이 켜졌어요 · 최근 낙찰 {total}건" if first else ((f"[일감마켓] 내 품목 들어간 새 낙찰 {len(it_rows)}곳" + (f" · 새 낙찰 {total}건" if total else "")) if it_rows else f"[일감마켓] 새 낙찰 {total}건"))
             m["From"] = formataddr(("일감마켓", FROM)); m["To"] = email
             m["List-Unsubscribe"] = f"<mailto:{FROM}?subject=알림해제>"
             m.attach(MIMEText(f"관심 업체·지역에 새 낙찰 {total}건이 있습니다. {SITE}/#wl", "plain", "utf-8"))
             show = rows if total <= 30 else sorted(rows, key=lambda r: r.get("amt") or 0, reverse=True)[:30]
-            m.attach(MIMEText(build(show, total, first, corp if email.lower() in pros else None), "html", "utf-8"))
+            m.attach(MIMEText(build(show, total, first, corp if email.lower() in pros else None, words if master else None, it_tease), "html", "utf-8"))
             try:
                 smtp.sendmail(FROM, [email], m.as_string()); sent += 1
             except Exception as e:

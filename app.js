@@ -67,13 +67,15 @@
     var id; try { id = decodeURIComponent(m[1]); } catch (e) { return; }
     if (/^[A-Za-z0-9-]{6,40}$/.test(id) && BD.indexOf(id) < 0) { BD.push(id); bdSave(); }
   })();
-  function cloudList() { return Object.keys(WL).concat(RG.map(function (r) { return '@지역:' + r; })).concat(BD.map(function (b) { return '@공고:' + b; })); }
+  var IT = (function () { try { return JSON.parse(localStorage.getItem('ig_it') || '[]') || []; } catch (e) { return []; } })();   // 내 품목 아침 알림
+  function itSave() { try { localStorage.setItem('ig_it', JSON.stringify(IT)); } catch (e) {} }
+  function cloudList() { return Object.keys(WL).concat(RG.map(function (r) { return '@지역:' + r; })).concat(BD.map(function (b) { return '@공고:' + b; })).concat(IT.map(function (w) { return '@품목:' + w; })); }
   var NOTIFY = (function () { try { return localStorage.getItem('ig_nt') !== '0'; } catch (e) { return true; } })();            // 이메일 알림 켜짐 여부(로그인 시 클라우드와 동기화)
   var syncT = 0;
   function cloudPush() {
     if (!window.IGAUTH || !window.IGAUTH.user) return;
     clearTimeout(syncT);
-    syncT = setTimeout(function () { window.IGAUTH.push(cloudList(), NOTIFY).catch(function () {}); }, 400);
+    syncT = setTimeout(function () { window.IGAUTH.push(cloudList(), NOTIFY, ME && ME.tier === 'trial' ? ME.trialUntil : 0).catch(function () {}); }, 400);
   }
   function cloudSync() {
     var A = window.IGAUTH; if (!A || !A.user) return;
@@ -82,11 +84,12 @@
         (r.cos || []).forEach(function (k) {
           if (k.indexOf('@지역:') === 0) { var g = k.slice(4); if (RG.indexOf(g) < 0) RG.push(g); }
           else if (k.indexOf('@공고:') === 0) { var bi = k.slice(4); if (BD.indexOf(bi) < 0) BD.push(bi); }
+          else if (k.indexOf('@품목:') === 0) { var iw = k.slice(4); if (IT.indexOf(iw) < 0) IT.push(iw); }
           else if (!WL[k]) WL[k] = { b: bizOf(k), seen: S.maxD };
         });
         NOTIFY = r.notify !== false; try { localStorage.setItem('ig_nt', NOTIFY ? '1' : '0'); } catch (e) {}
       }
-      wlSave(); rgSave(); bdSave(); render(); rgAsk(); return A.push(cloudList(), NOTIFY);
+      wlSave(); rgSave(); bdSave(); itSave(); render(); rgAsk(); return A.push(cloudList(), NOTIFY, ME && ME.tier === 'trial' ? ME.trialUntil : 0);
     }).catch(function () {});
   }
   // 가입 직후 한 번: 어느 지역 영업하는지 물어 그 자리에서 지역 알림을 켭니다.
@@ -408,7 +411,7 @@
     var free = !!(logged && ME && ME.tier === 'free'), cap = free ? 1 : 20;
     var l = el('div', 'at'); l.appendChild(el('b', null, '지역 알림 · 업체를 고르지 않아도 돼요'));
     l.appendChild(el('span', null, !logged
-      ? '지역을 고른 뒤 위에서 로그인하면 그 지역의 새 낙찰을 메일로 받아요.'
+      ? '지역을 고른 뒤 로그인하면 그 지역의 새 낙찰을 메일로 받아요.'
       : free ? '1개 지역의 새 낙찰을 매일 아침 메일로 보내드려요. 여러 지역은 일감 마스터에서 받을 수 있어요.'
              : '고른 지역의 새 낙찰을 매일 아침 한 통으로 보내드려요. 여러 지역을 고를 수 있어요.'));
     box.appendChild(l);
@@ -432,6 +435,25 @@
     return box;
   }
 
+  function itAdd(ws) { var n = 0; ws.forEach(function (w) { w = String(w || '').trim().slice(0, 20); if (w && IT.indexOf(w) < 0 && IT.length < 20) { IT.push(w); n++; } }); if (n) { itSave(); cloudPush(); } return n; }
+  function itemCard() {
+    var logged = !!curEmail(), master = !!(ME && (ME.tier === 'pro' || ME.tier === 'trial'));
+    var box = el('div', 'acct itc');
+    var l = el('div', 'at'); l.appendChild(el('b', null, '내 품목 아침 알림 · 일감마켓만'));
+    l.appendChild(el('span', null, !logged ? '파는 품목을 적어 두고 로그인하면, 그 품목이 내역서에 들어간 새 낙찰을 매일 아침 메일로 받습니다.'
+      : master ? '적어 둔 품목이 내역서에 들어간 새 낙찰 현장을 매일 아침 7:30 메일로 보내드립니다. 착공 D-day와 품목 수량까지.'
+               : '적어 둔 품목이 들어간 새 낙찰이 몇 곳인지 아침 메일로 알려 드립니다. 현장 · 수량 · 대표 전화까지는 일감 마스터에서.'));
+    box.appendChild(l);
+    var f = el('form', 'itf'), i = el('input'); i.type = 'text'; i.placeholder = '예: 흡음판, 전선, 시스템비계 (쉼표로 여러 개)'; i.setAttribute('aria-label', '알림 받을 품목');
+    var b = el('button', 'wbtn pri', '추가'); b.type = 'submit'; f.appendChild(i); f.appendChild(b);
+    f.addEventListener('submit', function (e) { e.preventDefault(); if (itAdd(i.value.split(/[,，]/))) render(); i.value = ''; });
+    box.appendChild(f);
+    var ch = el('div', 'itchips');
+    if (!IT.length) ch.appendChild(el('span', 'itnone', '아직 적은 품목이 없습니다'));
+    IT.forEach(function (w) { var c = el('button', 'itchip', w + ' ×'); c.type = 'button'; c.title = '빼기'; c.addEventListener('click', function () { IT = IT.filter(function (x) { return x !== w; }); itSave(); cloudPush(); render(); }); ch.appendChild(c); });
+    box.appendChild(ch);
+    return box;
+  }
   function el(tag, cls, text) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -620,7 +642,7 @@
     co: ['낙찰 업체', '조건에 맞는 낙찰 업체, 낙찰 금액 순. 누르면 업체 정보.'],
     wl: ['관심업체', '담아 둔 업체의 새 낙찰, 한곳에. 새 낙찰은 아침 메일로.'],
     lst: ['영업 목록', '체크해 담아 둔 현장. 엑셀로 받아 바로 영업.'],
-    nt: ['알림 설정', '고른 지역 · 업체의 새 낙찰, 매일 아침 메일로.']
+    nt: ['알림 설정', '내 품목 · 지역 · 관심업체의 새 낙찰, 매일 아침 7:30 메일로.']
   };
   var WSV = ['win', 'sch', 'itm', 'co', 'wl', 'lst', 'nt'];
   var HINT = { q: ['청사 신축', '내진보강', '하수관로', 'LH'], it: ['흡음판', '전선', '시스템비계', '스프링클러헤드', '레미콘', 'LED'] };
@@ -681,7 +703,10 @@
     else { thS(hr, '낙찰일', 'd'); thS(hr, '공종'); thS(hr, '현장명 · 발주처'); thS(hr, '지역'); thS(hr, '낙찰 금액', 'amt', 'tn'); thS(hr, '투찰률', 'rate', 'tn'); thS(hr, '참여', 'np', 'tn'); thS(hr, '낙찰 업체'); thS(hr, '착공', 'cs'); }
     th.appendChild(hr); t.appendChild(th);
     var tb = el('tbody'), ncol = hr.children.length;
+    var itLock = !!(S.qi.length && curEmail() && ME && ME.tier === 'free');   // 가입만: 품목 찾기 결과 10곳까지
+    if (itLock) pg = pg.slice(0, PV + 1);
     pg.forEach(function (r, ri) {
+      if (itLock && ri === PV) { var gt = el('tr', 'gate'), gd = el('td'); gd.colSpan = ncol; var gw = el('div', 'gw'); gw.appendChild(el('b', null, '「' + S.qi.join(', ') + '」 들어간 현장 ' + nf(list.length - PV) + '곳 더')); gw.appendChild(el('span', null, '일감 마스터는 찾은 현장 전부와 품목 수량, 매일 아침 알림까지')); var gb = el('button', 'wbtn pri', '일감 마스터 보기'); gb.type = 'button'; gb.addEventListener('click', function () { location.href = 'pro.html#buy'; }); gw.appendChild(gb); gd.appendChild(gw); gt.appendChild(gd); tb.appendChild(gt); return; }
       if (gated && ri === PV) tb.appendChild(gateRow(ncol, list.length - PV));
       var tr = el('tr', (SEL[r.id] ? 'ck' : '') + (ri < PV ? ' igpv' : '')), mem = !!curEmail() || ri < PV;
       var c0 = el('td', 'tc0'); c0.appendChild(cbx(SEL[r.id], function (on) { if (on) SEL[r.id] = 1; else delete SEL[r.id]; render(); })); tr.appendChild(c0);
@@ -708,7 +733,7 @@
       tb.appendChild(tr);
     });
     t.appendChild(tb); board.appendChild(t);
-    if (list.length > S.shown) board.appendChild(moreBtn(list.length));
+    if (list.length > S.shown && !itLock) board.appendChild(moreBtn(list.length));
   }
   function moreBtn(n) { var m = el('div', 'wmore'), b = el('button', 'wbtn', '더 보기 (' + nf(n - S.shown) + ' 남음)'); b.type = 'button'; b.addEventListener('click', function () { S.shown += PAGE; render(); }); m.appendChild(b); return m; }
   function coAgg(list, wl) {
@@ -1256,8 +1281,8 @@
     paintFrame(t); renderChips();
     var board = $('board');
     if (t === 'nt') {
-      board.textContent = ''; var cw = el('div', 'wcards'); cw.appendChild(accountCard()); cw.appendChild(regionCard()); board.appendChild(cw);
-      var mm = $('meta'); mm.textContent = ''; mm.appendChild(document.createTextNode('관심업체 ')); mm.appendChild(el('b', null, nf(wlCount()))); mm.appendChild(document.createTextNode('곳 · 알림 지역 ')); mm.appendChild(el('b', null, nf(RG.length))); mm.appendChild(document.createTextNode('곳')); markReady(); return;
+      board.textContent = ''; var cw = el('div', 'wcards'); cw.appendChild(itemCard()); cw.appendChild(regionCard()); cw.appendChild(accountCard()); board.appendChild(cw);
+      var mm = $('meta'); mm.textContent = ''; mm.appendChild(document.createTextNode('관심업체 ')); mm.appendChild(el('b', null, nf(wlCount()))); mm.appendChild(document.createTextNode('곳 · 알림 지역 ')); mm.appendChild(el('b', null, nf(RG.length))); mm.appendChild(document.createTextNode('곳 · 내 품목 ')); mm.appendChild(el('b', null, nf(IT.length))); mm.appendChild(document.createTextNode('개')); markReady(); return;
     }
     var wlc = t === 'wl' && S.partial ? wlCached() : null;
     var needFull = t === 'sch' || t === 'wl' || t === 'lst' || S.period === 'm1' || S.period === 'all' || !!S.q.trim() || S.csr.length;
@@ -1284,6 +1309,11 @@
     sortL(list); renderWin(list);
     var sm = 0; list.forEach(function (r) { sm += r.amt || 0; });
     sumLine(list.length, '건', '합계 ' + money(sm) + (S.qi.length ? ' · 내역서에 「' + S.qi.join(', ') + '」' : '') + (S.kpi === 'today' ? ' · ' + md(FULLD) + ' 하루' : ''));
+    if (S.qi.length) {
+      var have = S.qi.every(function (w) { return IT.indexOf(w) > -1; }), ab = el('button', 'wbtn sm walert' + (have ? ' on' : ''), have ? '아침 알림 받는 중' : '「' + S.qi.join(', ') + '」 새 낙찰, 아침 알림 받기'); ab.type = 'button';
+      ab.addEventListener('click', function () { if (have) { wsGo('nt'); return; } itAdd(S.qi); say('「' + S.qi.join(', ') + '」 새 낙찰을 매일 아침 메일로 보내드립니다' + (curEmail() ? '' : ' · 로그인하면 시작')); if (!curEmail()) openLogin('signup'); render(); });
+      $('meta').appendChild(ab);
+    }
   }
 
   function renderStat() {

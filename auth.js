@@ -49,9 +49,10 @@ const api={
     const c=x=>String(x||'').trim().slice(0,40);
     await setDoc(doc(db,'watch',u.uid),{email:u.email,name:c(pf.name),company:c(pf.company),job:c(pf.job),phone:c(pf.phone).replace(/[^0-9-]/g,''),profileAt:serverTimestamp()},{merge:true});
   },
-  async push(cos,notify){
+  async push(cos,notify,tr){
     const u=auth.currentUser; if(!u)return;
-    await setDoc(doc(db,'watch',u.uid),{email:u.email,cos:cos.slice(0,200),notify:!!notify,updatedAt:serverTimestamp()},{merge:true});
+    const o={email:u.email,cos:cos.slice(0,200),notify:!!notify,updatedAt:serverTimestamp()}; if(tr)o.tr=Number(tr)||0;
+    await setDoc(doc(db,'watch',u.uid),o,{merge:true});
   }
 };
 window.IGAUTH=api;
