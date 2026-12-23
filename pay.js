@@ -2,7 +2,7 @@
 (function(){
   var CLIENT_KEY='live_ck_6BYq7GWPVvDjmOGMJDvn8NE5vbo1';
   window.IGPAY={WORKER:'https://ilgam-pay.newntguy.workers.dev',CLIENT_KEY:CLIENT_KEY,
-    plans:{'30':{amount:89000,name:'일감 마스터 30일 이용권'},'90':{amount:239000,name:'일감 마스터 90일 이용권'},'180':{amount:449000,name:'일감 마스터 180일 이용권'},'365':{amount:828000,name:'일감 마스터 12개월(365일) 이용권'}}};
+    plans:{'30':{amount:79000,name:'일감 마스터 30일 이용권'},'90':{amount:209000,name:'일감 마스터 90일 이용권'},'180':{amount:379000,name:'일감 마스터 180일 이용권'},'365':{amount:690000,name:'일감 마스터 12개월(365일) 이용권'}}};
   var $=function(i){return document.getElementById(i);};
   var P30END=Date.UTC(2026,11,31,15);
   function p30(){var O=window.IGOFFER;return O&&O.on?O.price:IGPAY.plans['30'].amount;}
