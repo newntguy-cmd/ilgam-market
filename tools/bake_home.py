@@ -50,6 +50,10 @@ def main():
         if v is None: continue
         s = re.sub(r'(<button type="button" data-k="%s"[^>]*>)<small>[^<]*</small><b>.*?</b><span>[^<]*</span>' % k,
                    lambda m: m.group(1) + '<small>%s</small><b>%s<i>%s</i></b><span>%s</span>' % (E(a), "{:,}".format(v), u, E(sub)), s, count=1)
+    # 첫 화면 숫자 칩 3개
+    for k, v, u in (("lpSA", len(day), "건"), ("lpSB", sum(1 for x in it if x.get("cs") and 0 <= (dt.date.fromisoformat(x["cs"]) - today).days <= 7), "곳"), ("lpSC", n7, "곳")):
+        if v: s = re.sub(r'(id="%s">).*?(</b>)' % k, lambda m, v=v, u=u: m.group(1) + "{:,}<i>{}</i>".format(v, u) + m.group(2), s, count=1)
+    s = re.sub(r'(id="lpSAl">)[^<]*(<)', lambda m: m.group(1) + md(full) + " 낙찰" + m.group(2), s, count=1)
     if R.get("updated"):
         s = re.sub(r'(id="wupd"[^>]*>)[^<]*(<)', lambda m: m.group(1) + md(R["updated"][:10]) + " 아침 기준 · 매일 갱신" + m.group(2), s, count=1)
     open(p, "w", encoding="utf-8").write(s)

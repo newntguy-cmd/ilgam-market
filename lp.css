@@ -497,3 +497,16 @@ html body #lp .lp-hd nav a:hover::after,html body #lp .lp-hd nav a:focus-visible
 html body #lp .lp-hd.lp-on nav a:hover,html body #lp .lp-hd.lp-on nav a:focus-visible{color:#14171c!important}
 html body #lp .lp-hd .lp-r a:not(.lp-b):hover{color:#ffd257!important;background:transparent!important}
 html body #lp .lp-hd.lp-on .lp-r a:not(.lp-b):hover{color:#14171c!important}
+/* ===== 첫 화면: 낙찰은 어제, 전화는 오늘 ===== */
+#lp .lp-hero h1{font-size:104px!important;line-height:1.08!important;letter-spacing:-.05em!important}
+#lp .lp-hero h1 .lp-gl{display:inline-block;padding-bottom:4px}
+#lp .lp-hero p{margin-top:26px!important;font-size:21px!important}
+#lp .lp-st{display:flex;justify-content:center;gap:14px;margin:30px auto 0}
+#lp .lp-st>div{min-width:200px;padding:16px 22px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,210,87,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);text-align:left}
+#lp .lp-st b{display:block;font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.1;color:#ffd257;font-variant-numeric:tabular-nums}
+#lp .lp-st b i{font-style:normal;font-size:18px;margin-left:3px;color:rgba(255,210,87,.85)}
+#lp .lp-st span{display:block;margin-top:6px;font-size:15px;color:rgba(255,255,255,.75);font-weight:600}
+#lp .lp-hero .lp-bt{margin-top:30px}
+html.ig-in #lp .lp-hero .lp-fine{visibility:hidden}
+@media (max-width:900px){#lp .lp-hero h1{font-size:52px!important}#lp .lp-hero p{font-size:16.5px!important}#lp .lp-st{gap:8px}#lp .lp-st>div{min-width:0;flex:1;padding:12px}#lp .lp-st b{font-size:22px}#lp .lp-st b i{font-size:13px}#lp .lp-st span{font-size:12.5px}}
+#lp .lp-st span{white-space:nowrap}
