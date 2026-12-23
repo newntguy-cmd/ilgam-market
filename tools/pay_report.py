@@ -74,7 +74,7 @@ if mode == "orders":
     for em, v in sorted(acc.items(), key=lambda kv: (kv[1]["mine"], -max(o["at"] for o in kv[1]["pays"]))):
         live = v["until"] > now.timestamp() * 1000
         pill = (f'<span style="display:inline-block;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:700;'
-                + ('background:#e3f1ec;color:#126352">이용 중' if live else 'background:#eef0f3;color:#6b788e">만료') + '</span>')
+                + ('background:#e3f1ec;color:#14171c">이용 중' if live else 'background:#eef0f3;color:#6b788e">만료') + '</span>')
         tag = ' <span style="font-size:12px;color:#a8792a">형님 계정</span>' if v["mine"] else ""
         pays = "".join(f'<tr><td style="padding:6px 0;font-size:14px;color:#4b5157;white-space:nowrap">{d(o["at"]).strftime("%Y.%m.%d %H:%M")}</td>'
                        f'<td style="padding:6px 8px;font-size:14px;color:#2b2e32">{PN.get(str(o["plan"]), o["plan"])}</td>'

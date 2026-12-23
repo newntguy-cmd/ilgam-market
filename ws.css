@@ -3,7 +3,7 @@
    첫 화면(body.ph)에는 쓰지 않습니다. */
 :root{
   --w-ink:#14171c;--w-ink2:#4a4f57;--w-ink3:#9a9ea6;--w-line:#e6e3dc;--w-line2:#f1eee8;--w-soft:#f5f3ee;--w-side:#f8f7f4;
-  --w-brand:#0e5a47;--w-brand2:#0b4b3b;--w-bsoft:#fbf6e8;--w-bline:#ecdfb8;--w-amber:#b45309;
+  --w-brand:#14171c;--w-brand2:#000000;--w-bsoft:#fbf6e8;--w-bline:#ecdfb8;--w-amber:#b45309;
   --w-xs:13px;--w-s:14.5px;--w-m:16px;--w-l:18px;--w-xl:22px;--w-2xl:26px;
   --w-ctl:40px;--w-big:48px;--w-rc:10px;--w-card:14px;--w-pop:0 16px 40px rgba(15,23,42,.14);
 }
@@ -17,7 +17,7 @@ html body:not(.ph) #res>.wrap.ws{max-width:1320px!important;margin:0 auto!import
 .ws .wph h1{margin:0!important;padding:0!important;font-size:var(--w-2xl)!important;font-weight:700!important;letter-spacing:-.025em!important;line-height:1.3!important;color:var(--w-ink)!important}
 .ws .wph p{margin:6px 0 0!important;font-size:var(--w-m)!important;color:var(--w-ink2)!important;line-height:1.5}
 .ws .wupd{margin-left:auto;font-size:var(--w-xs);color:var(--w-ink3);display:flex;align-items:center;gap:6px;min-height:20px}
-.ws .wupd:not(:empty)::before{content:"";width:7px;height:7px;border-radius:50%;background:#22c55e}
+.ws .wupd:not(:empty)::before{content:"";width:7px;height:7px;border-radius:50%;background:#f5a20a}
 /* 숫자 카드 */
 .ws .wkpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0 0}
 .ws .wkpi button{text-align:left;padding:16px 18px;border:1px solid var(--w-line);border-radius:var(--w-card);background:#fff;display:flex;flex-direction:column;gap:4px;color:var(--w-ink);min-height:98px;box-shadow:none}
@@ -39,7 +39,7 @@ html body:not(.ph) #res>.wrap.ws{max-width:1320px!important;margin:0 auto!import
 .ws .wmode button{height:42px;padding:0 14px;border:0;border-radius:8px;background:none;font-size:var(--w-s);color:var(--w-ink2);white-space:nowrap}
 .ws .wmode button.on,.ws .wseg button.on{background:#fff;color:var(--w-ink);font-weight:700;box-shadow:0 1px 2px rgba(15,23,42,.08)}
 .ws .wbox{flex:1;display:flex;align-items:center;height:var(--w-big);border:1px solid var(--w-line);border-radius:var(--w-rc);padding:0 14px;gap:10px;background:#fff;min-width:0;margin:0}
-.ws .wbox:focus-within{border-color:var(--w-brand);box-shadow:0 0 0 3px rgba(14,90,71,.12)}
+.ws .wbox:focus-within{border-color:var(--w-brand);box-shadow:0 0 0 3px rgba(20,23,28,.12)}
 .ws .wbox svg{width:18px;height:18px;stroke:var(--w-ink3);fill:none;stroke-width:2;flex:none}
 .ws .wbox input{flex:1;border:0!important;outline:0;font-size:var(--w-m)!important;min-width:0;height:44px!important;padding:0!important;background:none!important;box-shadow:none!important;color:var(--w-ink)}
 .ws .wbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:var(--w-ctl);padding:0 16px;border-radius:var(--w-rc);border:1px solid var(--w-line);background:#fff;font-size:var(--w-s);font-weight:600;white-space:nowrap;color:var(--w-ink);text-decoration:none;box-shadow:none;margin:0}
@@ -331,7 +331,7 @@ html body #lg .lh button{width:38px!important;height:38px!important;border-radiu
 html body #lg form{background:#fff!important}
 html body #lg label{color:var(--w-ink2)!important;font-size:14px!important}
 html body #lg input:not([type=checkbox]){height:48px!important;border:1px solid var(--w-line)!important;border-radius:var(--w-rc)!important;background:#fff!important;color:var(--w-ink)!important}
-html body #lg input:focus{outline:0!important;border-color:var(--w-brand)!important;box-shadow:0 0 0 3px rgba(14,90,71,.12)!important}
+html body #lg input:focus{outline:0!important;border-color:var(--w-brand)!important;box-shadow:0 0 0 3px rgba(20,23,28,.12)!important}
 html body #lg .pitch{border:1px solid var(--w-bline)!important;border-left:1px solid var(--w-bline)!important;background:var(--w-bsoft)!important;border-radius:12px!important}
 html body #lg .pitch b{color:var(--w-brand)!important}html body #lg .pitch span{color:var(--w-ink2)!important}
 html body #lg .go{height:50px!important;border-radius:var(--w-rc)!important;background:var(--w-brand)!important;background-image:none!important;color:#fff!important;box-shadow:none!important;text-shadow:none!important;font-weight:700!important}
@@ -353,7 +353,7 @@ html body #lg .row2 button{color:var(--w-ink2)!important}
 .ws .itc .at b{color:var(--w-brand)!important;font-size:17px!important}
 .ws .itf{display:flex;gap:8px;margin:14px 0 0}
 .ws .itf input{flex:1;height:46px;border:1px solid var(--w-line);border-radius:var(--w-rc);padding:0 14px;font-size:16px;background:#fff;color:var(--w-ink);font-family:inherit}
-.ws .itf input:focus{outline:0;border-color:var(--w-brand);box-shadow:0 0 0 3px rgba(14,90,71,.12)}
+.ws .itf input:focus{outline:0;border-color:var(--w-brand);box-shadow:0 0 0 3px rgba(20,23,28,.12)}
 .ws .itf .wbtn{height:46px;padding:0 20px}
 .ws .itchips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;min-height:34px;align-items:center}
 .ws .itchip{height:34px;padding:0 12px;border:1px solid var(--w-brand);background:var(--w-brand);color:#fff;border-radius:999px;font-size:14.5px;font-weight:600}
@@ -379,3 +379,54 @@ html body .skel{background-image:linear-gradient(90deg,#f1eee8,#faf9f6,#f1eee8)!
 /* 모든 화면 같은 틀: 고객센터·중고매입도 본문 폭을 끝선(머리말 기준)까지 */
 html body:not(.ph) main.wrap #igcs.pg,html body:not(.ph) main.wrap #igbuy.pg,html body:not(.ph) main.wrap p.buyonly{max-width:none!important;width:100%!important;margin-left:0!important;margin-right:0!important}
 html body:not(.ph) main.wrap #igbuy .bf2,html body:not(.ph) main.wrap #igbuy form{max-width:none}
+
+/* ===== 안쪽 화면 색: 먹색 + 황금 (첫 화면과 한 몸) ===== */
+:root{--w-gold:#f5a20a;--w-gold2:#ffd257;--w-goldt:#a8660a}
+html body .wcta,html body header.top .tcta,html body header.top a.tcta,html body:not(.ph) form#form button[type=submit],html body:not(.ph) .wband a,html body:not(.ph) .wband button,html body .corner .cbtn,html body .corner a.btn,html body .corner button.btn,html body #igbuy button[type=submit],html body .hero2 .btn.go{background:linear-gradient(180deg,#ffd257 0%,#f5a20a 100%)!important;color:#141006!important;border:0!important;font-weight:800!important;box-shadow:0 6px 18px rgba(245,162,10,.30),inset 0 1px 0 rgba(255,255,255,.5)!important;text-shadow:none!important}
+html body header.top .gnb [aria-current=true],html body header.top .gnb [aria-current=page]{color:#14171c!important;background:#fbf1d6!important;box-shadow:inset 3px 0 0 #f5a20a!important}
+html body header.top .gnb [aria-current=true] .em svg,html body header.top .gnb [aria-current=page] .em svg{stroke:#c27a0a!important}
+html body:not(.ph) header.top .tcta,html body:not(.ph) header.top a.tcta{background:linear-gradient(180deg,#ffd257 0%,#f5a20a 100%)!important;color:#141006!important;border:0!important;box-shadow:0 6px 18px rgba(245,162,10,.32),inset 0 1px 0 rgba(255,255,255,.5)!important}
+html body:not(.ph) header.top .tcta .n{color:#141006!important;font-weight:800!important}
+html body .ws .wkpi button.wid::after{background:linear-gradient(180deg,#ffd257,#f5a20a)!important;color:#141006!important}
+html body .ws .wkpi button.wid{border-color:#ecdfb8!important}
+html body .corner button,html body .mkhead .corner button{background:linear-gradient(180deg,#ffd257 0%,#f5a20a 100%)!important;color:#141006!important;border:0!important;font-weight:800!important;box-shadow:0 6px 18px rgba(245,162,10,.30)!important}
+html body main.wrap .hero2 .cta a.btn.go,html body main.wrap .hero2 #hgo{background:linear-gradient(180deg,#ffd257 0%,#f5a20a 100%)!important;color:#141006!important;border:0!important;font-weight:800!important;box-shadow:0 6px 18px rgba(245,162,10,.30)!important}
+html body #corner>button,html body div#corner button{background:linear-gradient(180deg,#ffd257 0%,#f5a20a 100%)!important;color:#141006!important;border:0!important;font-weight:800!important;box-shadow:0 6px 18px rgba(245,162,10,.30)!important}
+html body .iggt button i{background:linear-gradient(180deg,#ffd257 0%,#f5a20a 100%)!important;color:#141006!important;font-weight:800!important;box-shadow:0 6px 18px rgba(245,162,10,.30)!important}
+html.iggate body main .iggt button i,html body main div.iggt>button>i{background:linear-gradient(180deg,#ffd257 0%,#f5a20a 100%)!important;color:#141006!important;font-weight:800!important;box-shadow:0 6px 18px rgba(245,162,10,.30)!important;border:0!important}
+html body:not(.ph) main aside.nca a{background:linear-gradient(180deg,#ffd257 0%,#f5a20a 100%)!important;color:#141006!important;font-weight:800!important;border:0!important}
+/* ===== 중고매입: 왼쪽 신청서 카드 + 오른쪽 진행 순서 (먹색·황금) ===== */
+html body:not(.ph) main.wrap .bgrid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start;margin-top:24px}
+html body:not(.ph) main.wrap #igbuy .p{position:relative;background:#fff!important;border:1px solid #ecdfb8!important;border-radius:20px!important;padding:34px 36px!important;box-shadow:0 20px 50px rgba(20,23,28,.07)!important;overflow:hidden}
+html body:not(.ph) main.wrap #igbuy .p::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#ffd257,#f5a20a)}
+html body:not(.ph) main.wrap #igbuy .p>.h{display:none!important}
+html body:not(.ph) main.wrap #igbuy .lead{font-size:18px!important;font-weight:700!important;color:#14171c!important;margin:0 0 18px!important}
+html body:not(.ph) main.wrap #igbuy label{font-size:15.5px!important;font-weight:700!important;color:#14171c!important}
+html body:not(.ph) main.wrap #igbuy label i{font-style:normal;color:#c27a0a!important;font-weight:700}
+html body:not(.ph) main.wrap #igbuy input[type=text],html body:not(.ph) main.wrap #igbuy input[type=tel],html body:not(.ph) main.wrap #igbuy textarea{height:52px;border:1px solid #e6e3dc!important;border-radius:12px!important;background:#fcfbf8!important;font-size:16.5px!important;padding:0 16px!important}
+html body:not(.ph) main.wrap #igbuy textarea{height:110px;padding:14px 16px!important}
+html body:not(.ph) main.wrap #igbuy input:focus,html body:not(.ph) main.wrap #igbuy textarea:focus{outline:0!important;border-color:#f5a20a!important;background:#fff!important;box-shadow:0 0 0 4px rgba(245,162,10,.15)!important}
+html body:not(.ph) main.wrap #igbuy .cats span{min-height:48px;padding:0 22px!important;border-radius:999px!important;border:1px solid #e6e3dc!important;font-weight:700!important}
+html body:not(.ph) main.wrap #igbuy .cats input:checked+span{background:linear-gradient(180deg,#ffd257,#f5a20a)!important;border-color:transparent!important;color:#141006!important}
+html body:not(.ph) main.wrap #igbuy .addp{border:1.5px dashed #ecdfb8!important;border-radius:14px!important;background:#fffaf0!important;color:#a8660a!important;font-weight:700}
+html body:not(.ph) main.wrap #igbuy button[type=submit]{height:56px!important;font-size:17px!important;border-radius:14px!important}
+html body:not(.ph) main.wrap .bside{position:sticky;top:24px;background:#14171c;color:#fff;border-radius:20px;padding:28px 26px;box-shadow:0 24px 60px rgba(20,23,28,.18)}
+html body:not(.ph) main.wrap .bside h2{margin:0 0 18px;font-size:20px;font-weight:800;color:#fff}
+html body:not(.ph) main.wrap .bside ol{list-style:none;margin:0;padding:0;counter-reset:b}
+html body:not(.ph) main.wrap .bside li{counter-increment:b;position:relative;padding:0 0 18px 46px}
+html body:not(.ph) main.wrap .bside li::before{content:counter(b);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:linear-gradient(180deg,#ffd257,#f5a20a);color:#141006;font-weight:800;display:grid;place-items:center;font-size:15px}
+html body:not(.ph) main.wrap .bside li+li::after{content:"";position:absolute;left:15px;top:-18px;width:2px;height:18px;background:rgba(255,210,87,.35)}
+html body:not(.ph) main.wrap .bside li b{display:block;font-size:16.5px;font-weight:700;color:#fff}
+html body:not(.ph) main.wrap .bside li span{display:block;margin-top:3px;font-size:14.5px;color:rgba(255,255,255,.65)}
+html body:not(.ph) main.wrap .bside .bcat{margin-top:8px;padding-top:20px;border-top:1px solid rgba(255,255,255,.1)}
+html body:not(.ph) main.wrap .bside h3{margin:0 0 12px;font-size:15px;font-weight:700;color:#ffd257}
+html body:not(.ph) main.wrap .bside .bcat p{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+html body:not(.ph) main.wrap .bside .bcat p span{padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,210,87,.3);font-size:14px;font-weight:600}
+html body:not(.ph) main.wrap .bside small{display:block;margin-top:12px;font-size:13.5px;color:rgba(255,255,255,.55)}
+html body:not(.ph) main.wrap p.buyonly{background:#fffaf0!important;border:1px solid #ecdfb8!important;border-left:4px solid #f5a20a!important}
+@media (max-width:1100px){html body:not(.ph) main.wrap .bgrid{grid-template-columns:1fr}html body:not(.ph) main.wrap .bside{position:static}}
+@media (max-width:900px){html body:not(.ph) main.wrap #igbuy .p{padding:24px 18px!important}}
+html body:not(.ph) main.wrap div.bgrid{max-width:none!important;width:100%!important;margin-left:0!important;margin-right:0!important}
+html body:not(.ph) main.wrap #igbuy .cats label{display:inline-flex}
+html body:not(.ph) main.wrap #igbuy .cats span{display:inline-flex!important;align-items:center!important;justify-content:center!important;line-height:1!important}
+html body:not(.ph) main.wrap p.buyonly{padding:14px 18px!important;border-radius:12px!important}

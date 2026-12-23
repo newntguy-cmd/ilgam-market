@@ -65,13 +65,13 @@ def hit_line(r):
     h = r.get("_hit")
     if not h: return ""
     t = html.escape(h[0]) + (f" 외 {len(h) - 1}개" if len(h) > 1 else "")
-    return (f'<div style="margin-top:8px"><span style="display:inline-block;padding:4px 10px;background:#0e5a47;color:#fff;font-size:13px;font-weight:700;border-radius:6px">내역서 · {t}</span></div>')
+    return (f'<div style="margin-top:8px"><span style="display:inline-block;padding:4px 10px;background:#14171c;color:#fff;font-size:13px;font-weight:700;border-radius:6px">내역서 · {t}</span></div>')
 
 def tease_box(n):
-    return (f'<tr><td style="padding:18px 20px 4px"><div style="padding:18px;border:1px solid #cfe5dc;border-radius:10px;background:#ecf5f1">'
-            f'<div style="font-size:16px;font-weight:700;color:#0e5a47">내 품목이 들어간 새 낙찰 {n}곳</div>'
+    return (f'<tr><td style="padding:18px 20px 4px"><div style="padding:18px;border:1px solid #cfe5dc;border-radius:10px;background:#fbf6e8">'
+            f'<div style="font-size:16px;font-weight:700;color:#14171c">내 품목이 들어간 새 낙찰 {n}곳</div>'
             f'<div style="font-size:14px;color:#4b5157;margin-top:6px;line-height:1.6">어느 현장인지 · 품목 수량 · 착공 D-day는 일감 마스터에서 매일 아침 이 메일에 바로 담아 드립니다.</div>'
-            f'<a href="{SITE}/pro.html" style="display:inline-block;margin-top:12px;padding:11px 20px;background:#0e5a47;color:#fff;font-weight:700;text-decoration:none;border-radius:8px">일감 마스터 보기</a>'
+            f'<a href="{SITE}/pro.html" style="display:inline-block;margin-top:12px;padding:11px 20px;background:#14171c;color:#fff;font-weight:700;text-decoration:none;border-radius:8px">일감 마스터 보기</a>'
             f'</div></td></tr>')
 
 ITM = {}

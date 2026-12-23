@@ -70,7 +70,7 @@ guests = [r for r in rows if not r["mine"]]
 def tag(t, bg, fg): return f'<span style="display:inline-block;padding:2px 8px;border-radius:999px;background:{bg};color:{fg};font-size:12px;font-weight:700;margin-right:4px">{t}</span>'
 cards = ""
 for i, r in enumerate(rows, 1):
-    tags = (tag("결제 회원", "#fbf1d6", "#8a6418") if r["pro"] else "") + (tag("알림 켬", "#e3f1ec", "#126352") if r["notify"] else tag("알림 꺼짐", "#eef0f3", "#6b788e")) + (tag("형님 계정", "#f3e7e7", "#9b3d3d") if r["mine"] else "")
+    tags = (tag("결제 회원", "#fbf1d6", "#8a6418") if r["pro"] else "") + (tag("알림 켬", "#e3f1ec", "#14171c") if r["notify"] else tag("알림 꺼짐", "#eef0f3", "#6b788e")) + (tag("형님 계정", "#f3e7e7", "#9b3d3d") if r["mine"] else "")
     reg = ", ".join(r["regs"]) or "지역 없음"
     cards += (f'<div style="border:1px solid #ebe3d9;border-radius:10px;padding:12px 14px;margin:8px 0">'
               f'<div style="font-size:15px;font-weight:700;color:#2b2e32;word-break:break-all">{i}. {html.escape(r["nm"] or "이름 미입력")}</div>'

@@ -1015,7 +1015,7 @@
         var x0 = 97, x1 = 103, bw = (W - P * 2) / ((x1 - x0) * 10);
         var svg = '<svg viewBox="0 0 ' + W + ' ' + (H + 22) + '" role="img" aria-label="전국 사정률 분포">';
         st.bins.forEach(function (b) { if (b[0] < x0 || b[0] > x1) return; var h = Math.max(1, b[1] / mx * H), x = P + (b[0] - x0) * 10 * bw; svg += '<rect x="' + x.toFixed(1) + '" y="' + (H - h).toFixed(1) + '" width="' + (bw - 1).toFixed(1) + '" height="' + h.toFixed(1) + '" fill="#cfe1d8"/>'; });
-        if (sr) { var mxp = P + (sr - x0) * 10 * bw; svg += '<line x1="' + mxp.toFixed(1) + '" x2="' + mxp.toFixed(1) + '" y1="0" y2="' + H + '" stroke="#126352" stroke-width="3"/><text x="' + Math.min(W - 70, Math.max(4, mxp + 6)).toFixed(1) + '" y="14" font-size="14" font-weight="800" fill="#126352">이 현장 ' + sr.toFixed(2) + '%</text>'; }
+        if (sr) { var mxp = P + (sr - x0) * 10 * bw; svg += '<line x1="' + mxp.toFixed(1) + '" x2="' + mxp.toFixed(1) + '" y1="0" y2="' + H + '" stroke="#14171c" stroke-width="3"/><text x="' + Math.min(W - 70, Math.max(4, mxp + 6)).toFixed(1) + '" y="14" font-size="14" font-weight="800" fill="#14171c">이 현장 ' + sr.toFixed(2) + '%</text>'; }
         [97, 98, 99, 100, 101, 102, 103].forEach(function (v) { svg += '<text x="' + (P + (v - x0) * 10 * bw).toFixed(1) + '" y="' + (H + 18) + '" font-size="13" fill="#6b6f72" text-anchor="middle">' + v + '%</text>'; });
         svg += '</svg>';
         var dist = el('div', 'ans'); dist.appendChild(el('b', 'ht', '전국 사정률 분포 · 최근 6개월 ' + st.n.toLocaleString('ko-KR') + '건'));

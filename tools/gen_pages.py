@@ -41,10 +41,10 @@ def prd_card(biz):
     if ls:
         h += f'<p class="pk">등록 업종 <b>{len(ls)}</b>개</p><ul class="pch lic">{"".join(f"<li>{e(n)}</li>" for n in ls)}</ul>'
     h += ('<p class="note">※ 나라장터에 등록된 물품·업종입니다. 실제 취급 품목과 다를 수 있습니다.</p>'
-          '<style>.prd .pk{margin:14px 0 8px;font-size:15px;color:#5b5f62}.prd .pk b{color:#126352}.prd .pch{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}'
+          '<style>.prd .pk{margin:14px 0 8px;font-size:15px;color:#5b5f62}.prd .pk b{color:#14171c}.prd .pch{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}'
           '.prd .pch li{padding:7px 12px;border:1px solid #d9d2c2;border-radius:999px;background:#fff;font-size:15px;font-weight:600;word-break:keep-all}'
-          '.prd .pch li i{font-style:normal;margin-left:6px;padding:1px 6px;border-radius:6px;background:#126352;color:#fff;font-size:12px}'
-          '.prd .lic li{background:#f6f2e8}.prd details{margin-top:10px}.prd summary{cursor:pointer;font-weight:700;color:#126352;padding:6px 0}.prd details .pch{margin-top:6px}</style></section>')
+          '.prd .pch li i{font-style:normal;margin-left:6px;padding:1px 6px;border-radius:6px;background:#14171c;color:#fff;font-size:12px}'
+          '.prd .lic li{background:#f6f2e8}.prd details{margin-top:10px}.prd summary{cursor:pointer;font-weight:700;color:#14171c;padding:6px 0}.prd details .pch{margin-top:6px}</style></section>')
     return h
 import gen_orgs
 ORG_OK = gen_orgs.eligible(d)
@@ -94,7 +94,7 @@ for _f in (os.listdir(os.path.join(ROOT, "data", "bf")) if os.path.isdir(os.path
         except Exception:
             pass
 ATT_ASSET = ('<style>.att{margin-top:8px}.att summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:14px;font-weight:800;color:#8a6a28;list-style:none;padding:4px 10px;border:1.5px solid #e6dcc6;border-radius:999px;background:#fffdf8}.att summary::-webkit-details-marker{display:none}.att[open] summary{border-color:#c9a45c;background:#fbf4e3}'
-             '.att ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:5px}.att a{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid #e6dcc6;border-radius:9px;background:#fffdf8;text-decoration:none;color:#2d3134;font-size:14px;font-weight:600}.att a.hl{border-color:#c9a45c;background:#fbf4e3}.att i{flex:none;font-style:normal;font-size:11px;font-weight:800;padding:2px 6px;border-radius:5px;background:#1a7762;color:#fff}.att span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.att em{flex:none;font-style:normal;font-size:12.5px;color:#8a6a28;font-weight:800}</style>'
+             '.att ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:5px}.att a{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid #e6dcc6;border-radius:9px;background:#fffdf8;text-decoration:none;color:#2d3134;font-size:14px;font-weight:600}.att a.hl{border-color:#c9a45c;background:#fbf4e3}.att i{flex:none;font-style:normal;font-size:11px;font-weight:800;padding:2px 6px;border-radius:5px;background:#2a2e35;color:#fff}.att span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.att em{flex:none;font-style:normal;font-size:12.5px;color:#8a6a28;font-weight:800}</style>'
              '<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a.bfa");if(!a)return;if(document.documentElement.classList.contains("ig-in")){e.preventDefault();location.href=a.getAttribute("data-u")}});</script>')
 
 
@@ -203,7 +203,7 @@ for biz, rows in by.items():
 <link rel="canonical" href="{url}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="일감마켓"><meta property="og:title" content="{e(name)} · 낙찰 {len(rows)}건 {money(total)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="https://ilgammarket.co.kr/og-2.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://ilgammarket.co.kr/og-2.png">
 <link rel="icon" type="image/svg+xml" href="/img/icon.svg">
-<meta name="theme-color" content="#2d3134"><link rel="stylesheet" href="{STYLE}"><link rel="stylesheet" href="/btn3d.css?v=238"><link rel="stylesheet" href="/ws.css?v=21">
+<meta name="theme-color" content="#2d3134"><link rel="stylesheet" href="{STYLE}"><link rel="stylesheet" href="/btn3d.css?v=239"><link rel="stylesheet" href="/ws.css?v=27">
 <script>if(location.search.indexOf("embed")>-1)document.documentElement.className="embed"</script>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script><link rel="stylesheet" href="/fonts/pretendard/pretendard.css"><link rel="preload" href="/fonts/pretendard/woff2-dynamic-subset/PretendardVariable.subset.91.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/pretendard/woff2-dynamic-subset/PretendardVariable.subset.90.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/pretendard/woff2-dynamic-subset/PretendardVariable.subset.89.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/pretendard/woff2-dynamic-subset/PretendardVariable.subset.87.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/pretendard/woff2-dynamic-subset/PretendardVariable.subset.88.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/pretendard/woff2-dynamic-subset/PretendardVariable.subset.86.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/pretendard/woff2-dynamic-subset/PretendardVariable.subset.85.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/pretendard/woff2-dynamic-subset/PretendardVariable.subset.84.woff2" as="font" type="font/woff2" crossorigin></head>
 <body>{HEADER}

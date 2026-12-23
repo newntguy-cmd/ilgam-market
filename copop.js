@@ -18,7 +18,7 @@
     var st = document.createElement('style');
     st.textContent = 'dialog#cop{position:fixed;z-index:10000;margin:0;left:50%;top:72px;transform:translateX(-50%);width:min(760px,calc(100vw - 24px));height:min(640px,calc(100vh - 96px));padding:0;border:0;border-radius:16px;background:#faf7f0;box-shadow:0 0 0 1px rgba(201,164,92,.55),0 40px 90px rgba(0,0,0,.55);overflow:hidden}' +
       'dialog#cop[open]{display:flex;flex-direction:column}' +
-      '#cop .lh{display:flex;align-items:center;gap:12px;padding:18px 22px;cursor:grab;touch-action:none;user-select:none;background:var(--gr-pro,#126352);color:#fff;border-bottom:1px solid rgba(230,200,131,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.26);flex:none}' +
+      '#cop .lh{display:flex;align-items:center;gap:12px;padding:18px 22px;cursor:grab;touch-action:none;user-select:none;background:var(--gr-pro,#14171c);color:#fff;border-bottom:1px solid rgba(230,200,131,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.26);flex:none}' +
       '#cop .lh h3{margin:0;flex:1;min-width:0;font-size:19px;font-weight:800;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
       '#cop .lh button{border:0;background:none;color:#fff;font-size:28px;line-height:1;cursor:pointer;min-width:44px;min-height:44px}' +
       '#cop .lh button:focus-visible{outline:3px solid #e6c883;outline-offset:2px}#cop iframe{flex:1;width:100%;border:0;background:#faf7f0}';

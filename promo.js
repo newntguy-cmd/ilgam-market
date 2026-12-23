@@ -11,7 +11,7 @@
   function css() {
     var st = document.createElement('style');
     st.textContent = '#ighold{position:fixed;inset:0;z-index:2147483001;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(8,28,23,.55);font-family:inherit}#ighold[hidden]{display:none}'
-    + '#ighold .p{position:relative;width:min(460px,100%);padding:38px 30px 26px;border-radius:18px;text-align:left;color:#fff;background:radial-gradient(120% 140% at 50% -20%,#3fae94 0,#1a7762 36%,#0e4f40 70%,#082f27 100%);border-top:4px solid #c9a45c;box-shadow:0 28px 64px rgba(0,0,0,.5)}'
+    + '#ighold .p{position:relative;width:min(460px,100%);padding:38px 30px 26px;border-radius:18px;text-align:left;color:#fff;background:radial-gradient(120% 140% at 50% -20%,#e0a21f 0,#2a2e35 36%,#14171c 70%,#082f27 100%);border-top:4px solid #c9a45c;box-shadow:0 28px 64px rgba(0,0,0,.5)}'
     + '#ighold .x{position:absolute;right:12px;top:14px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:19px;cursor:pointer}#ighold .x:hover{background:rgba(255,255,255,.26)}'
     + '#ighold .dt{margin:0 0 10px;font-size:16px;font-weight:700;color:#d3ece4}#ighold .dt:empty{display:none}#ighold .dt em{font-style:normal;color:#ffe08f;font-size:18px}#ighold h2{margin:0 36px 8px 0;font-size:28px;line-height:1.32;font-weight:800;letter-spacing:-.035em;word-break:keep-all}#ighold h2 em{font-style:normal;color:#ffe08f}'
     + '#ighold .sub{margin:0 0 20px;font-size:17px;line-height:1.5;color:#d3ece4;word-break:keep-all}'
