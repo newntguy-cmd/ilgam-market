@@ -853,14 +853,25 @@
     top.sort(function (a, b) { return (dday(a.cs) - dday(b.cs)) || byAmt(a, b); });
     return { pool: pool, top: top };
   }
-  document.addEventListener('change', function (e) { if (e.target && e.target.id === 'lpRg') paintCall(); });
+  /* 자료가 오기 전에 미리 채워 둔 줄을 눌러도, 자료가 오면 바로 그 업체 창을 엽니다 */
+  var PEND = '';
+  document.addEventListener('click', function (e) {
+    var li = e.target && e.target.closest && e.target.closest('#lpCallL li[data-id], #lpLive tr[data-id]'); if (!li) return;
+    var box = li.parentNode; if (box.dataset.b === '1') return;
+    PEND = li.getAttribute('data-id');
+  }, true);
+  document.addEventListener('change', function (e) { if (e.target && e.target.id === 'lpRg') { try { if (e.target.value) localStorage.setItem('ig_crg', e.target.value); else localStorage.removeItem('ig_crg'); } catch (x) {} paintCall(); } });
   function paintCall() {
     var ol = $('lpCallL'), sel = $('lpRg'); if (!ol || !sel || !S.items.length) return;
     var rg = sel.value, P = callPick(rg);
     var now = new Date(), tdy = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2);
     var bind = function (li, r) { li.addEventListener('click', function () { openRow(r); }); li.addEventListener('keydown', function (e) { if (e.key === 'Enter') openRow(r); }); };
-    if (!rg && ol.dataset.d === tdy && ol.children.length === P.top.length && !ol.dataset.b) { ol.dataset.b = '1'; [].forEach.call(ol.children, function (li, i) { bind(li, P.top[i]); }); return; }
-    ol.textContent = ''; ol.dataset.d = ''; ol.dataset.b = '1';
+    if (ol.dataset.d === tdy && (ol.dataset.rg || '') === rg && !ol.dataset.b) {
+      var byId = {}; S.items.forEach(function (r) { byId[r.id] = r; });
+      ol.dataset.b = '1'; [].forEach.call(ol.children, function (li) { var r = byId[li.getAttribute('data-id')]; if (r) bind(li, r); });
+      if (PEND && byId[PEND]) { var pr = byId[PEND]; PEND = ''; openRow(pr); } return;
+    }
+    ol.textContent = ''; ol.dataset.d = ''; ol.dataset.b = '1'; ol.dataset.rg = rg;
     if (!P.top.length) { ol.appendChild(el('li', 'emp', (rg || '전국') + '은 10일 안에 착공하는 낙찰 현장이 아직 없습니다')); }
     P.top.forEach(function (r) {
       var x = dday(r.cs), li = el('li', 'igpv'); li.tabIndex = 0;
@@ -886,7 +897,12 @@
     top.sort(function (a, b) { return (dday(a.cs) - dday(b.cs)) || byAmt(a, b); });
     var now = new Date(), tdy = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2);
     var bind = function (tr, r) { tr.addEventListener('click', function () { openRow(r); }); tr.addEventListener('keydown', function (e) { if (e.key === 'Enter') openRow(r); }); };
-    if (tb.dataset.d === tdy && tb.rows.length === top.length) { [].forEach.call(tb.rows, function (tr, i) { bind(tr, top[i]); }); return; }
+    if (tb.dataset.d === tdy && !tb.dataset.b) {
+      var byId = {}; S.items.forEach(function (r) { byId[r.id] = r; }); tb.dataset.b = '1';
+      [].forEach.call(tb.rows, function (tr, i) { var r = byId[tr.getAttribute('data-id')] || top[i]; if (r) bind(tr, r); });
+      if (PEND && byId[PEND]) { var pr = byId[PEND]; PEND = ''; openRow(pr); } return;
+    }
+    tb.dataset.b = '1';
     tb.textContent = '';
     top.forEach(function (r) {
       var tr = el('tr', 'igpv'); tr.tabIndex = 0; var x = dday(r.cs);

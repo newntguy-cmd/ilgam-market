@@ -32,19 +32,30 @@ def main():
     for x in top:
         d = dd(x); hot = ' class="hot"' if d <= 3 else ""
         todo = ('<span class="now">오늘 전화</span>' if d <= 3 else '<span>이번 주 전화</span>' if d <= 7 else '<span>미리 연락</span>')
-        tr += ('<tr class="igpv" tabindex="0"><td class="lcs"><i%s>%s</i><b>%s</b></td><td class="lnm"><b>%s</b><span>%s</span></td>'
+        tr += ('<tr class="igpv" tabindex="0" data-id="' + E(x["id"]) + '"><td class="lcs"><i%s>%s</i><b>%s</b></td><td class="lnm"><b>%s</b><span>%s</span></td>'
                '<td class="lrg">%s</td><td class="lco">%s</td><td class="ln lam">%s</td><td class="ltd">%s</td></tr>') % (
             hot, "오늘 착공" if d == 0 else "D-%d" % d, md(x["cs"]), E(x["nm"]), E(x.get("dm") or ""), E(x.get("rg") or "-"), E(x["co"]), money(x.get("amt")), todo)
-    # 첫 화면 '오늘 전화할 곳' 3곳 (전국, app.js callPick 과 같은 규칙)
-    t3 = []
-    for a, b in ((0, 1), (2, 5), (6, 10)):
-        t3 += sorted([x for x in pool if a <= dd(x) <= b], key=lambda x: -(x.get("amt") or 0))[:1]
-    if len(t3) < 3: t3 += sorted([x for x in pool if x not in t3], key=lambda x: -(x.get("amt") or 0))[:3 - len(t3)]
-    t3.sort(key=lambda x: (dd(x), -(x.get("amt") or 0)))
-    li = "".join('<li class="igpv" tabindex="0"><i%s>%s</i><div class="cn"><b>%s</b><span>%s · %s</span></div><strong>%s</strong><em>업체 보기</em></li>' % (
-        ' class="hot"' if dd(x) <= 3 else "", "오늘 착공" if dd(x) == 0 else "D-%d" % dd(x), E(x["nm"]), E(x.get("rg") or ""), E(x["co"]), money(x.get("amt"))) for x in t3)
-    s = re.sub(r'(<ol class="lp-cl3" id="lpCallL")[^>]*>.*?(</ol>)', lambda m: m.group(1) + ' data-d="%s">' % today + li + m.group(2), s, count=1, flags=re.S)
-    s = re.sub(r'(<span id="lpCallS">)[^<]*(</span>)', lambda m: m.group(1) + "전국 · 착공 10일 안 낙찰 현장 {:,}곳 중 가까운 순".format(len(pool)) + m.group(2), s, count=1)
+    # 첫 화면 '오늘 전화할 곳' 3곳 — 전국 + 16개 지역 모두 미리 (고른 지역이 처음부터 뜨게)
+    def pick3(rg):
+        pl = [x for x in pool if not rg or x.get("rg") == rg]
+        t = []
+        for a, b in ((0, 1), (2, 5), (6, 10)):
+            t += sorted([x for x in pl if a <= dd(x) <= b], key=lambda x: -(x.get("amt") or 0))[:1]
+        if len(t) < 3: t += sorted([x for x in pl if x not in t], key=lambda x: -(x.get("amt") or 0))[:3 - len(t)]
+        t.sort(key=lambda x: (dd(x), -(x.get("amt") or 0)))
+        return pl, t
+    def row(x):
+        return {"id": x["id"], "d": dd(x), "nm": x["nm"], "rg": x.get("rg") or "", "co": x["co"], "amt": money(x.get("amt"))}
+    RGS = ["서울", "경기", "인천", "강원", "충북", "충남", "대전", "세종", "전북", "광주·전남", "경북", "대구", "경남", "부산", "울산", "제주"]
+    CD = {}
+    for rg in [""] + RGS:
+        pl, t = pick3(rg); CD[rg] = {"n": len(pl), "r": [row(x) for x in t]}
+    li = "".join('<li class="igpv" tabindex="0" data-id="%s"><i%s>%s</i><div class="cn"><b>%s</b><span>%s · %s</span></div><strong>%s</strong><em>업체 보기</em></li>' % (
+        E(r["id"]), ' class="hot"' if r["d"] <= 3 else "", "오늘 착공" if r["d"] == 0 else "D-%d" % r["d"], E(r["nm"]), E(r["rg"]), E(r["co"]), r["amt"]) for r in CD[""]["r"])
+    s = re.sub(r'(<ol class="lp-cl3" id="lpCallL")[^>]*>.*?(</ol>)', lambda m: m.group(1) + ' data-d="%s" data-rg="">' % today + li + m.group(2), s, count=1, flags=re.S)
+    s = re.sub(r'(<span id="lpCallS">)[^<]*(</span>)', lambda m: m.group(1) + "전국 · 착공 10일 안 낙찰 현장 {:,}곳 중 가까운 순".format(CD[""]["n"]) + m.group(2), s, count=1)
+    js = json.dumps(CD, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    s = re.sub(r'<script type="application/json" id="lpCallD">.*?</script>', lambda m: '<script type="application/json" id="lpCallD">' + js + '</script>', s, count=1, flags=re.S)
     s = re.sub(r'(<tbody id="lpLive")[^>]*>.*?(</tbody>)', lambda m: m.group(1) + ' data-d="%s">' % today + tr + m.group(2), s, count=1, flags=re.S)
     s = re.sub(r'(<span id="lpLiveN">).*?(</span>)', lambda m: m.group(1) + "착공 10일 안 낙찰 현장 {:,}곳 중 착공 가까운 순".format(len(pool)) + m.group(2), s, count=1, flags=re.S)
     # 낙찰정보 화면 위 숫자 칸 4개 (app.js paintKpi 와 같은 값) — 화면이 열릴 때 빈칸에서 숫자로 바뀌어 보이지 않게
