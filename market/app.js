@@ -22,7 +22,7 @@ const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className
 const btn=(text,cls,fn)=>{const b=el('button',cls,text);b.type='button';if(fn)b.addEventListener('click',fn);return b;};
 // '물건 팔아요' 글 이용권 (무료 3번, 이후 이용권)
 const IGW='https://ilgam-pay.newntguy.workers.dev',TOSS_CK='live_ck_6BYq7GWPVvDjmOGMJDvn8NE5vbo1';
-const MQP={m5:[9900,'물건 파는 글 5회 이용권','5회','1회 1,980원'],m10:[15900,'물건 파는 글 10회 이용권','10회','1회 1,590원'],m30:[39900,'물건 파는 글 30일 이용권','30일','30일 동안 원하는 만큼']};
+const MQP={m5:[9900,'물건 파는 글 5회 이용권','5회','1회 1,980원'],m10:[15900,'물건 파는 글 10회 이용권','10회','1회 1,590원'],m30:[39900,'물건 파는 글 30일 이용권','30일','하루 1,330원꼴']};
 async function mqCall(path,post){const u=auth.currentUser;if(!u)return null;const t=await u.getIdToken();const r=await fetch(IGW+path,{method:post?'POST':'GET',headers:{Authorization:'Bearer '+t}});return r.json();}
 function mqBuy(){let d=$('mqd');if(d)d.remove();d=document.createElement('dialog');d.id='mqd';d.className='mqd';
   d.innerHTML='<button type="button" class="mqx" aria-label="닫기">×</button><h3>무료 3번을 모두 쓰셨어요</h3><p>이용권으로 계속 올려 보세요</p><div class="mqo"></div><div class="mqe"></div>';
