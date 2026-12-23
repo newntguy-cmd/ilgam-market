@@ -844,6 +844,12 @@
     sn.style.visibility = rows ? '' : 'hidden'; ad.style.visibility = rows ? '' : 'hidden'; $('dl').style.visibility = t === 'nt' ? 'hidden' : '';
     paintFind(); paintKpi();
   }
+  function paintTicker() {
+    var tk = $('lpTk'); if (!tk || tk.childNodes.length || !S.items.length) return;
+    var rows = S.items.filter(function (r) { return r.d >= ago(2); }).sort(function (a, b) { return (b.amt || 0) - (a.amt || 0); }).slice(0, 14);
+    var mk = function () { var f = document.createDocumentFragment(); rows.forEach(function (r) { var it = el('span', 'lp-tki'); it.appendChild(el('em', null, md(r.d) + ' · ' + (r.rg || ''))); it.appendChild(el('b', null, r.nm.length > 26 ? r.nm.slice(0, 26) + '…' : r.nm)); it.appendChild(el('strong', null, money(r.amt))); it.appendChild(el('span', null, r.co)); f.appendChild(it); }); return f; };
+    tk.appendChild(mk()); tk.appendChild(mk());
+  }
   function paintLive() {
     var tb = $('lpLive'); if (!tb || !S.items.length || !FULLD) return;
     var day = S.items.filter(function (r) { return r.d === FULLD; }), sm = 0; day.forEach(function (r) { sm += r.amt || 0; });
@@ -1276,7 +1282,7 @@
     if (WSV.indexOf(S.tab) < 0 && S.tab !== 'home' && S.tab !== 'st') S.tab = 'win';
     syncGnb(); renderAcc();
     document.body.classList.toggle('ph', S.tab === 'home'); document.body.setAttribute('data-tab', S.tab);
-    if (S.tab === 'home') { paintLive(); markReady(); return; }
+    if (S.tab === 'home') { paintLive(); paintTicker(); markReady(); return; }
     var t = S.tab;
     paintFrame(t); renderChips();
     var board = $('board');

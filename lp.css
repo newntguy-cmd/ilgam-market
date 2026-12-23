@@ -401,3 +401,43 @@ html body #lp .lp-hero a.lp-p,html body #lp .lp-hd:not(.lp-on) .lp-r a.lp-b,html
 html body #lp .lp-hero a.lp-p:hover,html body #lp .lp-hd:not(.lp-on) .lp-r a.lp-b:hover{filter:brightness(1.06)}
 html body #lp .lp-hero a.lp-s{color:#fff!important;border:1.5px solid rgba(255,255,255,.85)!important;background:rgba(255,255,255,.08)!important;font-weight:700!important}
 #lp .lp-hero p{color:rgba(255,255,255,.92)!important}
+/* ===== 간지: 큰 제목 · 실시간 낙찰 흐름 · 입체 화면 ===== */
+#lp .lp-hero h1{font-size:76px!important;line-height:1.16!important;font-weight:800!important;letter-spacing:-.045em!important}
+#lp .lp-hero p{font-size:20px!important;line-height:1.65!important}
+#lp .lp-hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(900px 420px at 50% 38%,rgba(0,0,0,0) 0%,rgba(3,6,12,.55) 100%);z-index:0}
+#lp .lp-hero .lp-c{position:relative;z-index:2}
+#lp .lp-tk{display:flex;align-items:center;gap:14px;max-width:1040px;margin:40px auto 0;height:54px;padding:0 6px 0 18px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);overflow:hidden}
+#lp .lp-tkl{flex:none;display:inline-flex;align-items:center;gap:8px;color:#ffd257;font-size:15px;font-weight:800;letter-spacing:-.01em}
+#lp .lp-tkl i{width:8px;height:8px;border-radius:50%;background:#ff5a4f;box-shadow:0 0 0 0 rgba(255,90,79,.6);animation:lpPulse 1.6s infinite}
+@keyframes lpPulse{0%{box-shadow:0 0 0 0 rgba(255,90,79,.55)}70%{box-shadow:0 0 0 9px rgba(255,90,79,0)}100%{box-shadow:0 0 0 0 rgba(255,90,79,0)}}
+#lp .lp-tkw{flex:1;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);height:100%;display:flex;align-items:center}
+#lp .lp-tkr{display:flex;gap:0;white-space:nowrap;animation:lpTk 70s linear infinite;will-change:transform}
+#lp .lp-tkw:hover .lp-tkr{animation-play-state:paused}
+@keyframes lpTk{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+#lp .lp-tki{display:inline-flex;align-items:baseline;gap:9px;padding:0 26px;color:rgba(255,255,255,.88);font-size:15px;border-right:1px solid rgba(255,255,255,.14)}
+#lp .lp-tki em{font-style:normal;color:rgba(255,255,255,.55);font-size:13.5px}
+#lp .lp-tki b{font-weight:600;color:#fff}
+#lp .lp-tki strong{color:#ffd257;font-weight:800}
+#lp .lp-tki span{color:rgba(255,255,255,.7)}
+/* 실제 화면: 비스듬히 누워 있다가 내려오면 바로 섬 */
+@supports (animation-timeline:view()){
+@media (prefers-reduced-motion:no-preference) and (min-width:901px){
+#lp .lp-up{perspective:1800px}
+#lp .lp-up .lp-frame{transform-origin:50% 0;animation:lpTilt linear both;animation-timeline:view();animation-range:entry 0% cover 45%}
+@keyframes lpTilt{from{transform:rotateX(18deg) scale(.94)}to{transform:rotateX(0) scale(1)}}
+}}
+@media (prefers-reduced-motion:reduce){#lp .lp-tkr{animation:none}}
+@media (max-width:900px){#lp .lp-hero h1{font-size:40px!important}#lp .lp-hero p{font-size:17px!important}#lp .lp-tk{height:46px;margin-top:26px}#lp .lp-tkl{font-size:13.5px}#lp .lp-tki{font-size:14px;padding:0 18px}}
+#lp .lp-hero{height:auto!important;min-height:0!important}
+/* 어두운 띠: 실제 자료 표를 무대처럼 */
+#lp .lp-dark{background:radial-gradient(1000px 420px at 50% 0%,rgba(255,197,61,.10),transparent 65%),linear-gradient(180deg,#0b0f17 0%,#111827 100%)!important;padding-top:130px!important;padding-bottom:130px!important}
+#lp .lp-dark .lp-tt h2{color:#fff!important}
+#lp .lp-dark .lp-tt .lp-sub,#lp .lp-dark .lp-tt .lp-sub2{color:rgba(255,255,255,.92)!important}
+#lp .lp-dark .lp-tt .lp-d{color:rgba(255,255,255,.62)!important}
+#lp .lp-dark .lp-gx{background:linear-gradient(100deg,#ffe08a,#ffc53d 50%,#f5a20a)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+#lp .lp-dark .lp-live{border-color:rgba(255,255,255,.08)!important;box-shadow:0 40px 100px rgba(0,0,0,.45)!important}
+#lp .lp-dark .lp-lb2{background:linear-gradient(180deg,#ffd257,#f5a20a)!important;color:#141006!important;font-weight:800!important}
+/* 흰 구역 제목: 더 크고 단단하게 */
+#lp .lp-sec:not(.lp-dark) .lp-tt h2{font-size:54px!important;letter-spacing:-.04em!important}
+#lp .lp-sec{padding-top:120px;padding-bottom:120px}
+@media (max-width:900px){#lp .lp-sec:not(.lp-dark) .lp-tt h2{font-size:32px!important}#lp .lp-dark{padding-top:80px!important;padding-bottom:80px!important}}
