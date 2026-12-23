@@ -691,7 +691,7 @@ body.ph .hero,body.ph #res{display:none}body:not(.ph) #home{display:none}
 <section class="lp-sec lp-show lp-up"><div class="lp-in">
   <div class="lp-frame">
     <div class="lp-fb"><i></i><i></i><i></i><span>ilgammarket.co.kr</span></div>
-    <img src="/img/lp3/ws_win.jpg" alt="일감마켓 낙찰정보 화면 — 숫자 카드, 탭, 찾기, 조건, 낙찰 표" width="1800" height="1125">
+    <img src="/img/lp3/ws_win.jpg?v=2" alt="일감마켓 낙찰정보 화면 — 숫자 카드, 탭, 찾기, 조건, 낙찰 표" width="1800" height="1125">
     <div class="lp-cl c1"><b>착공 D-day</b><span>착공일 빠른 현장부터 먼저 연락</span></div>
     <div class="lp-cl c2"><b>내역서 품목 36개</b><span>내 품목이 들어간 현장만</span></div>
     <div class="lp-cl c3"><b>체크 · 엑셀로 받기</b><span>일감 마스터는 대표 전화 · 주소까지</span></div>
@@ -734,10 +734,10 @@ body.ph .hero,body.ph #res{display:none}body:not(.ph) #home{display:none}
       <p>첨부파일을 하나씩 열어 보지 마세요. 내가 파는 품목을 넣으면 내역서에 그 품목이 들어간 현장만 남겨 드립니다.</p>
       <ul><li><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><b>품목 찾기</b><span>흡음판 · 전선처럼 여러 품목을 한 번에 찾습니다.</span></li>
       <li><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6"/></svg><b>수량 확인</b><span>품목별 수량과 단위까지 함께 보여 드립니다.</span></li></ul></article>
-    <article class="lp-card"><div class="lp-shot"><img src="/img/lp3/f_cs.jpg" alt="착공 임박 현장 목록"></div>
+    <article class="lp-card"><div class="lp-shot"><img src="/img/lp3/f_cs.jpg" alt="착공 일정 현장 목록"></div>
       <h3>일정의 <span class="lp-gx">빠름</span>으로<br>먼저 찾아갑니다.</h3>
       <p>현장이 움직인 뒤에 찾아가지 마세요. 착공이 가까운 현장부터 D-day와 함께 줄 세워 드립니다.</p>
-      <ul><li><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><b>착공 임박</b><span>이번 주 · 다음 주 착공 현장을 골라 봅니다.</span></li>
+      <ul><li><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><b>착공 일정</b><span>이번 주 · 다음 주 착공 현장을 골라 봅니다.</span></li>
       <li><svg viewBox="0 0 24 24"><path d="M5 4h14v17l-7-4-7 4z"/></svg><b>영업 목록</b><span>체크해서 담고 엑셀로 받아 영업 순서를 정합니다.</span></li></ul></article>
   </div>
   <div class="lp-nav2"><button type="button" id="lpPv" aria-label="이전">‹</button><div class="lp-dots" id="lpDots"><i class="lp-on"></i><i></i></div><button type="button" id="lpNx" aria-label="다음">›</button></div>
@@ -772,7 +772,7 @@ body.ph .hero,body.ph #res{display:none}body:not(.ph) #home{display:none}
 </div></section>
 
 <!-- #7 -->
-<section class="lp-end lp-end2"><div class="lp-in"><div class="lp-eshot" aria-hidden="true"><img src="/img/lp3/ws_win.jpg" alt="" width="1800" height="1125"></div>
+<section class="lp-end lp-end2"><div class="lp-in"><div class="lp-eshot" aria-hidden="true"><img src="/img/lp3/ws_win.jpg?v=2" alt="" width="1800" height="1125"></div>
   <div class="lp-c">
     <h2>이제, 영업이<br><span class="lp-gl">막막하지 않습니다.</span></h2>
     <p class="lp-s1">헛걸음 없이 낙찰 현장을 먼저 찾으세요.</p>
@@ -985,7 +985,7 @@ fetch('data/recent.json',{cache:'no-cache'}).then(function(r){return r.json()}).
 <div id="banner"></div>
 <div class="wph"><div><h1 id="title">낙찰정보</h1><p id="wdesc">관급공사 낙찰 업체 · 내역서 품목 · 착공 시기를 한곳에서. 다음 영업처를 먼저 찾으세요.</p></div><span class="wupd" id="wupd">12.23 아침 기준 · 매일 갱신</span></div>
 <div class="wkpi" id="wkpi"><button type="button" data-k="today"><small>12.22 하루 낙찰</small><b>1,455<i>건</i></b><span>합계 7,428억</span></button><button type="button" data-k="cs7" class="wid"><small>이번 주 착공</small><b>2,407<i>곳</i></b><span>지금 찾아갈 현장</span></button><button type="button" data-k="doc" class="wid"><small>내역서 품목이 있는 현장</small><b>1,491<i>곳</i></b><span>최근 7일 · 품목으로 찾기</span></button><button type="button" data-k="all"><small>두 달 낙찰</small><b>26,351<i>건</i></b><span>관급공사 전체</span></button></div>
-<div class="wtabs" id="wtabs"><button type="button" data-t="win">실시간 낙찰</button><button type="button" data-t="sch">착공 임박</button><button type="button" data-t="itm">내역서 품목<em>우리만</em></button><button type="button" data-t="co">낙찰 업체</button></div>
+<div class="wtabs" id="wtabs"><button type="button" data-t="win">낙찰정보</button><button type="button" data-t="sch">착공 일정</button><button type="button" data-t="itm">내역서 품목 찾기<em>우리만</em></button><button type="button" data-t="co">낙찰 업체</button></div>
 <div class="wq" id="wq">
 <form class="wfind" id="form" role="search"><div class="wmode" id="wmode"><button type="button" data-m="q">현장 · 업체</button><button type="button" data-m="it">내가 파는 품목</button></div><label class="wbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="fQ" type="search" autocomplete="off" placeholder="현장명 · 업체명 · 발주처로 찾기" aria-label="찾을 말"></label><button class="wbtn pri" type="submit">찾기</button></form>
 <div class="whint" id="whint"></div>
