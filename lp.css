@@ -510,3 +510,8 @@ html body #lp .lp-hd.lp-on .lp-r a:not(.lp-b):hover{color:#14171c!important}
 html.ig-in #lp .lp-hero .lp-fine{visibility:hidden}
 @media (max-width:900px){#lp .lp-hero h1{font-size:52px!important}#lp .lp-hero p{font-size:16.5px!important}#lp .lp-st{gap:8px}#lp .lp-st>div{min-width:0;flex:1;padding:12px}#lp .lp-st b{font-size:22px}#lp .lp-st b i{font-size:13px}#lp .lp-st span{font-size:12.5px}}
 #lp .lp-st span{white-space:nowrap}
+/* ===== 첫 화면: 시프티드 첫 화면 흡수 — 절제된 크기, 질문 한 줄, 공감 사진 ===== */
+#lp .lp-hero h1{font-size:68px!important;line-height:1.24!important;font-weight:800!important;letter-spacing:-.04em!important}
+#lp .lp-hero p{margin-top:24px!important;font-size:20px!important;line-height:1.7!important;color:rgba(255,255,255,.86)!important}
+#lp .lp-hero .lp-bt{margin-top:36px}
+@media (max-width:900px){#lp .lp-hero h1{font-size:38px!important}#lp .lp-hero p{font-size:16px!important}}
