@@ -284,17 +284,17 @@
 #lp .lp-fb{display:flex;align-items:center;gap:7px;height:42px;padding:0 16px;border-bottom:1px solid #e2e8f0;background:#f8fafc;border-radius:20px 20px 0 0}
 #lp .lp-fb i{width:11px;height:11px;border-radius:50%;background:#e2e8f0}
 #lp .lp-fb span{margin:0 auto;padding:4px 18px;border-radius:8px;background:#fff;border:1px solid #e2e8f0;font-size:13px;color:#64748b;transform:translateX(-24px)}
-#lp .lp-co{position:absolute;display:flex;flex-direction:column;gap:3px;padding:14px 18px;border-radius:14px;background:#fff;border:1px solid #cfe5dc;box-shadow:0 16px 40px rgba(15,23,42,.16);min-width:230px}
-#lp .lp-co b{font-size:17px;font-weight:800;color:#0e5a47;letter-spacing:-.02em}
-#lp .lp-co span{font-size:14px;color:#475569}
-#lp .lp-co.c1{right:28px;top:56%}
-#lp .lp-co.c2{left:28px;top:70%}
-#lp .lp-co.c3{right:28px;top:22%}
+#lp .lp-cl{position:absolute;display:flex;flex-direction:column;gap:3px;padding:14px 18px;border-radius:14px;background:#fff;border:1px solid #cfe5dc;box-shadow:0 16px 40px rgba(15,23,42,.16);min-width:230px}
+#lp .lp-cl b{font-size:17px;font-weight:800;color:#0e5a47;letter-spacing:-.02em}
+#lp .lp-cl span{font-size:14px;color:#475569}
+#lp .lp-cl.c1{right:28px;top:56%}
+#lp .lp-cl.c2{left:28px;top:70%}
+#lp .lp-cl.c3{right:28px;top:22%}
 @media (max-width:900px){
 #lp .lp-frame{margin-top:28px;border-radius:14px}
 #lp .lp-fb{height:30px;border-radius:14px 14px 0 0}#lp .lp-fb i{width:8px;height:8px}#lp .lp-fb span{font-size:12.5px;padding:2px 10px}
 #lp .lp-frame>img{border-radius:0 0 14px 14px}
-#lp .lp-co{position:static;margin:10px 0 0;min-width:0;box-shadow:none}
+#lp .lp-cl{position:static;margin:10px 0 0;min-width:0;box-shadow:none}
 }
 /* ===== 하루 동안 들어온 큰 낙찰 (실제 자료 표) ===== */
 #lp .lp-live{margin:40px 0 0;border:1px solid #e2e8f0;border-radius:20px;background:#fff;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,.08)}
@@ -337,3 +337,19 @@
 #lp .lp-live .lcs b{font-size:15.5px!important;font-weight:600!important}
 #lp .lp-live .lam{font-size:17px!important}#lp .lp-live .lnm b{font-size:17px!important}#lp .lp-live .lnm span{font-size:13.5px!important}
 @media (max-width:900px){#lp .lp-live td{padding:0!important}#lp .lp-live td:first-child{padding-left:0!important}}
+
+/* ===== 끝 화면: 사진 대신 일감 초록 + 실제 화면 ===== */
+#lp .lp-end2{position:relative;overflow:hidden;background:linear-gradient(135deg,#0b3d31 0%,#0e5a47 55%,#12705a 100%)!important;min-height:0!important;padding:110px 0 56px!important}
+#lp .lp-end2>img{display:none!important}
+#lp .lp-end2::before,#lp .lp-end2::after{display:none!important}
+#lp .lp-end2 .lp-in{position:relative}
+#lp .lp-end2 .lp-c{position:relative;z-index:2;max-width:560px}
+#lp .lp-end2 h2{color:#fff!important}#lp .lp-end2 .lp-gl{color:#9fe3c6!important}
+#lp .lp-end2 .lp-s1{color:#fff!important}#lp .lp-end2 .lp-s2,#lp .lp-end2 .lp-f1{color:rgba(255,255,255,.78)!important}
+#lp .lp-end2 a.lp-b{background:#fff!important;color:#0e5a47!important;box-shadow:none!important}
+#lp .lp-eshot{position:absolute;z-index:1;right:24px;top:60px;width:620px;border-radius:16px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.18);transform:perspective(1600px) rotateY(-10deg) rotateX(4deg);transform-origin:right center}
+#lp .lp-eshot img{display:block;width:100%;height:auto;aspect-ratio:1800/1125}
+#lp .lp-end2 .lp-co{position:relative!important;z-index:2;margin:90px 0 0!important;padding:26px 0 0!important;border:0!important;border-top:1px solid rgba(255,255,255,.18)!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:rgba(255,255,255,.62)!important;font-size:13.5px!important;line-height:1.8!important;max-width:none!important;min-height:0!important;width:auto!important}
+#lp .lp-end2 .lp-co b{color:#fff!important;font-size:14px!important}
+@media (max-width:1100px){#lp .lp-eshot{width:46%}}
+@media (max-width:900px){#lp .lp-end2{padding:64px 0 40px!important}#lp .lp-eshot{position:relative;right:auto;top:auto;width:100%;transform:none;margin:0 0 32px}#lp .lp-end2 .lp-co{margin-top:48px!important}}
