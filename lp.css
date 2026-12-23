@@ -364,3 +364,14 @@
 #lp .lp-hero{padding-top:170px!important;min-height:0!important}
 @media (max-width:900px){#lp .lp-hero{padding-top:120px!important}}
 @media (max-width:900px){#lp .lp-hero{padding-bottom:110px!important}#lp .lp-up{margin-top:-70px!important}}
+/* 첫 화면 메뉴: 더 큼직하게 */
+#lp .lp-hd{height:92px!important}
+#lp .lp-hd nav{gap:52px!important}
+#lp .lp-hd nav a{font-size:20px!important;font-weight:700!important;letter-spacing:-.02em!important}
+#lp .lp-hd .lp-lg,#lp .lp-hd .lp-r a{font-size:18px!important;font-weight:700!important}
+#lp .lp-hd .lp-r a.lp-b{height:52px!important;padding:0 26px!important;font-size:18px!important}
+#lp .lp-hd .lp-logo,#lp .lp-hd .lp-brand{font-size:25px!important}
+@media (max-width:1180px){#lp .lp-hd nav{gap:30px!important}#lp .lp-hd nav a{font-size:18px!important}}
+/* 강조 글씨: 세련된 황금색 */
+#lp .lp-gl{background:linear-gradient(100deg,#fbe7b0 0%,#f0c968 45%,#d9a441 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
+#lp .lp-end2 .lp-gl{color:transparent!important}
