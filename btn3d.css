@@ -998,7 +998,7 @@ main.wrap{max-width:1360px!important;margin-left:auto!important;margin-right:aut
 .pgc{max-width:none!important;margin:0!important}.pgc>*:not(.pgband){max-width:820px}.pgc .pgs{text-align:left!important}
 .mkhead{max-width:1360px;margin:0 auto;padding:100px 20px 22px;box-sizing:border-box}
 html body .pgband{background:none!important;background-image:none!important;box-shadow:none!important}
-@media (min-width:761px){html body #v-feed{max-width:1360px!important;padding-left:20px!important;padding-right:20px!important;box-sizing:border-box}}
+@media (min-width:761px){html body #v-feed{max-width:1320px!important;padding-left:40px!important;padding-right:40px!important;box-sizing:border-box}}
 .pgband .buyonly{max-width:820px}
 /* 낙찰정보 메뉴도 다른 메뉴와 같은 틀: 큰 소개 문구는 첫 화면에서만, 메뉴에서는 검색창만 제목 위 빈 칸(머리말 아래 100px)에 */
 body[data-tab=win] section.hero .pill,body[data-tab=win] section.hero h1,body[data-tab=win] section.hero .lead,body[data-tab=win] section.hero .hstat{display:none!important}

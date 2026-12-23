@@ -2,8 +2,8 @@
    흰 바탕 · 일감 초록 · 왼쪽 세로 메뉴 · 숫자 카드 → 탭 → 찾기 → 조건 → 표.
    첫 화면(body.ph)에는 쓰지 않습니다. */
 :root{
-  --w-ink:#0f172a;--w-ink2:#475569;--w-ink3:#94a3b8;--w-line:#e2e8f0;--w-line2:#eef2f6;--w-soft:#f1f5f9;--w-side:#f8f7f4;
-  --w-brand:#0e5a47;--w-brand2:#0b4b3b;--w-bsoft:#ecf5f1;--w-bline:#cfe5dc;--w-amber:#b45309;
+  --w-ink:#14171c;--w-ink2:#4a4f57;--w-ink3:#9a9ea6;--w-line:#e6e3dc;--w-line2:#f1eee8;--w-soft:#f5f3ee;--w-side:#f8f7f4;
+  --w-brand:#0e5a47;--w-brand2:#0b4b3b;--w-bsoft:#fbf6e8;--w-bline:#ecdfb8;--w-amber:#b45309;
   --w-xs:13px;--w-s:14.5px;--w-m:16px;--w-l:18px;--w-xl:22px;--w-2xl:26px;
   --w-ctl:40px;--w-big:48px;--w-rc:10px;--w-card:14px;--w-pop:0 16px 40px rgba(15,23,42,.14);
 }
@@ -369,3 +369,10 @@ html body #lg .row2 button{color:var(--w-ink2)!important}
 .ws .wcards .acct .chip[aria-pressed=true]{background:var(--w-brand)!important;border-color:var(--w-brand)!important;color:#fff!important}
 .ws .wcards .acct button:not(.chip):not(.itchip):not(.wbtn){background:var(--w-brand)!important;background-image:none!important;color:#fff!important;border:0!important;border-radius:var(--w-rc)!important;box-shadow:none!important;height:42px;padding:0 18px;margin-top:12px;position:static!important}
 .ws .wcards .rgchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+
+/* 직거래장터: 본문 폭을 다른 화면과 같은 틀(제목 시작선 = 상자 시작선)로 */
+html body:not(.ph) section.view.view{max-width:1320px!important;padding-left:40px!important;padding-right:40px!important;box-sizing:border-box!important}
+@media (max-width:900px){html body:not(.ph) section.view.view{padding-left:16px!important;padding-right:16px!important}}
+/* 업체 페이지: 잠금 줄과 일반 줄 높이 통일(로그인 뒤 줄이 줄어들며 아래가 올라가지 않게) */
+section.card>.l{min-height:57px;box-sizing:border-box;align-items:center}
+html body .skel{background-image:linear-gradient(90deg,#f1eee8,#faf9f6,#f1eee8)!important}
