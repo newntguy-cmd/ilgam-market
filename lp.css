@@ -453,3 +453,14 @@ html body #lp .lp-hero a.lp-s{color:#fff!important;border:1.5px solid rgba(255,2
 #lp .lp-wa i{display:block;font-style:normal;font-size:13px;font-weight:800;color:#ffc53d;margin-bottom:4px}
 @media (max-width:1100px){#lp .lp-wall{grid-template-columns:1fr 1fr}}
 @media (max-width:640px){#lp .lp-wall{grid-template-columns:1fr}#lp .lp-wall article{min-height:0}#lp .lp-wv{font-size:32px}}
+/* 네 개의 벽: 사진 톤 통일 + 사진 위 황금 숫자 (시프티드 '고민 해결' 구조 흡수, 현장 사진으로 차별) */
+#lp .lp-wall article{padding:0!important;min-height:0!important}
+#lp .lp-wph{position:relative;aspect-ratio:4/3;overflow:hidden;background:#14171c}
+#lp .lp-wph img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.7) contrast(1.08) brightness(.82) sepia(.12)}
+#lp .lp-wph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,15,23,0) 35%,rgba(11,15,23,.88) 100%)}
+#lp .lp-wph .lp-wv{position:absolute;left:24px;right:20px;bottom:18px;margin:0;z-index:1;color:transparent;background:linear-gradient(100deg,#ffe08a,#ffc53d 50%,#f5a20a);-webkit-background-clip:text;background-clip:text;font-size:38px;text-shadow:none}
+#lp .lp-wb{flex:1;display:flex;flex-direction:column;padding:22px 24px 0}
+#lp .lp-wb h3{margin:0!important}
+#lp .lp-wa{margin:22px 0 0!important;padding:18px 24px 22px!important}
+#lp .lp-wall article::before{z-index:2}
+#lp .lp-wall p,#lp .lp-wa{word-break:keep-all}
