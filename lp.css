@@ -489,3 +489,11 @@ html body #lp .lp-hero a.lp-s{color:#fff!important;border:1.5px solid rgba(255,2
 #lp .lp-live td.ltd span.now{border-color:#0e5a47;background:#0e5a47;color:#fff}
 /* 스크롤에 따라 화면이 기울었다 섰다 하는 움직임 없앰 */
 #lp .lp-up .lp-frame{animation:none!important;transform:none!important}
+/* 메뉴에 마우스: 황금 글씨 + 가운데서 펼쳐지는 황금 밑줄 (어두운 머리말·흰 머리말 모두) */
+html body #lp .lp-hd nav a{position:relative;background:transparent!important;transition:color .18s ease}
+html body #lp .lp-hd nav a::after{content:"";position:absolute;left:50%;right:50%;bottom:-8px;height:2px;border-radius:2px;background:linear-gradient(90deg,#ffd257,#f5a20a);transition:left .22s ease,right .22s ease;pointer-events:none}
+html body #lp .lp-hd nav a:hover,html body #lp .lp-hd nav a:focus-visible{color:#ffd257!important;background:transparent!important}
+html body #lp .lp-hd nav a:hover::after,html body #lp .lp-hd nav a:focus-visible::after{left:0;right:0}
+html body #lp .lp-hd.lp-on nav a:hover,html body #lp .lp-hd.lp-on nav a:focus-visible{color:#14171c!important}
+html body #lp .lp-hd .lp-r a:not(.lp-b):hover{color:#ffd257!important;background:transparent!important}
+html body #lp .lp-hd.lp-on .lp-r a:not(.lp-b):hover{color:#14171c!important}
