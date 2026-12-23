@@ -477,3 +477,7 @@ html body #lp .lp-hero a.lp-s{color:#fff!important;border:1.5px solid rgba(255,2
 /* 카드 안의 화면은 황금 테두리 빼고 얇은 선만 — 겹테두리 방지 */
 #lp .lp-card .lp-shot::after{display:none}
 #lp .lp-card .lp-shot{box-shadow:0 0 0 1px #e9e4d6,0 10px 24px rgba(20,23,28,.06)!important}
+/* 첫 화면 틀 고정: 실시간 낙찰 띠가 채워져도 폭·제목 줄바꿈 그대로 */
+#lp .lp-hero .lp-c{width:100%!important;max-width:1080px!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box}
+#lp .lp-tk{width:100%;box-sizing:border-box}
+#lp .lp-tkw{min-width:0}

@@ -19,7 +19,7 @@ bad = []
 with sync_playwright() as p:
     b = p.chromium.launch()
     for who, init in (('로그인', LOGIN), ('손님', "sessionStorage.setItem('ig_intro','1');")):
-        for vw in ((1366, 900), (390, 844)):
+        for vw in ((1920, 1000), (1366, 900), (390, 844)):
             pg = b.new_page(viewport={'width': vw[0], 'height': vw[1]})
             pg.add_init_script(init + LS)
             errs = []
