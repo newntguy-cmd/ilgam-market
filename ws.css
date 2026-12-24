@@ -458,3 +458,27 @@ html body footer .fsay{color:#14171c!important}
 html body footer .fsub,html body footer .disc,html body footer .copy,html body footer .d,html body footer .fcols span{color:#6b6f75!important}
 html body footer .src,html body footer .src b,html body footer .src span,html body footer a{color:#4a4f57!important}
 html body footer .fbrand{color:#14171c!important}
+/* 머리 영역 세련되게: 제목·숫자 카드·탭·예시 칩 (모든 메뉴 공통 틀) */
+html body .ws .wph h1{font-size:30px!important;font-weight:800!important;letter-spacing:-.04em!important;line-height:1.25!important}
+html body .ws .wph p{margin-top:8px!important;font-size:16.5px!important;color:#5b6270!important;letter-spacing:-.01em}
+html body .ws .wkpi{gap:14px;margin-top:26px}
+html body .ws .wkpi button{padding:20px 22px 18px!important;min-height:118px;border-radius:16px!important;gap:6px;border-color:#e8e4da;box-shadow:0 1px 2px rgba(20,23,28,.04)!important;transition:border-color .15s,box-shadow .15s}
+html body .ws .wkpi button:hover{border-color:#d8c48c!important;box-shadow:0 6px 18px rgba(20,23,28,.07)!important}
+html body .ws .wkpi small{font-size:14px!important;font-weight:600!important;color:#6b7280!important;letter-spacing:-.01em}
+html body .ws .wkpi b{font-size:32px!important;font-weight:800!important;letter-spacing:-.035em!important;line-height:1.15!important;color:#14171c}
+html body .ws .wkpi b i{font-size:16px!important;font-weight:600!important;color:#8a8f98!important;margin-left:3px!important}
+html body .ws .wkpi span{font-size:13.5px!important;font-weight:600!important;color:#4b5563!important;letter-spacing:-.01em}
+html body .ws .wkpi button.wid{background:linear-gradient(160deg,#fff8e6 0%,#fffdf7 55%,#fff 100%)!important}
+html body .ws .wkpi button.wid b{color:#a8660a!important}
+html body .ws .wkpi button.wid::after{top:16px!important;right:16px!important;padding:3px 9px!important;border-radius:999px!important;background:#14171c!important;color:#ffd257!important;font-size:11.5px!important;font-weight:700!important;letter-spacing:0}
+html body .ws .wtabs{margin:30px 0 18px!important;border-bottom-color:#e8e4da}
+html body .ws .wtabs button{height:52px!important;margin-right:30px!important;font-size:17.5px!important;font-weight:600!important;color:#7a7f88!important;letter-spacing:-.02em}
+html body .ws .wtabs button:hover{color:#14171c!important}
+html body .ws .wtabs button.on{color:#14171c!important;font-weight:800!important}
+html body .ws .wtabs button.on::after{height:3px!important;border-radius:3px 3px 0 0;background:linear-gradient(90deg,#ffd257,#f5a20a)!important}
+html body .ws .wtabs em{margin-left:7px!important;padding:2px 8px!important;border-radius:999px!important;background:#14171c!important;color:#ffd257!important;font-size:11.5px!important;vertical-align:3px!important}
+html body .ws .whint{margin-top:12px!important;gap:8px!important;font-size:13.5px!important;color:#8a8f98!important}
+html body .ws .whint button{height:32px!important;padding:0 13px!important;font-size:14px!important;font-weight:500;color:#3d4451!important;border-color:#e3ded2!important}
+html body .ws .whint button:hover{border-color:#e0b04a!important;color:#a8660a!important;background:#fffaf0!important}
+@media (max-width:760px){html body .ws .wph h1{font-size:26px!important}html body .ws .wkpi b{font-size:26px!important}html body .ws .wkpi button{padding:16px 16px 14px!important;min-height:108px}html body .ws .wtabs button{font-size:16px!important;margin-right:22px!important}html body .ws .wkpi button.wid::after{top:12px!important;right:12px!important}}
+@media (max-width:760px){html body .ws .wkpi button.wid::after{position:static!important;order:-1;align-self:flex-start;margin:0 0 2px}}
