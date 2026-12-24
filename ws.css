@@ -484,3 +484,18 @@ html body .ws .whint button:hover{border-color:#e0b04a!important;color:#a8660a!i
 @media (max-width:760px){html body .ws .wkpi button.wid::after{position:static!important;order:-1;align-self:flex-start;margin:0 0 2px}}
 html body:not(.ph) .pgband h1,html body:not(.ph) .mkhead h2{font-size:30px!important;font-weight:800!important;letter-spacing:-.04em!important;line-height:1.25!important}
 @media (max-width:760px){html body:not(.ph) .pgband h1,html body:not(.ph) .mkhead h2{font-size:26px!important}}
+/* 기간·지역·공종·금액·착공 한 줄: 높이 46 통일, 위아래 줄 딱 맞춤 */
+html body .ws .wcond{align-items:center!important;gap:10px!important;margin:16px 0 0!important;min-height:46px}
+html body .ws .wcond>*{margin:0!important;align-self:center!important}
+html body .ws .wseg{height:46px;box-sizing:border-box;padding:4px!important;gap:2px;border-radius:12px!important;background:#f3f1ec!important;align-items:center}
+html body .ws .wseg button{height:38px!important;padding:0 16px!important;border-radius:9px!important;font-size:15.5px!important;font-weight:600;color:#6b7280!important;letter-spacing:-.01em}
+html body .ws .wseg button:hover{color:#14171c!important}
+html body .ws .wseg button.on{background:#fff!important;color:#14171c!important;font-weight:800!important;box-shadow:0 1px 3px rgba(20,23,28,.10),0 0 0 1px rgba(20,23,28,.04)!important}
+html body .ws .wdds{gap:10px!important;align-items:center!important}
+html body .ws .dd>button{height:46px!important;padding:0 14px 0 16px!important;border:1px solid #e3ded2!important;border-radius:12px!important;font-size:15.5px!important;color:#6b7280!important;gap:7px!important;box-shadow:0 1px 2px rgba(20,23,28,.04)}
+html body .ws .dd>button b{color:#14171c;font-weight:800!important}
+html body .ws .dd>button:hover{border-color:#d8c48c!important}
+html body .ws .wcard{margin-top:18px!important}
+@media (max-width:760px){html body .ws .wseg button{padding:0 6px!important}}
+html body .ws .wcond .wdds.wdds{margin:0!important}
+html body .ws .wcond .wclr{height:46px!important}

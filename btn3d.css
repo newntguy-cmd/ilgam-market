@@ -1153,3 +1153,4 @@ html body[data-tab] #res .bar .meta{word-break:keep-all}
 #hj .nxr .nxq{flex:1;min-width:0;margin:0!important}
 #hj .nxr .nxb{flex:none;min-width:84px;height:46px;padding:0 18px;border:0;border-radius:10px;background:linear-gradient(180deg,#ffd257,#f5a20a);color:#14171c;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(245,162,10,.25)}
 #hj .nxr .nxb:hover{filter:brightness(1.04)}
+html body #res .ws .wcond #regionChips{margin:0!important}
