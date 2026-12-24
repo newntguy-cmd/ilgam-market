@@ -543,3 +543,4 @@ html.ig-in #lp .lp-hero .lp-fine{visibility:hidden}
 #lp .lp-pl .lp-rec{z-index:7!important}
 #lp .lp-pl li,#lp .lp-pl p{word-break:keep-all}
 #lp .lp-pl.lp-pro a.lp-pb,html body #lp .lp-pl a.lp-pb{background:linear-gradient(180deg,#ffd257 0%,#f5a20a 100%)!important;color:#141006!important;border:0!important;font-weight:800!important;box-shadow:0 8px 22px rgba(245,162,10,.32)!important}
+#lp .lp-hero h1{max-width:none!important;margin-left:auto!important;margin-right:auto!important}
