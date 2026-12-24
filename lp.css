@@ -544,3 +544,16 @@ html.ig-in #lp .lp-hero .lp-fine{visibility:hidden}
 #lp .lp-pl li,#lp .lp-pl p{word-break:keep-all}
 #lp .lp-pl.lp-pro a.lp-pb,html body #lp .lp-pl a.lp-pb{background:linear-gradient(180deg,#ffd257 0%,#f5a20a 100%)!important;color:#141006!important;border:0!important;font-weight:800!important;box-shadow:0 8px 22px rgba(245,162,10,.32)!important}
 #lp .lp-hero h1{max-width:none!important;margin-left:auto!important;margin-right:auto!important}
+
+/* 어려운 이유 카드: 글씨 또렷하게 */
+#lp .lp-wph::after{background:linear-gradient(180deg,rgba(11,15,23,0) 30%,rgba(11,15,23,.55) 62%,rgba(11,15,23,.94) 100%)!important}
+#lp .lp-wph .lp-wv{font-size:38px!important;font-weight:800!important;letter-spacing:-.035em!important;bottom:20px!important;filter:drop-shadow(0 2px 10px rgba(0,0,0,.45))}
+#lp .lp-wb{padding:26px 26px 0!important}
+#lp .lp-wall h3{font-size:22px!important;font-weight:800!important;letter-spacing:-.03em!important;line-height:1.35!important}
+#lp .lp-wall p{margin:12px 0 0!important;font-size:16.5px!important;line-height:1.7!important;color:#3d4451!important}
+#lp .lp-wa{margin:26px 0 0!important;padding:20px 26px 24px!important;font-size:17px!important;font-weight:700!important;line-height:1.45!important;color:#fff!important;letter-spacing:-.02em}
+#lp .lp-wa i{display:flex!important;align-items:center;gap:6px;margin:0 0 8px!important;font-style:normal;font-size:13.5px!important;font-weight:800!important;color:#ffc53d!important;letter-spacing:0}
+#lp .lp-wa i::before{content:"";width:16px;height:16px;flex:none;border-radius:50%;background:#ffc53d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.2 2.2 4.8-4.9' fill='none' stroke='%2314171c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
+@media (max-width:640px){#lp .lp-wph .lp-wv{font-size:34px!important}#lp .lp-wall h3{font-size:21px!important}}
+#lp .lp-wph .lp-wv{font-size:clamp(26px,2.45vw,40px)!important;left:22px!important;right:16px!important}
+@media (max-width:1100px){#lp .lp-wph .lp-wv{font-size:34px!important}}
