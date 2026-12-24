@@ -3,7 +3,7 @@
 매일 아침 데이터 갱신 뒤 실행합니다. 필요한 비밀값이 없으면 조용히 건너뜁니다.
 환경변수: FB_BOT_EMAIL, FB_BOT_PASSWORD (알림 발송 계정), SMTP_USER, SMTP_PASS (Gmail 앱 비밀번호)
 """
-import json, os, sys, smtplib, html, urllib.request, urllib.error
+import json, os, sys, smtplib, html, urllib.request, urllib.error, datetime
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from email.utils import formataddr
@@ -190,7 +190,6 @@ def main():
             last = (f.get("updatedAt", {}).get("timestampValue", "") or "")[:10]
             # UTC → KST 하루 차이를 고려해 하루 전으로 잡습니다.
             try:
-                import datetime
                 last = (datetime.date.fromisoformat(last) - datetime.timedelta(days=1)).isoformat()
             except Exception:
                 last = max_d
@@ -199,7 +198,13 @@ def main():
         if regs:
             rows += [r for r in by_rg_new(items, regs, last, test)]
         words = [c[4:] for c in allc if c.startswith("@품목:")]   # 내 품목 아침 알림: 내역서에 그 품목이 들어간 새 낙찰
-        master = email.lower() in pros or (f.get("tr", {}).get("integerValue") and int(f["tr"]["integerValue"]) > _now_ms())
+        # 7일 체험: 회원이 적어 보낸 체험 끝 시각(tr)은 그대로 믿지 않고, 알림 문서가 처음 만들어진 때(서버 기록)부터 8일을 넘지 못하게 막습니다
+        try:
+            ct = int(datetime.datetime.strptime(d["createTime"][:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=datetime.timezone.utc).timestamp() * 1000) if d.get("createTime") else 0
+        except Exception:
+            ct = 0
+        tr = int(f.get("tr", {}).get("integerValue") or 0)
+        master = email.lower() in pros or bool(ct and tr > _now_ms() and tr <= ct + 8 * 86400000)
         it_rows = []
         if words and ITM:
             for r in items:
