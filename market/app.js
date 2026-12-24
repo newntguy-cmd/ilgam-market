@@ -505,7 +505,7 @@ function renderWrite(){
     const contact=co.value.trim();
     if(!/^[0-9][0-9\- ]{8,}$/.test(contact)&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)){err.textContent='연락받을 휴대폰 번호나 이메일을 정확히 적어 주세요.';co.focus();return;}
     sub.disabled=true;sub.textContent='올리는 중…';
-    if(S.wtype!=='need'&&S.wtype!=='team'){let q=null;try{q=await mqCall('/mq/use',1);}catch(e){}if(q&&q.need){sub.disabled=false;sub.textContent='올리기';mqBuy();return;}}
+    if(S.wtype!=='need'&&S.wtype!=='team'){let q=null;try{q=await mqCall('/mq/use',1);}catch(e){}if(q&&q.need){sub.disabled=false;sub.textContent='올리기';mqBuy();return;}if(!q||!q.ok){sub.disabled=false;sub.textContent='올리기';toast('이용 횟수를 확인하지 못했습니다. 잠시 뒤 다시 눌러 주세요.');return;}}
     try{
       const data={type:S.wtype,title,body,contact,cat:sel.value,...(wd&&wd.value?{deadline:wd.value}:{}),...(wr?{region:wr.value}:{}),...(ws&&ws.value&&+ws.value>0&&+ws.value<100?{share:Math.round(+ws.value)}:{}),authorId:S.user.uid,authorName:S.profile.nick,status:'open',createdAt:serverTimestamp()};
       if(S.attach&&S.attach.rows.length)data.items=S.attach.rows.slice(0,300);
