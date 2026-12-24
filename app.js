@@ -1040,7 +1040,7 @@
       nxc.hidden = false; nxc.textContent = '';
       var h = el('h4', null, '내역서 주요 품목'); nxc.appendChild(h);
       nxc.appendChild(el('p', 'sub', '내역서 전체 ' + v.n + '개 품목 중 금액이 큰 ' + rows.length + '개입니다.'));
-      var q = el('input', 'nxq'); q.type = 'search'; q.placeholder = '품목 찾기 (예: 컨테이너, 비계, 사무)'; if (!guest) nxc.appendChild(q);
+      var q = el('input', 'nxq'); q.type = 'search'; q.placeholder = '품목 이름 (예: 컨테이너, 비계, 사무)'; q.setAttribute('enterkeyhint', 'search'); var qb = el('button', 'nxb', '찾기'); qb.type = 'button'; var qr = el('div', 'nxr'); qr.appendChild(q); qr.appendChild(qb); if (!guest) nxc.appendChild(qr); var qw = '';
       var tb = el('table', 'nxt'), sk = 'a', sd = -1, cols = [['품명 · 규격', 'n'], ['수량', 'q'], ['금액', 'a']];
       var fmtQ = function (x) { return (Math.round(x[3] * 100) / 100).toLocaleString('ko-KR') + (x[2] ? ' ' + x[2] : ''); };
       var fmtA = function (n) { return n ? (n >= 1e8 ? (Math.round(n / 1e7) / 10) + '억' : n >= 1e4 ? Math.round(n / 1e4).toLocaleString('ko-KR') + '만' : n.toLocaleString('ko-KR')) : '-'; };
@@ -1048,7 +1048,7 @@
         tb.textContent = ''; var hr = el('tr');
         cols.forEach(function (c) { var th = el('th', c[1] === sk ? 'on' : null, c[0] + (c[1] === sk ? (sd < 0 ? ' ▼' : ' ▲') : '')); th.addEventListener('click', function () { if (sk === c[1]) sd = -sd; else { sk = c[1]; sd = c[1] === 'n' ? 1 : -1; } draw(); }); hr.appendChild(th); });
         tb.appendChild(hr);
-        var w = (q.value || '').replace(/\s/g, '');
+        var w = qw;
         var list = rows.filter(function (x) { return !w || (x[0] + x[1]).replace(/\s/g, '').indexOf(w) > -1; });
         list.sort(function (a, b) { var A = sk === 'n' ? a[0] : sk === 'q' ? a[3] : a[4], B = sk === 'n' ? b[0] : sk === 'q' ? b[3] : b[4]; return (A < B ? -1 : A > B ? 1 : 0) * sd; });
         list.forEach(function (x, i) {
@@ -1058,7 +1058,8 @@
         });
         if (!list.length) { var er = el('tr'), et = el('td', 'na', '찾는 품목이 없습니다.'); et.colSpan = 3; er.appendChild(et); tb.appendChild(er); }
       };
-      q.addEventListener('input', draw); draw(); nxc.appendChild(tb);
+      var tw = el('div', 'nxw'); tw.appendChild(tb); var go = function () { qw = (q.value || '').replace(/\s/g, ''); draw(); tw.scrollTop = 0; }; qb.addEventListener('click', go); q.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } }); q.addEventListener('input', function () { if (!q.value && qw) go(); }); draw(); nxc.appendChild(tw);
+      requestAnimationFrame(function () { var h0 = Math.min(tw.scrollHeight, 560); if (h0 > 0) tw.style.height = h0 + 'px'; });
       if (guest && rows.length > 3) { var gb = el('button', 'more', '가입하면 7일 동안 품목 ' + rows.length + '개 전부'); gb.type = 'button'; gb.addEventListener('click', function () { d.close(); openLogin('signup'); }); nxc.appendChild(gb); }
     };
     var key = r.id || '', dg = (key.split('-')[0].replace(/\D/g, '') || '00').slice(-2);

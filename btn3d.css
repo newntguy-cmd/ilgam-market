@@ -1142,3 +1142,14 @@ html body[data-tab] #res .bar .meta{word-break:keep-all}
 #sh .lh .bk{height:36px;padding:0 14px 0 10px;margin-right:12px;border:1px solid #e6c883;border-radius:8px;background:rgba(255,210,87,.08);color:#ffe08f;font-size:15px;font-weight:700;cursor:pointer;flex:none;white-space:nowrap}
 #sh .lh .bk:hover{background:rgba(255,210,87,.18)}
 #sh .lh .bk[hidden]{display:none}
+/* 내역서 품목 찾기: 글자를 쳐도 칸 높이·열 너비가 그대로 */
+#hj .nxw{overflow-y:auto;overscroll-behavior:contain;border-bottom:1px solid #eee9dc}
+#hj .nxw .nxt{table-layout:fixed;width:100%}
+#hj .nxw .nxt th{position:sticky;top:0;z-index:1;background:#f8f7f3}
+#hj .nxw .nxt th:nth-child(2),#hj .nxw .nxt td.q{width:118px}
+#hj .nxw .nxt th:nth-child(3),#hj .nxw .nxt td.a{width:92px}
+#hj .nxw .nxt td.na{padding:28px 0!important;text-align:center;color:#6b6f72}
+#hj .nxr{display:flex;gap:8px;margin-bottom:8px}
+#hj .nxr .nxq{flex:1;min-width:0;margin:0!important}
+#hj .nxr .nxb{flex:none;min-width:84px;height:46px;padding:0 18px;border:0;border-radius:10px;background:linear-gradient(180deg,#ffd257,#f5a20a);color:#14171c;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(245,162,10,.25)}
+#hj .nxr .nxb:hover{filter:brightness(1.04)}
