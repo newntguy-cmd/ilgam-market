@@ -482,3 +482,5 @@ html body .ws .whint button{height:32px!important;padding:0 13px!important;font-
 html body .ws .whint button:hover{border-color:#e0b04a!important;color:#a8660a!important;background:#fffaf0!important}
 @media (max-width:760px){html body .ws .wph h1{font-size:26px!important}html body .ws .wkpi b{font-size:26px!important}html body .ws .wkpi button{padding:16px 16px 14px!important;min-height:108px}html body .ws .wtabs button{font-size:16px!important;margin-right:22px!important}html body .ws .wkpi button.wid::after{top:12px!important;right:12px!important}}
 @media (max-width:760px){html body .ws .wkpi button.wid::after{position:static!important;order:-1;align-self:flex-start;margin:0 0 2px}}
+html body:not(.ph) .pgband h1,html body:not(.ph) .mkhead h2{font-size:30px!important;font-weight:800!important;letter-spacing:-.04em!important;line-height:1.25!important}
+@media (max-width:760px){html body:not(.ph) .pgband h1,html body:not(.ph) .mkhead h2{font-size:26px!important}}
