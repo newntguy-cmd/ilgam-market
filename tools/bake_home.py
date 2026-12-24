@@ -57,6 +57,27 @@ def main():
     s = re.sub(r'(<span id="lpCallS">)[^<]*(</span>)', lambda m: m.group(1) + "전국 · 착공 10일 안 낙찰 현장 {:,}곳 중 가까운 순".format(CD[""]["n"]) + m.group(2), s, count=1)
     js = json.dumps(CD, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     s = re.sub(r'<script type="application/json" id="lpCallD">.*?</script>', lambda m: '<script type="application/json" id="lpCallD">' + js + '</script>', s, count=1, flags=re.S)
+    # '어려운 이유' 카드 숫자 — 매일 아침 실제 자료로
+    from collections import Counter
+    cnt = Counter(x["d"] for x in it)
+    days = sorted([d for d, n in cnt.items() if d < str(today) and n >= 300]) or sorted(cnt)
+    d0 = days[-1]
+    co7 = len({x["co"] for x in it if x.get("co") and x["d"] >= str(mx - dt.timedelta(days=6))})
+    cs7 = len([x for x in it if x.get("cs") and 0 <= dd(x) <= 7])
+    try:
+        bd = json.load(open(os.path.join(ROOT, "data", "bids.json"), encoding="utf-8"))["items"]
+        nb = len([x for x in bd if x.get("ct") == "공사" and x.get("cl", "")[:10] >= str(today)])
+    except Exception:
+        nb = 0
+    def put(i, v):
+        nonlocal s
+        s = re.sub(r'(id="%s">)[^<]*(<)' % i, lambda m: m.group(1) + v + m.group(2), s, count=1)
+    put("lpPainS", "나라장터 기록 · %d월 %d일 아침 기준" % (today.month, today.day))
+    put("lpN0", "하루 {:,}건".format(cnt[d0]))
+    put("lpN0d", "%d월 %d일 전국 관급공사 낙찰" % (int(d0[5:7]), int(d0[8:10])))
+    put("lpN1", "이번 주 {:,}곳".format(co7))
+    if nb: put("lpN2", "공고 {:,}건".format(nb))
+    put("lpN3", "착공 {:,}곳".format(cs7))
     s = re.sub(r'(<tbody id="lpLive")[^>]*>.*?(</tbody>)', lambda m: m.group(1) + ' data-d="%s">' % today + tr + m.group(2), s, count=1, flags=re.S)
     s = re.sub(r'(<span id="lpLiveN">).*?(</span>)', lambda m: m.group(1) + "착공 10일 안 낙찰 현장 {:,}곳 중 착공 가까운 순".format(len(pool)) + m.group(2), s, count=1, flags=re.S)
     # 낙찰정보 화면 위 숫자 칸 4개 (app.js paintKpi 와 같은 값) — 화면이 열릴 때 빈칸에서 숫자로 바뀌어 보이지 않게
