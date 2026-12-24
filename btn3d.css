@@ -1139,3 +1139,6 @@ html body[data-tab] #res #regionChips .frs{grid-column:1/-1!important;height:22p
 html body[data-tab] #res #regionChips .frow .chips{padding:12px!important}
 }
 html body[data-tab] #res .bar .meta{word-break:keep-all}
+#sh .lh .bk{height:36px;padding:0 14px 0 10px;margin-right:12px;border:1px solid #e6c883;border-radius:8px;background:rgba(255,210,87,.08);color:#ffe08f;font-size:15px;font-weight:700;cursor:pointer;flex:none;white-space:nowrap}
+#sh .lh .bk:hover{background:rgba(255,210,87,.18)}
+#sh .lh .bk[hidden]{display:none}

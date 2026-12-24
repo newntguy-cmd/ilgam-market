@@ -660,7 +660,7 @@
   function nf(n) { return (n || 0).toLocaleString('ko-KR'); }
   function md(x) { return x ? (+x.slice(5, 7)) + '.' + (+x.slice(8, 10)) : ''; }
   function bzOf(r) { var bz = r.b || ''; if (!bz) bz = bizOf(r.co); return bz; }
-  function openRow(r) { var bz = bzOf(r); if (bz && !gateCo(bz)) return; openSite(r, bz, function () { if (bz && gateCo(bz)) openShare({ co: r.co, biz: bz }); }); }
+  function openRow(r) { var bz = bzOf(r); if (bz && !gateCo(bz)) return; openSite(r, bz, function (bk) { if (bz && gateCo(bz)) openShare({ co: r.co, biz: bz }, null, bk); }); }
   function wsGo(t) { S.tab = t; S.shown = PAGE; S.kpi = ''; SEL = {}; if (t === 'itm') { S.mode = 'it'; loadITM(); } else if (t !== 'itm' && S.mode === 'it' && !S.qi.length) S.mode = 'q';
     if (t === 'sch') { S.sk = 'cs'; S.sd = 1; } else if (t === 'co' || t === 'wl') { S.sk = 'amt'; S.sd = -1; } else if (S.sk === 'cs' && !S.csr.length) { S.sk = 'd'; S.sd = -1; }
     goHist(t); render(); }
@@ -968,7 +968,7 @@
         if (left > 0) { var op = function () { loadCt(true).then(paintQ); }; put(vT, lockBtn('전화 보기 · 가입 선물 ' + left + '곳 남음', op)); put(vA, lockBtn('주소 보기 · 가입 선물 ' + left + '곳 남음', op)); }
         else { var gp = function () { location.href = 'pro.html'; }; put(vT, lockBtn('일감 마스터에서 확인해요', gp)); put(vA, lockBtn('일감 마스터에서 확인해요', gp)); }
       } else if (q) { put(vT, none()); put(vA, none()); }
-      else { var oc = function () { d.close(); openCo(); }; put(vT, lockBtn('업체 정보 창에서 보기', oc)); put(vA, lockBtn('업체 정보 창에서 보기', oc)); }
+      else { var oc = function () { d.close(); openCo(function () { d.showModal(); }); }; put(vT, lockBtn('업체 정보 창에서 보기', oc)); put(vA, lockBtn('업체 정보 창에서 보기', oc)); }
     };
     var loadCt = function (want) {
       if (!want && CTC[bz]) return Promise.resolve(CTC[bz]);
@@ -981,7 +981,7 @@
     if (guest) { var jn = function () { d.close(); openLogin('signup'); }; put(vT, lockBtn('가입하면 7일 동안 바로', jn)); put(vA, lockBtn('가입하면 7일 동안 바로', jn)); pCt = Promise.resolve(); }
     else if (!bz) { put(vT, none()); put(vA, none()); pCt = Promise.resolve(); }
     else { put(vT, el('b', 'sk', '000-0000-0000')); put(vA, el('b', 'sk', '주소를 불러오고 있습니다')); pCt = loadCt(false).then(paintQ); }
-    if (bz) { var mo = el('button', 'more', '이 업체 낙찰 이력 · 등록 품목 보기'); mo.type = 'button'; mo.addEventListener('click', function () { d.close(); openCo(); }); cc.appendChild(mo); }
+    if (bz) { var mo = el('button', 'more', '이 업체 낙찰 이력 보기'); mo.type = 'button'; mo.addEventListener('click', function () { d.close(); openCo(function () { d.showModal(); }); }); cc.appendChild(mo); }
     bd.appendChild(cc);
     /* 낙찰 분석: 이 현장의 사정률·1순위 투찰률·참여 업체 수 + 같은 발주처 흐름 + 전국 사정률 분포 */
     var an = el('section', 'hja'); an.appendChild(el('h4', null, '낙찰 분석')); bd.appendChild(an);
@@ -1085,14 +1085,16 @@
     var shown = false, go = function () { if (shown) return; shown = true; if (!d.open) d.show(); };
     Promise.all([pCt, pBf, pNx, pAn]).then(go, go); setTimeout(go, 1500);
   }
-  function openShare(c, src) {
+  function openShare(c, src, back) {
     var d = $('sh');
     if (!d) {
       d = document.createElement('dialog'); d.id = 'sh';
-      d.innerHTML = '<div class="lh"><h3 id="shName"></h3><button type="button" class="cp" id="shCopy">링크 복사</button><button type="button" class="x" aria-label="닫기">×</button></div><iframe id="shFrame" title="업체 페이지"></iframe>';
+      d.innerHTML = '<div class="lh"><button type="button" class="bk" id="shBack" hidden>‹ 현장 정보</button><h3 id="shName"></h3><button type="button" class="cp" id="shCopy">링크 복사</button><button type="button" class="x" aria-label="닫기">×</button></div><iframe id="shFrame" title="업체 페이지"></iframe>';
       document.body.appendChild(d);
       d.querySelector('.x').addEventListener('click', function () { d.close(); });
       d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+      $('shBack').addEventListener('click', function () { var f = d._back; d.close(); if (f) f(); });
+      $('shFrame').addEventListener('load', function () { var b = d.getAttribute('data-biz'), w = this.contentWindow; if (!b || !w) return; var q = CTC[b], ct = q && q.contacts && q.contacts[b]; try { w.postMessage({ ig: 'ctx', biz: b, mem: !isGuest(), ct: ct || null }, location.origin); } catch (x) {} });
       $('shCopy').addEventListener('click', function () {
         var b = this, u = d.getAttribute('data-url');
         try { navigator.clipboard.writeText(u).then(function () { b.textContent = '복사됨'; setTimeout(function () { b.textContent = '링크 복사'; }, 1500); }); } catch (x) { b.textContent = '복사 실패'; }
@@ -1103,6 +1105,7 @@
         else if (e.data.ig === 'pro') location.href = 'pro.html';
       });
     }
+    d._back = back || null; $('shBack').hidden = !back; d.setAttribute('data-biz', c.biz || '');
     var url = location.origin + '/c/' + c.biz + '/';
     d.setAttribute('data-url', url); $('shName').textContent = c.co || ''; $('shCopy').textContent = '링크 복사';
     $('shFrame').src = src || ('/c/' + c.biz + '/?embed=1'); $('shCopy').hidden = !!src; d.classList.toggle('doc', !!src);

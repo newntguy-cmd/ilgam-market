@@ -8,7 +8,7 @@
   }
   function txt(t) { var b = document.createElement('b'); b.textContent = t; return b; }
   function paint(want) {
-    var A = window.IGAUTH; if (want && want.type) want = false; if (busy || !A || !A.ready || !A.user) return; busy = true;
+    var A = window.IGAUTH; if (want && want.type) want = false; if (busy || !A || !A.ready || !A.user || !box.isConnected || box.style.display === 'none') return; busy = true;
     A.token().then(function (t) {
       return fetch(API + '/contacts', { method: 'POST', headers: { 'Authorization': 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify({ bizs: [biz], open: !!want, dev: (function(){try{var d=localStorage.getItem('ig_dev');if(!d||d.length<16){d=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():(Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));localStorage.setItem('ig_dev',d)}return d}catch(e){return ''}})() }) }).then(function (r) { return r.json(); });
     }).then(function (r) {
@@ -66,7 +66,7 @@
   });
   function apply() {
     var A = window.IGAUTH; if (!A) return;
-    var mem = !!A.user;
+    var mem = !!A.user || !!window.__igmem;
     cells.forEach(function (c) {
       c.n.textContent = '';
       if (mem) { c.n.textContent = c.t; return; }
@@ -77,4 +77,22 @@
     });
   }
   window.addEventListener('ig-auth', apply); apply();
+})();
+
+// 바깥 화면(현장 정보 창)이 이미 받아 둔 전화·주소와 회원 여부를 넘겨받아 같은 내용을 보여 줍니다.
+(function () {
+  if (location.search.indexOf('embed') < 0 || window.parent === window) return;
+  window.addEventListener('message', function (e) {
+    if (e.origin !== location.origin || !e.data || e.data.ig !== 'ctx') return;
+    var box = document.getElementById('ct'), ct = e.data.ct;
+    if (e.data.mem) { window.__igmem = true; try { window.dispatchEvent(new Event('ig-auth')); } catch (x) {} }
+    if (!box || !ct || box.getAttribute('data-biz') !== e.data.biz) return;
+    var parent = box.parentNode, rows = [];
+    function line(k, node) { var l = document.createElement('div'); l.className = 'l'; var s = document.createElement('span'); s.textContent = k; l.appendChild(s); l.appendChild(node); return l; }
+    if (ct.a) { var b = document.createElement('b'); b.textContent = ct.a.replace(/\s*\(\s*\)\s*/g, ' ').replace(/-0(?=\s|\(|$)/g, '').replace(/\s+/g, ' ').trim(); rows.push(line('주소', b)); }
+    if (ct.t) { var a = document.createElement('a'); a.textContent = ct.t; a.href = 'tel:' + ct.t.replace(/[^0-9+]/g, ''); rows.push(line('대표 전화', a)); }
+    if (!rows.length) return;
+    var c0 = document.getElementById('ct0'); if (c0) c0.parentNode.removeChild(c0);
+    rows.forEach(function (n) { parent.insertBefore(n, box); }); box.removeAttribute('id'); box.style.display = 'none';
+  });
 })();
