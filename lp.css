@@ -465,7 +465,8 @@ html body #lp .lp-hero a.lp-s{color:#fff!important;border:1.5px solid rgba(255,2
 #lp .lp-wall p,#lp .lp-wa{word-break:keep-all}
 #lp .lp-wph .lp-wv{font-size:34px;white-space:nowrap}
 /* ===== 황금 테두리: 모든 카드 한 줄로 통일 ===== */
-#lp .lp-wall article,#lp .lp-res,#lp .lp-shot,#lp .lp-live,#lp .lp-pl,#lp .lp-frame,#lp .lp-eshot{position:relative;border:0!important;isolation:isolate}
+#lp .lp-wall article,#lp .lp-res,#lp .lp-shot,#lp .lp-live,#lp .lp-pl,#lp .lp-frame{position:relative;border:0!important;isolation:isolate}
+#lp .lp-eshot{border:0!important;isolation:isolate}
 #lp .lp-wall article::after,#lp .lp-res::after,#lp .lp-shot::after,#lp .lp-live::after,#lp .lp-pl::after,#lp .lp-frame::after,#lp .lp-eshot::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:linear-gradient(135deg,#ffe7a3 0%,#f5a20a 22%,rgba(184,134,43,.25) 50%,#f5a20a 78%,#ffe7a3 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none;z-index:5}
 #lp .lp-wall article::before{display:none!important}
 #lp .lp-wall article,#lp .lp-res,#lp .lp-shot,#lp .lp-pl,#lp .lp-live{box-shadow:0 2px 0 rgba(245,162,10,.06),0 24px 60px rgba(20,23,28,.10),0 0 0 6px rgba(245,162,10,.04)!important}

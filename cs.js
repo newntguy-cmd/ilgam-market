@@ -253,11 +253,11 @@
   function add() {
     if (document.getElementById('igtalk')) return;
     var s = document.createElement('style');
-    s.textContent = '@keyframes igtIn{from{opacity:0}to{opacity:1}}#igtalk{animation:igtIn .35s ease-out both;position:fixed;right:22px;bottom:26px;z-index:2147480000;display:flex;align-items:center;gap:8px;padding:13px 20px 13px 16px;border-radius:999px;background:#03c75a;color:#fff;font-size:17px;font-weight:800;text-decoration:none;box-shadow:0 10px 26px rgba(0,0,0,.22)}#igtalk:hover{background:#02b351}#igtalk svg{width:22px;height:22px;fill:#fff}@media (max-width:760px){#igtalk{right:14px;bottom:calc(72px + env(safe-area-inset-bottom,0px));padding:11px 16px 11px 13px;font-size:15px}#igtalk svg{width:20px;height:20px}}@media print{#igtalk{display:none}}';
+    s.textContent = '@keyframes igtIn{from{opacity:0}to{opacity:1}}#igtalk{animation:igtIn .35s ease-out both;position:fixed;right:22px;bottom:26px;z-index:2147480000;display:flex;align-items:center;gap:8px;padding:13px 20px 13px 16px;border-radius:999px;background:#03c75a;color:#fff;font-size:17px;font-weight:800;text-decoration:none;box-shadow:0 10px 26px rgba(0,0,0,.22)}#igtalk:hover{background:#02b351}#igtalk svg{width:22px;height:22px;fill:#fff}@media (max-width:760px){#igtalk{right:14px;bottom:calc(76px + env(safe-area-inset-bottom,0px));width:52px;height:52px;padding:0;justify-content:center;gap:0}#igtalk span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}#igtalk svg{width:26px;height:26px}}@media print{#igtalk{display:none}}';
     document.head.appendChild(s);
     var a = document.createElement('a');
     a.id = 'igtalk'; a.href = 'https://talk.naver.com/profile/wctcpm9'; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', '네이버 톡톡 문의');
-    a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.6 1.6 4.9 4 6.4L5 21l4.3-2.4c.9.2 1.8.3 2.7.3 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg>톡톡 문의';
+    a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.6 1.6 4.9 4 6.4L5 21l4.3-2.4c.9.2 1.8.3 2.7.3 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg><span>톡톡 문의</span>';
     a.addEventListener('click', function (e) { var w = window.open(a.href, 'igtalk', 'width=440,height=700'); if (w) e.preventDefault(); });
     document.body.appendChild(a);
   }

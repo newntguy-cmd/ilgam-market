@@ -569,7 +569,7 @@ html #bn .bnBig u{text-decoration:none;font-size:40px;font-weight:800;color:#ffe
 html #bn .bnSub{margin:8px 0 18px!important;font-size:19px!important;font-weight:700;color:#fff!important}
 html #bn .bnL h2{margin:0 0 20px!important;font-size:30px!important;line-height:1.28}html #bn .bnL h2 em{color:#ffe08f}
 html #bn .bnL .ch{margin:0!important;gap:8px}
-html #bn .bnL .ch div{background:rgba(5,40,32,.5)!important;box-shadow:0 0 0 1px rgba(255,224,143,.45)!important}
+html #bn .bnL .ch div{background:rgba(10,12,16,.5)!important;box-shadow:0 0 0 1px rgba(255,224,143,.45)!important}
 html #bn .bnF{background:#faf7f0}
 html #bn .bnF input{accent-color:#14171c}
 html #bn .bnF .go{min-width:200px}
@@ -868,7 +868,7 @@ html h1.pgh{font-size:clamp(26px,5vw,40px)!important}
 /* v192 상단 고정 결제 안내 — 가입 전 방문자에게 모든 화면 동일 */
 html header.top .tcta{margin-left:auto;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:10px;background:radial-gradient(120% 140% at 50% -20%,#e0a21f 0,#2a2e35 36%,#14171c 70%,#14171c 100%);color:#fff;font-size:14px;font-weight:700;white-space:nowrap;text-decoration:none;box-shadow:0 2px 0 #14171c;transition:transform .12s,box-shadow .12s}
 html header.top .tcta b{color:#ffe08f;font-weight:800}
-html header.top .tcta:hover{transform:translateY(-1px);box-shadow:0 5px 14px rgba(8,47,39,.35)}
+html header.top .tcta:hover{transform:translateY(-1px);box-shadow:0 5px 14px rgba(20,23,28,.35)}
 html header.top .tcta:active{transform:translateY(1px);box-shadow:inset 0 3px 6px rgba(0,0,0,.45)}
 html header.top .tcta+.acc{margin-left:8px!important}
 @media (max-width:760px){html header.top .tcta{margin-left:auto;height:36px;padding:0 10px;gap:5px;font-size:12.5px}html header.top .tcta .n{display:none}html header.top .tcta+.acc{margin-left:6px!important}}
