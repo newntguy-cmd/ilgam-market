@@ -257,7 +257,7 @@
     document.head.appendChild(s);
     var a = document.createElement('a');
     a.id = 'igtalk'; a.href = 'https://talk.naver.com/profile/wctcpm9'; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', '네이버 톡톡 문의');
-    a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.6 1.6 4.9 4 6.4L5 21l4.3-2.4c.9.2 1.8.3 2.7.3 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg><span>톡톡 문의</span>';
+    a.innerHTML = '<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.6 1.6 4.9 4 6.4L5 21l4.3-2.4c.9.2 1.8.3 2.7.3 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg></i><span>톡톡 문의</span>';
     a.addEventListener('click', function (e) { var w = window.open(a.href, 'igtalk', 'width=440,height=700'); if (w) e.preventDefault(); });
     document.body.appendChild(a);
     // 톡톡 바로 위: AI 매니저 (첫 화면에서는 그 자리에서 열고, 다른 화면에서는 첫 화면으로 가서 엽니다)
@@ -266,9 +266,10 @@
     document.head.appendChild(st);
     var ab = document.createElement('button');
     ab.type = 'button'; ab.id = 'igaib'; ab.setAttribute('aria-label', 'AI 매니저에게 묻기');
-    ab.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z"/></svg><span>AI 매니저</span>';
+    ab.innerHTML = '<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z"/></svg></i><span>AI 매니저</span>';
     ab.addEventListener('click', function () { if (window.igAI) window.igAI.open(); else location.href = '/?ai=1'; });
     document.body.appendChild(ab);
+    var s2 = document.createElement('style'); s2.textContent = 'html body #igtalk,html body #igaib{right:22px;width:168px;height:54px;padding:0 18px 0 7px;gap:11px;justify-content:flex-start;border-radius:999px;font-family:inherit;font-size:16px;font-weight:800;letter-spacing:-.02em;transition:transform .18s ease,box-shadow .18s ease,filter .18s}html body #igtalk i,html body #igaib i{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%}html body #igtalk svg,html body #igaib svg{width:21px;height:21px}html body #igtalk{bottom:24px;background:linear-gradient(180deg,#0fd068 0%,#03b955 100%);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 2px 4px rgba(3,120,60,.18),0 12px 28px rgba(3,120,60,.28)}html body #igtalk i{background:rgba(255,255,255,.2)}html body #igaib{bottom:88px;color:#ffe08f;background:linear-gradient(180deg,#252a33 0%,#12151a 100%);border:1px solid rgba(255,210,87,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 2px 4px rgba(0,0,0,.18),0 12px 28px rgba(0,0,0,.30)}html body #igaib i{background:linear-gradient(180deg,#ffd257,#f5a20a);box-shadow:0 2px 8px rgba(245,162,10,.45)}html body #igaib svg{stroke:#14171c;stroke-width:2}html body #igtalk:hover,html body #igaib:hover{transform:translateY(-2px);filter:brightness(1.05)}html body #igtalk:active,html body #igaib:active{transform:translateY(0)}@media (max-width:760px){html body #igtalk,html body #igaib{right:14px;width:54px;height:54px;padding:0;justify-content:center;gap:0}html body #igtalk i,html body #igaib i{width:54px;height:54px;background:none;box-shadow:none}html body #igaib i svg{stroke:#ffd257}html body #igtalk{bottom:calc(76px + env(safe-area-inset-bottom,0px))}html body #igaib{bottom:calc(140px + env(safe-area-inset-bottom,0px))}html body #igtalk svg,html body #igaib svg{width:25px;height:25px}}'; document.head.appendChild(s2);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
