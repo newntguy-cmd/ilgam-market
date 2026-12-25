@@ -569,3 +569,4 @@ html.ig-in #lp .lp-hero .lp-fine{visibility:hidden}
 @media (max-width:760px){#lp .lp-today{top:12px;right:16px;height:30px;padding:0 12px;gap:9px;font-size:11.5px}#lp .lp-today b{font-size:13px}}
 #lp .lp-today{top:106px!important;right:max(16px,calc((100% - 1200px)/2 + 24px))!important}
 @media (max-width:760px){#lp .lp-today{top:86px!important;right:16px!important}}
+@media (max-width:760px){#lp .lp-today{font-size:12.5px!important}#lp .lp-today b{font-size:13.5px!important}}
