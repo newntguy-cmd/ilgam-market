@@ -1,3 +1,4 @@
+try{if(!/(?:^|; )ig_alive=1/.test(document.cookie))localStorage.removeItem('ig_me');}catch(e){}
 /* 고객센터: 모든 페이지 공통 팝업. 메뉴의 '고객센터'를 누르면 지금 화면 위에 뜹니다. */
 (function () {
   if (/[?&]embed=1/.test(location.search)) return;

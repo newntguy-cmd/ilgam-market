@@ -15,6 +15,7 @@ const firebaseConfig={
 };
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
+const IGALIVE=()=>/(?:^|; )ig_alive=1/.test(document.cookie);const IGMARK=()=>{try{document.cookie='ig_alive=1; path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');}catch(e){}};
 const db=getFirestore(app);
 
 const $=id=>document.getElementById(id);
@@ -585,13 +586,13 @@ function renderAuth(v){
         if(nick.length<2){err.textContent='닉네임을 2자 이상 적어 주세요.';go1.disabled=false;return;}
         if(!chk.checked){err.textContent='약관 동의에 체크해 주세요.';go1.disabled=false;return;}
         S.signingUp=true;
-        const cr=await createUserWithEmailAndPassword(auth,em,pw);
+        IGMARK();const cr=await createUserWithEmailAndPassword(auth,em,pw);
         try{await setDoc(doc(db,'users',cr.user.uid),{nick,createdAt:serverTimestamp()});S.profile={nick};}
         catch(e){S.profile=null;}
         S.signingUp=false;S.user=cr.user;
         updateWho();if(S.pre&&S.profile)go('write');else renderMe();toast('가입했습니다');
       }else{
-        await signInWithEmailAndPassword(auth,em,pw);
+        IGMARK();await signInWithEmailAndPassword(auth,em,pw);
         toast('로그인했습니다');
       }
     }catch(e){S.signingUp=false;err.textContent=authMsg(e);go1.disabled=false;}
@@ -678,6 +679,7 @@ async function loadBlocks(){
   try{const s=await getDocs(collection(db,'users',S.user.uid,'blocks'));s.docs.forEach(d=>S.blocks.set(d.id,(d.data()||{}).nick||''));}catch(e){}
 }
 onAuthStateChanged(auth,async u=>{
+  if(u&&!IGALIVE()){try{localStorage.removeItem('ig_me');}catch(e){}try{await signOut(auth);}catch(e){}return;}
   S.user=u;
   if(u){
     if(!S.signingUp){

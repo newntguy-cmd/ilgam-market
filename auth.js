@@ -15,6 +15,9 @@ const app=initializeApp({
 });
 const auth=getAuth(app), db=getFirestore(app);
 auth.languageCode='ko';
+// 브라우저를 껐다 켜면 로그아웃: 로그인할 때 '브라우저 열려 있는 동안만' 남는 표시를 남기고, 표시가 없으면 이어진 로그인을 끊습니다.
+const IGALIVE=()=>/(?:^|; )ig_alive=1/.test(document.cookie);const IGMARK=()=>{try{document.cookie='ig_alive=1; path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');}catch(e){}};
+
 // 2026-12-18부터 가입한 계정은 메일 인증을 마쳐야 자료가 열립니다(그 전 회원은 그대로).
 const NV_FROM=Date.UTC(2026,11,17,15,0,0);
 function needV(u){return !!u&&!u.emailVerified&&Date.parse(u.metadata&&u.metadata.creationTime||0)>=NV_FROM;}
@@ -32,8 +35,8 @@ function msg(e){
 }
 const api={
   user:null, ready:false,
-  async login(em,pw){try{await signInWithEmailAndPassword(auth,em,pw);}catch(e){throw new Error(msg(e));}},
-  async signup(em,pw){try{const c=await createUserWithEmailAndPassword(auth,em,pw);try{await sendEmailVerification(c.user,VURL);}catch(e){}}catch(e){throw new Error(msg(e));}},
+  async login(em,pw){IGMARK();try{await signInWithEmailAndPassword(auth,em,pw);}catch(e){throw new Error(msg(e));}},
+  async signup(em,pw){IGMARK();try{const c=await createUserWithEmailAndPassword(auth,em,pw);try{await sendEmailVerification(c.user,VURL);}catch(e){}}catch(e){throw new Error(msg(e));}},
   async resend(){const u=auth.currentUser;if(!u)return;try{await sendEmailVerification(u,VURL);}catch(e){throw new Error(msg(e));}},
   async recheck(){const u=auth.currentUser;if(!u)return false;await u.reload();return !needV(auth.currentUser);},
   async reset(em){try{await sendPasswordResetEmail(auth,em);}catch(e){throw new Error(msg(e));}},
@@ -57,6 +60,7 @@ const api={
 };
 window.IGAUTH=api;
 onAuthStateChanged(auth,async u=>{
+  if(u&&!IGALIVE()){try{localStorage.removeItem('ig_me');}catch(e){}try{await signOut(auth);}catch(e){}return;}
   if(needV(u)){try{await u.reload();u=auth.currentUser;}catch(e){}}
   const nv=needV(u);
   try{if(nv)localStorage.setItem('ig_nv','1');else localStorage.removeItem('ig_nv');}catch(e){}
