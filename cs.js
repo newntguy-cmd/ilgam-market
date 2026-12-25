@@ -273,3 +273,6 @@
     document.head.appendChild(s);
   } catch (e) {}
 })();
+
+// 폰 '뒤로' 버튼 처리 (전체메뉴·팝업은 닫고, 앱에서는 첫 화면으로)
+(function () { if (window.__igBack) return; var t = document.createElement('script'); t.src = '/back.js?v=4'; t.defer = true; document.head.appendChild(t); })();
