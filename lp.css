@@ -596,4 +596,7 @@ html.ig-in #lp .lp-hero .lp-fine{visibility:hidden}
 #lp .lp-ch b .lp-dot{position:relative;display:inline-block;width:10px;height:10px;margin-right:10px;border-radius:50%;background:#22c55e;vertical-align:2px;box-shadow:0 0 8px rgba(34,197,94,.7)}
 #lp .lp-ch b .lp-dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:#22c55e;animation:lpLive 1.8s ease-out infinite}
 @keyframes lpLive{0%{transform:scale(1);opacity:.75}70%{transform:scale(2.8);opacity:0}100%{transform:scale(2.8);opacity:0}}
-@media (prefers-reduced-motion:reduce){#lp .lp-ch b .lp-dot::after{animation:none}}
+
+#lp .lp-ch b .lp-dot::after{animation:lpLive 1.8s ease-out infinite!important;animation-play-state:running!important}
+#lp .lp-ch b .lp-dot{animation:lpGlow 1.8s ease-in-out infinite!important}
+@keyframes lpGlow{0%,100%{box-shadow:0 0 4px rgba(34,197,94,.5)}50%{box-shadow:0 0 12px rgba(34,197,94,.95)}}
