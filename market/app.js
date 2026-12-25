@@ -161,7 +161,7 @@ $('tme').addEventListener('click',()=>{if(!S.user)S.authMode='login';go('me');})
 
 /* ---------- 장터(목록) ---------- */
 function feedCache(){try{const j=JSON.parse(localStorage.getItem('mk_feed')||'null');if(j&&Array.isArray(j.p)&&Date.now()-j.t<6*3600e3)return j.p.map(x=>{const s=x.createdAt&&x.createdAt.seconds;x.createdAt=s?{toMillis:()=>s*1000}:null;return x;});}catch(e){}return null;}
-function saveFeed(){try{const a=S.posts.slice(0,20).map(p=>({id:p.id,type:p.type,cat:p.cat,title:p.title,region:p.region,share:p.share,deadline:p.deadline,status:p.status,authorId:p.authorId,authorName:p.authorName,pc:p.pc,thumb:p.thumb&&p.thumb.length<400?p.thumb:'',createdAt:p.createdAt&&p.createdAt.toMillis?{seconds:Math.floor(p.createdAt.toMillis()/1000)}:null,items:new Array((p.items||[]).length).fill(0)}));const s=JSON.stringify({t:Date.now(),p:a});if(s.length<120000)localStorage.setItem('mk_feed',s);}catch(e){}}
+function saveFeed(){try{const a=S.posts.slice(0,20).map(p=>({id:p.id,type:p.type,cat:p.cat,title:p.title,body:(p.body||'').slice(0,140),region:p.region,share:p.share,deadline:p.deadline,status:p.status,authorId:p.authorId,authorName:p.authorName,pc:p.pc,thumb:p.thumb&&p.thumb.length<400?p.thumb:'',createdAt:p.createdAt&&p.createdAt.toMillis?{seconds:Math.floor(p.createdAt.toMillis()/1000)}:null,items:new Array((p.items||[]).length).fill(0)}));const s=JSON.stringify({t:Date.now(),p:a});if(s.length<120000)localStorage.setItem('mk_feed',s);}catch(e){}}
 async function loadBids(){try{const r=await fetch('/market/bids.json',{cache:'no-cache'});if(r.ok){S.bids=await r.json();renderFeed();}}catch(e){}}
 async function loadFeed(){
   S.loadErr=false;

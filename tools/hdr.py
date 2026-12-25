@@ -20,6 +20,7 @@ ORDER = ['낙찰정보', '직거래장터', '관심업체', '중고매입', '건
 
 NAV = [  # (이름, 해시/주소, 아이콘, 설명, 왼쪽 메뉴에만)
  ('홈', '', '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', '일감마켓 첫 화면', True),
+ ('AI 매니저', '?ai=1', '<path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/><path d="M18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z"/>', '묻는 말에 실제 낙찰 기록으로 답해요', False),
  ('#낙찰',),
  ('낙찰정보', '#win', '<path d="M4 20h16M7 16l4-4 3 3 6-7"/>', '방금 낙찰된 현장과 업체', False),
  ('착공 일정', '#sch', '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', '착공을 앞둔 현장, 착공일 빠른 순', True),
@@ -48,8 +49,9 @@ def header(active='', base='/'):
         extra = ' data-buy="buy"' if n == '중고매입' else (' data-cs="1"' if n == '고객센터' else '')
         cls = ' class="sx"' if sx else (' class="mo"' if sx is None else '')
         cur = ' aria-current="true"' if n == active else ''
-        out.append('<a href="%s"%s%s%s title="%s"><span class="em" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">%s</svg></span>%s</a>'
-                   % (href, cls, cur, extra, ttl, ic, n))
+        if n == 'AI 매니저': extra = ' data-ai="1"'
+        out.append('<a href="%s"%s%s%s title="%s"><span class="em" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">%s</svg></span>%s%s</a>'
+                   % (href, cls, cur, extra, ttl, ic, n, '<i class="new">NEW</i>' if n == 'AI 매니저' else ''))
     acc = ('<i class="wft" aria-hidden="true"></i><a id="tcta" class="tcta" href="/pro.html#buy"><span class="n">일감 마스터</span><span class="m">마스터</span></a>'
            '<div class="acc" id="acc"><button type="button" id="tjn" class="jn">가입하기</button><button type="button" id="tme">로그인</button></div>'
            "<script>document.getElementById('acc').classList.add('ok');var _tc=document.getElementById('tcta');if(_tc)_tc.classList.add('ok');try{var m=localStorage.getItem('ig_me');if(m){var tc=document.getElementById('tcta');if(tc)tc.hidden=true;var j=document.getElementById('tjn');document.getElementById('tme').textContent='내 계정 ▾';if((JSON.parse(m)||{}).tier==='pro'){j.hidden=true}else{j.textContent='결제하기';j.className='jn pay'}}}catch(e){}</script>"
