@@ -31,7 +31,7 @@
     if (depth > 0 && a.length) { popping = true; closeOne(a[a.length - 1]); depth--; setTimeout(function () { popping = false; sync(); }, 0); }
   }, true);
   function start() {
-    try { var cb = function () { if (!popping) sync(); }; new MutationObserver(cb).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open', 'class', 'hidden', 'style'] }); new MutationObserver(cb).observe(document.body, { childList: true }); } catch (e) {}
+    try { var rq = 0, cb = function () { if (popping || rq) return; rq = requestAnimationFrame(function () { rq = 0; if (!popping) sync(); }); }; new MutationObserver(cb).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open', 'class', 'hidden', 'style'] }); new MutationObserver(cb).observe(document.body, { childList: true }); } catch (e) {}
   }
   if (document.body) start(); else addEventListener('DOMContentLoaded', start);
 })();

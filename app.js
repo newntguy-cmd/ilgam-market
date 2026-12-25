@@ -133,7 +133,8 @@
     var pre = ''; try { pre = localStorage.getItem('ig_rg') || ''; } catch (e) {}
     if (pre) Array.prototype.forEach.call(o.children, function (bt) { if (bt.textContent === pre) bt.click(); });
   }
-  function bizOf(name) { for (var i = 0; i < S.items.length; i++) if (S.items[i].co === name && S.items[i].b) return S.items[i].b; return ''; }
+  var BIZM = null, BIZN = -1, BIZA = null;
+  function bizOf(name) { if (!BIZM || BIZA !== S.items || BIZN !== S.items.length) { BIZM = {}; BIZA = S.items; BIZN = S.items.length; for (var i = 0; i < S.items.length; i++) { var r = S.items[i]; if (r.b && !BIZM[r.co]) BIZM[r.co] = r.b; } } return BIZM[name] || ''; }
   var joinShown = false;
   (function () { var j = document.getElementById('hjoin'); if (!j) return; j.addEventListener('click', function () { openLogin('signup'); }); var it = document.getElementById('intro'), ij = document.getElementById('introjoin'); if (ij) ij.addEventListener('click', function () { openLogin('signup'); }); function sync() { var m = !!(window.IGAUTH && window.IGAUTH.user); j.hidden = m; if (it) it.hidden = m; } window.addEventListener('ig-auth', sync); sync(); })();
   // 로그인 확인 전에도 지난번 로그인 상태로 먼저 그려서, 손님 화면이 잠깐 보였다 바뀌지 않게 합니다
@@ -476,7 +477,8 @@
   }
   var AMTR = [['1천만 원 미만', 0, 1e7], ['1천만~5천만', 1e7, 5e7], ['5천만~1억', 5e7, 1e8], ['1억~5억', 1e8, 5e8], ['5억~10억', 5e8, 1e9], ['10억 이상', 1e9, 1e18]];
   var CSR = [['이미 착공', -9999, 0], ['이번 주', 0, 7], ['다음 주', 7, 14], ['이번 달 안', 0, 31], ['1~3개월 뒤', 31, 92]];
-  function dday(x) { return Math.round((Date.parse(x) - Date.parse(S.maxD)) / 864e5); }
+  var DDC = {}, DDB = null;
+  function dday(x) { if (DDB !== S.maxD) { DDC = {}; DDB = S.maxD; } var v = DDC[x]; if (v === undefined) v = DDC[x] = Math.round((Date.parse(x) - Date.parse(S.maxD)) / 864e5); return v; }
   var FULLD = '';
   function fromD() { var p = S.period; return p === 'last' ? S.maxD : p === 'd3' ? ago(2) : p === 'week' ? ago(6) : p === 'm1' ? ago(29) : ''; }
   function filtered(skip) {
@@ -599,8 +601,13 @@
     w.appendChild(pop); box.appendChild(w);
   }
   var RO = ['서울', '경기', '인천', '강원', '충북', '충남', '대전', '세종', '전북', '광주·전남', '경북', '대구', '경남', '부산', '울산', '제주'];
+  var CHK = '';
   function renderChips() {
-    var box = $('regionChips'); if (!box) return; box.textContent = '';
+    var box = $('regionChips'); if (!box) return;
+    if (S.tab !== 'win' && S.tab !== 'sch' && S.tab !== 'itm' && S.tab !== 'co') return;
+    var ck = [S.items.length, S.maxD, S.tab, S.period, S.kpi, S.q, S.qi.join(','), S.regions.join(','), S.kinds.join(','), S.amts.join(','), S.csr.join(','), FOPEN].join('|');
+    if (ck === CHK && box.firstChild) return; CHK = ck;
+    box.textContent = '';
     var ok = S.items.length > 0;
     var rb = ok ? filtered('region') : [], rc = count(rb, function (r) { return r.rg || '미분류'; });
     ddBox(box, 'rg', '지역', RO.map(function (g) { return { t: g, v: g, n: rc[g], on: S.regions.indexOf(g) >= 0 }; }), function (it) { S.regions = toggle(S.regions, it.v); });

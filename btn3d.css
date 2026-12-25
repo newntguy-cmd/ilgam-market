@@ -1161,3 +1161,14 @@ html body footer .fbot{margin-top:0!important;padding-top:0!important;border-top
 html body footer .fbot .copy::after{content:" · 일감마켓은 거래 당사자가 아닙니다";}
 html body footer .wrap{padding-top:22px!important;padding-bottom:22px!important}
 html body footer .fbot{padding-right:170px!important}@media (max-width:760px){html body footer .fbot{padding-right:64px!important}}
+/* 결제 화면(일감 마스터·결제 결과·영수증)은 결제 대행사 심사 기준에 맞춰 사업자 정보를 바닥에 둠 */
+html body.pay footer .biz{display:block!important;margin-top:0}
+html body.pay footer .biz .bh{display:none}
+html body.pay footer .biz .bi{font-size:13px;color:#8a8f98}
+/* 결제 순서 4단계 */
+.buy .pstep{list-style:none;margin:16px 0 18px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.buy .pstep li{display:flex;align-items:flex-start;gap:10px;padding:14px 14px 13px;border:1px solid #ecdfb8;border-radius:12px;background:#fffaf0}
+.buy .pstep li b{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#14171c;color:#ffd257;font-size:13px;font-weight:800}
+.buy .pstep strong{display:block;font-size:15px;font-weight:800;color:#14171c;letter-spacing:-.02em}
+.buy .pstep span{display:block;margin-top:3px;font-size:13px;line-height:1.45;color:#5b6270;word-break:keep-all}
+@media (max-width:760px){.buy .pstep{grid-template-columns:1fr 1fr}}
