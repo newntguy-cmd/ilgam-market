@@ -44,13 +44,13 @@
   function kst(off) { return new Date(Date.now() + 9 * 3600e3 + (off || 0) * 86400e3).toISOString().slice(0, 10); }
   function addDay(s, n) { var d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
   function md(s) { return s ? (+s.slice(5, 7)) + '/' + (+s.slice(8, 10)) : ''; }
-  function money(n) { n = +n || 0; if (n >= 1e8) return (Math.round(n / 1e7) / 10).toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + '억'; if (n >= 1e4) return Math.round(n / 1e4).toLocaleString('ko-KR') + '만'; return n.toLocaleString('ko-KR'); }
+  function money(n) { n = +n || 0; if (n >= 1e12) return (Math.round(n / 1e11) / 10).toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + '조'; if (n >= 1e8) return (Math.round(n / 1e7) / 10).toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + '억'; if (n >= 1e4) return Math.round(n / 1e4).toLocaleString('ko-KR') + '만'; return n.toLocaleString('ko-KR'); }
   function won(num, unit) { var u = { '억': 1e8, '천만': 1e7, '백만': 1e6, '만': 1e4 }[unit] || 1; return num * u; }
 
   // ---------- 묻는 말 알아듣기 ----------
   var RG = [['서울', /서울/], ['경기', /경기/], ['인천', /인천/], ['강원', /강원/], ['충북', /충북|충청북도/], ['충남', /충남|충청남도/], ['대전', /대전/], ['세종', /세종/], ['전북', /전북|전라북도/], ['광주·전남', /광주|전남|전라남도/], ['경북', /경북|경상북도/], ['대구', /대구/], ['경남', /경남|경상남도/], ['부산', /부산/], ['울산', /울산/], ['제주', /제주/]];
   var CT = [['정보통신', /정보통신|통신공사|통신/], ['기계설비', /기계설비|설비|기계/], ['분전반', /분전반|배전반|수배전반/], ['조명', /조명|LED|가로등|보안등/], ['전기', /전기/], ['소방', /소방/], ['조경', /조경/], ['토목', /토목/], ['건축', /건축/], ['산림', /산림/]];
-  var STOP = '이번|저번|지난|요즘|최근|오늘|어제|그제|이번주|지난주|이번달|지난달|올해|주|달|월|일|간|동안|안|내|낙찰|낙찰된|낙찰받은|낙찰자|현장|공사|공사업|몇|건|개|곳|얼마|얼마나|총|합계|전체|모두|다|좀|좀만|알려|알려줘|알려주세요|보여|보여줘|보여주세요|찾아|찾아줘|정리|정리해줘|해줘|해주세요|주세요|있어|있나|있나요|있어요|있는|뭐|뭐야|어디|어디야|어디에|누구|누가|업체|회사|큰|크게|큰거|큰것|대형|많이|많은|많이받은|받은|따낸|딴|금액|금액이|비싼|작은|소규모|새로|새로운|방금|최신|목록|리스트|순|순으로|순위|top|TOP|이상|이하|미만|초과|넘는|넘게|아래|까지|부터|사이|정도|쯤|억|천만|만원|원|착공|착공일|예정|앞둔|다가오는|곧|남은|시작|발주|발주한|발주처|에서|의|은|는|이|가|을|를|에|도|만|랑|하고|와|과|로|으로|요|?|그리고|또|중|중에|가장|제일|기준|관련|대한|대해|우리|내가|저|제|지역|공종|분야|전국|전체적으로|어때|어떤|어떻게|많아|있을까|궁금|궁금해|싶어|보고|봐|볼래|해|줘|나라장터|관급|관급공사|공공|입찰';
+  var STOP = '이번|저번|지난|요즘|최근|오늘|어제|그제|이번주|지난주|이번달|지난달|올해|주|달|월|일|간|동안|안|내|낙찰|낙찰된|낙찰받은|낙찰자|현장|공사|공사업|몇|건|개|곳|얼마|얼마나|총|합계|전체|모두|다|좀|좀만|알려|알려줘|알려주세요|보여|보여줘|보여주세요|찾아|찾아줘|정리|정리해줘|해줘|해주세요|주세요|있어|있나|있나요|있어요|있는|뭐|뭐야|어디|어디야|어디에|누구|누가|업체|회사|큰|크게|큰거|큰것|대형|많이|많은|많이받은|받은|따낸|딴|금액|금액이|비싼|작은|소규모|새로|새로운|방금|최신|목록|리스트|순|순으로|순서|순서로|순서대로|차례|차례로|큰순|큰순서|금액순|최신순|날짜순|순위|top|TOP|이상|이하|미만|초과|넘는|넘게|아래|까지|부터|사이|정도|쯤|억|천만|만원|원|착공|착공일|예정|앞둔|다가오는|곧|남은|시작|발주|발주한|발주처|에서|의|은|는|이|가|을|를|에|도|만|랑|하고|와|과|로|으로|요|?|그리고|또|중|중에|가장|제일|기준|관련|대한|대해|우리|내가|저|제|지역|공종|분야|전국|전체적으로|어때|어떤|어떻게|많아|있을까|궁금|궁금해|싶어|보고|봐|볼래|해|줘|나라장터|관급|관급공사|공공|입찰';
   var STOPSET = {}; STOP.split('|').forEach(function (w) { STOPSET[w] = 1; });
   var JOSA = /(에서는|에서|으로는|으로|부터|까지|에게|한테|이랑|랑|하고|이나|나|은|는|이|가|을|를|의|에|도|만|와|과|로|요)$/;
 
@@ -87,7 +87,8 @@
     // 업체
     var nq = normCo(q);
     var cos = coIndex();
-    for (var i = 0; i < cos.length; i++) { if (cos[i][0].length >= 3 && nq.indexOf(cos[i][0]) >= 0) { P.co = cos[i][0]; P.coName = cos[i][1]; break; } }
+    var qt = q.split(/\s+/).map(normCo).filter(Boolean);
+    for (var i = 0; i < cos.length; i++) { if (cos[i][0].length >= 3 && qt.some(function (t) { return t.indexOf(cos[i][0]) >= 0; })) { P.co = cos[i][0]; P.coName = cos[i][1]; break; } }
     if (P.co) { P.coName = P.co; P.intent = P.intent === 'sch' ? 'sch' : 'co'; }
     // 의도
     if (!P.co && /(업체|회사|누가|어디가|어디서).{0,12}(많이|최다|제일|가장|top|순위)|(많이|최다|제일|가장).{0,10}(낙찰|따낸|받은|딴)\s*(업체|회사|곳)|업체\s*(순위|top|TOP)/i.test(q)) P.intent = 'topco';
@@ -99,7 +100,7 @@
     if (P.coName) rest = rest.replace(P.coName, ' ');
     var toks = rest.split(/\s+/).filter(Boolean).map(function (t) { if (STOPSET[t] || t.length < 2) return t; var u = t.replace(JOSA, ''); if (u === t || u.length < 2) return t; var hitT = ITEMS.some(function (r) { return (r.nm || '').indexOf(t) >= 0 || (r.dm || '').indexOf(t) >= 0; }); return hitT ? t : u; });
     toks.forEach(function (t) {
-      if (t.length < 2 || STOPSET[t]) return;
+      if (t.length < 2 || STOPSET[t] || STOPSET[t.replace(JOSA, '')]) return;
       if (RG.some(function (x) { return x[1].test(t) && t.replace(x[1], '').replace(/특별시|광역시|특별자치시|특별자치도|도|시/g, '').length === 0; })) return;
       if (CT.some(function (x) { return x[1].test(t) && t.replace(x[1], '').replace(/공사|공사업|업|분야/g, '').length === 0; })) return;
       if (P.co && normCo(t).length >= 3 && P.co.indexOf(normCo(t)) >= 0) return;
