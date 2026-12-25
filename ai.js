@@ -356,5 +356,6 @@
   }
   function close() { if (box) box.hidden = true; }
   window.igAI = { open: open, close: close, _answer: function (q) { return load().then(function () { return answer(q); }); } };
+  if (/[?&]ai=1/.test(location.search)) { var go = function () { try { history.replaceState(history.state, '', location.pathname + location.hash); } catch (e) {} open(); }; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else setTimeout(go, 0); }
   document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-ai]'); if (!t) return; e.preventDefault(); open(t.getAttribute('data-ai') === '1' ? '' : t.getAttribute('data-ai')); });
 })();

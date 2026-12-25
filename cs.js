@@ -260,6 +260,15 @@
     a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.6 1.6 4.9 4 6.4L5 21l4.3-2.4c.9.2 1.8.3 2.7.3 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg><span>톡톡 문의</span>';
     a.addEventListener('click', function (e) { var w = window.open(a.href, 'igtalk', 'width=440,height=700'); if (w) e.preventDefault(); });
     document.body.appendChild(a);
+    // 톡톡 바로 위: AI 매니저 (첫 화면에서는 그 자리에서 열고, 다른 화면에서는 첫 화면으로 가서 엽니다)
+    var st = document.createElement('style');
+    st.textContent = '#igaib{animation:igtIn .35s ease-out both;position:fixed;right:22px;bottom:92px;z-index:2147480000;display:flex;align-items:center;gap:8px;height:56px;box-sizing:border-box;padding:0 20px 0 16px;border:1.5px solid rgba(255,210,87,.7);border-radius:999px;background:#14171c;color:#ffd257;font-family:inherit;font-size:17px;font-weight:800;line-height:1;letter-spacing:-.01em;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.25)}#igaib:hover{background:#1f242c}#igaib svg{width:22px;height:22px;fill:none;stroke:#ffd257;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}@media (max-width:760px){#igaib{right:14px;bottom:calc(138px + env(safe-area-inset-bottom,0px));width:52px;height:52px;padding:0;justify-content:center;gap:0}#igaib span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}#igaib svg{width:26px;height:26px}}';
+    document.head.appendChild(st);
+    var ab = document.createElement('button');
+    ab.type = 'button'; ab.id = 'igaib'; ab.setAttribute('aria-label', 'AI 매니저에게 묻기');
+    ab.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z"/></svg><span>AI 매니저</span>';
+    ab.addEventListener('click', function () { if (window.igAI) window.igAI.open(); else location.href = '/?ai=1'; });
+    document.body.appendChild(ab);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
