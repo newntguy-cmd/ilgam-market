@@ -592,3 +592,8 @@ html.ig-in #lp .lp-hero .lp-fine{visibility:hidden}
 @media (max-width:1100px){#lp .lp-mail{width:48%!important}}
 @media (max-width:900px){#lp .lp-mail{width:100%!important;transform:none!important;top:auto!important}#lp .lp-mail .ms{font-size:19px}#lp .lp-mail li i{min-width:62px}}
 @media (max-width:900px){#lp .lp-end2 .lp-in{display:flex;flex-direction:column}#lp .lp-end2 .lp-c{order:1}#lp .lp-end2 .lp-mail{order:2;margin:34px 0 0!important}#lp .lp-end2 .lp-co{order:3}#lp .lp-mail li b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}#lp .lp-mail li{align-items:flex-start}#lp .lp-mail li strong{padding-top:2px}}
+/* '오늘 전화할 곳' 실시간 느낌: 초록 점이 은은하게 퍼짐 (자리 차지 고정, 다른 칸은 안 움직임) */
+#lp .lp-ch b .lp-dot{position:relative;display:inline-block;width:10px;height:10px;margin-right:10px;border-radius:50%;background:#22c55e;vertical-align:2px;box-shadow:0 0 8px rgba(34,197,94,.7)}
+#lp .lp-ch b .lp-dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:#22c55e;animation:lpLive 1.8s ease-out infinite}
+@keyframes lpLive{0%{transform:scale(1);opacity:.75}70%{transform:scale(2.8);opacity:0}100%{transform:scale(2.8);opacity:0}}
+@media (prefers-reduced-motion:reduce){#lp .lp-ch b .lp-dot::after{animation:none}}
