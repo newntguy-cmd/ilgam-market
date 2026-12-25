@@ -54,6 +54,11 @@ def main():
     li = "".join('<li class="igpv" tabindex="0" data-id="%s"><i%s>%s</i><div class="cn"><b>%s</b><span>%s · %s</span></div><strong>%s</strong><em>업체 보기</em></li>' % (
         E(r["id"]), ' class="hot"' if r["d"] <= 3 else "", "오늘 착공" if r["d"] == 0 else "D-%d" % r["d"], E(r["nm"]), E(r["rg"]), E(r["co"]), r["amt"]) for r in CD[""]["r"])
     s = re.sub(r'(<ol class="lp-cl3" id="lpCallL")[^>]*>.*?(</ol>)', lambda m: m.group(1) + ' data-d="%s" data-rg="">' % today + li + m.group(2), s, count=1, flags=re.S)
+    # 맨 아래 '아침 7:30 메일' 예시 — 오늘 아침 실제 자료 3곳
+    ml = "".join('<li><i%s>%s</i><div><b>%s</b><span>%s · %s</span></div><strong>%s</strong></li>' % (
+        ' class="hot"' if r["d"] <= 3 else "", "오늘 착공" if r["d"] == 0 else "D-%d" % r["d"], E(r["nm"]), E(r["rg"]), E(r["co"]), r["amt"]) for r in CD[""]["r"])
+    s = re.sub(r'(<ol id="lpMailL">).*?(</ol>)', lambda m: m.group(1) + ml + m.group(2), s, count=1, flags=re.S)
+    s = re.sub(r'(<div class="ms" id="lpMailS">)[^<]*(</div>)', lambda m: m.group(1) + "오늘 전화할 곳 %d곳 · %d월 %d일" % (len(CD[""]["r"]), today.month, today.day) + m.group(2), s, count=1)
     s = re.sub(r'(<span id="lpCallS">)[^<]*(</span>)', lambda m: m.group(1) + "전국 · 착공 10일 안 낙찰 현장 {:,}곳 중 가까운 순".format(CD[""]["n"]) + m.group(2), s, count=1)
     js = json.dumps(CD, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     s = re.sub(r'<script type="application/json" id="lpCallD">.*?</script>', lambda m: '<script type="application/json" id="lpCallD">' + js + '</script>', s, count=1, flags=re.S)

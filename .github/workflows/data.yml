@@ -35,6 +35,7 @@ jobs:
           get public.json /tmp/p.json
           python3 -c "import json;d=json.load(open('/tmp/p.json'));assert d.get('items') is not None"
           cp /tmp/p.json data/public.json
+          python3 tools/co_ko.py data/public.json || true
           get bids.json /tmp/b.json && python3 -c "import json;d=json.load(open('/tmp/b.json'));assert d.get('items') is not None" && cp /tmp/b.json data/bids.json || echo '입찰공고 파일 없음(건너뜀)'
           get prdct.json /tmp/pd.json && python3 -c "import json;json.load(open('/tmp/pd.json'))" && cp /tmp/pd.json data/prdct.json || echo '업체 등록 품목 없음(건너뜀)'
           mkdir -p data/nx; for n in $(seq -w 0 99); do get nx/$n.json /tmp/nx.json 2>/dev/null && python3 -c "import json;json.load(open('/tmp/nx.json'))" && cp /tmp/nx.json data/nx/$n.json || true; done; echo "내역서 품목 조각 $(ls data/nx | wc -l)개"
