@@ -337,6 +337,33 @@ async function buy(req, env) {
   return J(req, { ok: true });
 }
 
+// AI 매니저: 화면이 실제 낙찰 자료로 세어 보낸 숫자·현장만 가지고 문장을 다듬습니다(숫자를 새로 만들지 않게 지시).
+// Workers AI 바인딩(AI)이 없으면 503을 돌려주고, 화면은 정리된 답을 그대로 보여 줍니다. 하루 사용 횟수는 KV로 셉니다.
+const AI_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
+async function aiAnswer(req, env, me) {
+  if (!env.AI) return J(req, { ok: false, message: 'AI 준비 중' }, 503);
+  let b = {}; try { b = await req.json(); } catch (e) {}
+  const t = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b-\u001f]/g, ' ').slice(0, n);
+  const q = t(b.q, 300), cond = t(b.cond, 200), facts = t(b.facts, 1200), top = (Array.isArray(b.top) ? b.top : []).slice(0, 10).map((x) => t(x, 220));
+  if (!q) return J(req, { ok: false }, 400);
+  const pv = +(await env.PRO.get('pro:' + me.uid)) || 0;
+  const day = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10), key = 'ai:' + day + ':' + me.uid;
+  const used = +(await env.PRO.get(key)) || 0, cap = pv > Date.now() ? 300 : 30;
+  if (used >= cap) return J(req, { ok: false, message: 'limit' }, 429);
+  await env.PRO.put(key, String(used + 1), { expirationTtl: 172800 });
+  const sys = '너는 관급공사 낙찰 정보 사이트 일감마켓의 AI 매니저다. 낙찰 현장에 자재·장비·렌탈을 파는 영업 담당자를 돕는다. '
+    + '반드시 아래 [자료]에 있는 숫자와 현장만 써라. 자료에 없는 숫자·업체·전화번호·주소는 절대 만들지 마라. '
+    + '한국어 존댓말 해요체로 2~4문장, 짧고 구체적으로 써라. 첫 문장은 질문에 대한 직접 답. 그다음 영업에 쓸 만한 포인트(큰 현장, 착공이 가까운 현장, 몰린 지역·분야)를 한두 가지 짚어라. '
+    + '목록을 다시 나열하지 말고(목록은 화면 아래에 따로 나온다), 마크다운·이모지·따옴표 강조는 쓰지 마라. 낙찰 업체 정보를 공개한다는 식의 말은 하지 마라.';
+  const user = '[질문] ' + q + '\n[조건] ' + cond + '\n[자료]\n' + facts + '\n[상위 현장]\n' + top.join('\n');
+  try {
+    const r = await env.AI.run(AI_MODEL, { messages: [{ role: 'system', content: sys }, { role: 'user', content: user }], max_tokens: 320, temperature: 0.3 });
+    const text = String((r && (r.response || (r.result && r.result.response))) || '').replace(/[*#`]/g, '').trim();
+    if (!text) return J(req, { ok: false }, 502);
+    return J(req, { ok: true, text: text.slice(0, 900) });
+  } catch (e) { return J(req, { ok: false, message: 'ai error' }, 502); }
+}
+
 export default {
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
@@ -373,6 +400,7 @@ export default {
       return J(req, await stats(env, ids));
     }
     if (url.pathname === '/status') return J(req, { ok: true, ...(await status(env, me.uid)) });
+    if (url.pathname === '/ai' && req.method === 'POST') return aiAnswer(req, env, me);
 
     if (url.pathname === '/me' || url.pathname === '/contacts') {
       if (!env.DB) return J(req, { ok: false, message: 'DB 연결이 없습니다.' }, 500);

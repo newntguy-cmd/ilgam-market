@@ -3,6 +3,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var TABS = [
     { id: 'home', label: '홈', desc: '일감마켓 첫 화면', ready: true, sx: true },
+    { id: 'ai', label: 'AI 매니저', desc: '묻는 말에 실제 낙찰 기록으로 답해요', ai: true },
     { grp: '낙찰' },
     { id: 'win', label: '낙찰정보', desc: '방금 낙찰된 현장과 업체', ready: true },
     { id: 'sch', label: '착공 일정', desc: '착공을 앞둔 현장, 착공일 빠른 순', ready: true, sx: true },
@@ -508,6 +509,7 @@
   IC.nt = '<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/>';
   IC.sell = '<path d="M3 7h18l-2 13H5zM8 7a4 4 0 0 1 8 0"/>';
   IC.buy = '<path d="M3 12h13M12 7l5 5-5 5M21 4v16"/>';
+  IC.ai = '<path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/><path d="M18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z"/>';
   IC.news = '<path d="M5 4h11v16H5zM16 8h3v10a2 2 0 0 1-2 2M8 8h5M8 12h5M8 16h3"/>';
   function renderGnb() {
     var g = $('gnb'); g.textContent = '';
@@ -515,7 +517,8 @@
       var b, ic = IC[t.id] || '';
       if (t.grp) { g.appendChild(el('span', 'grp', t.grp)); return; }
       if (t.hidden) return;
-      if (t.cs) { b = el('button', null, t.label); b.type = 'button'; b.setAttribute('data-cs', '1'); }
+      if (t.ai) { b = el('button', null, t.label); b.type = 'button'; b.setAttribute('data-ai', '1'); b.appendChild(el('i', 'new', 'NEW')); }
+      else if (t.cs) { b = el('button', null, t.label); b.type = 'button'; b.setAttribute('data-cs', '1'); }
       else if (t.buy) { b = el('button', null, t.label); b.type = 'button'; b.setAttribute('data-buy', t.buy); }
       else if (t.href) { b = el('a', 'tablink', t.label); b.href = t.href; }
       else {
@@ -925,6 +928,7 @@
     if (!u && /^[A-Z0-9]+-\d{3}$/.test(r.id || '')) { var p = r.id.split('-'); u = 'https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=' + p[0] + '&bidPbancOrd=' + p[1]; }
     return u && /^https:\/\/([a-z0-9.-]+\.)?g2b\.go\.kr\//.test(u) ? u : '';
   }
+  window.igOpenSite = function (r) { openSite(r); };
   window.IGOpenCo = function (c) { if (gateCo(c.biz)) openShare(c); };
   /* 낙찰 현장을 누르면: 현장 요약 · 낙찰 업체(이름·전화·주소) · 입찰공고 첨부파일(내역서 먼저)을 떠 있는 창으로 */
   var BFC = {}, CTC = {}, NXC = {}, SJC = {}, SJS = null;
