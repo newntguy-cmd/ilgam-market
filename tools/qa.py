@@ -26,7 +26,7 @@ with sync_playwright() as p:
             pg.on('pageerror', lambda e: errs.append(str(e)[:120]))
             pos = {}
             for u, sel in PAGES:
-                pg.goto('http://127.0.0.1:8799' + u); pg.wait_for_timeout(3000)
+                pg.goto('http://127.0.0.1:8799' + u, referer='http://127.0.0.1:8799/'); pg.wait_for_timeout(3000)
                 cls = pg.evaluate('window.__ls')
                 if cls > 0.01: bad.append(f'{who} {vw[0]} {u} 화면 밀림 {cls:.3f}')
                 if sel:
