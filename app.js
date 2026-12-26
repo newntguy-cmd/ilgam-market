@@ -175,7 +175,7 @@
   var mode = 'login';
   var PIT0 = null; function openLogin(m, row) { if (window.IGAUTH && window.IGAUTH.user) { location.href = 'pro.html#buy'; return; } setMode(m === 'signup' ? 'signup' : 'login'); var pt = document.querySelector('#lg .pitch'); if (pt) { if (PIT0 === null) PIT0 = pt.innerHTML; if (row) { pt.innerHTML = ''; pt.appendChild(el('b', null, '이 현장은 가입하면 바로 보입니다')); pt.appendChild(el('span', null, '가입 후 7일, 내역서 품목 · 착공 D-day · 아침 7:30 메일까지')); } else pt.innerHTML = PIT0; } $('lgErr').textContent = ''; var d = $('lg'); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); $('lgEm').focus(); }
   function telOk(v) { var n = String(v || '').replace(/[^0-9]/g, ''); if (!/^010[2-9]\d{7}$/.test(n) && !/^01[16789][1-9]\d{6,7}$/.test(n)) return false; var r = n.slice(3), m = r.slice(0, r.length - 4), l = r.slice(-4); if (/^(\d)\1+$/.test(r)) return false; if (/^(\d)\1+$/.test(m) && /^(\d)\1+$/.test(l)) return false; if ('0123456789012345678'.indexOf(r) >= 0 || '9876543210987654321'.indexOf(r) >= 0) return false; if (m === l && /^(\d\d)\1$/.test(l)) return false; return true; }
-  var SMS_ON = false; // 문자 인증: Firebase 결제(Blaze) 켜지면 true
+  var SMS_ON = true; // 문자 인증: Firebase 결제(Blaze) 켜지면 true
   var SMS_TEL = '', SMS_OFF = !SMS_ON;
   function smsReset() { SMS_TEL = ''; var cd = $('lgCd'); if (cd) cd.hidden = !(SMS_ON && mode === 'signup'); var c = $('lgCode'); if (c) c.value = ''; var n = $('lgCdN'); if (n) n.textContent = ''; var re = $('lgRe'); if (re) { re.textContent = '인증번호 받기'; re.disabled = false; } }
   window.igJoinRow = function () { openLogin('signup', 1); };
