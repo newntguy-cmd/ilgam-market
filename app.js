@@ -173,7 +173,8 @@
     clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('on'); }, 6000);
   }
   var mode = 'login';
-  function openLogin(m) { if (window.IGAUTH && window.IGAUTH.user) { location.href = 'pro.html#buy'; return; } setMode(m === 'signup' ? 'signup' : 'login'); $('lgErr').textContent = ''; var d = $('lg'); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); $('lgEm').focus(); }
+  var PIT0 = null; function openLogin(m, row) { if (window.IGAUTH && window.IGAUTH.user) { location.href = 'pro.html#buy'; return; } setMode(m === 'signup' ? 'signup' : 'login'); var pt = document.querySelector('#lg .pitch'); if (pt) { if (PIT0 === null) PIT0 = pt.innerHTML; if (row) { pt.innerHTML = ''; pt.appendChild(el('b', null, '이 현장은 가입하면 바로 보입니다')); pt.appendChild(el('span', null, '가입 후 7일, 내역서 품목 · 착공 D-day · 아침 7:30 메일까지')); } else pt.innerHTML = PIT0; } $('lgErr').textContent = ''; var d = $('lg'); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); $('lgEm').focus(); }
+  window.igJoinRow = function () { openLogin('signup', 1); };
   function setMode(m) {
     mode = m;
     $('lgTitle').textContent = m === 'login' ? '로그인' : '가입하기';

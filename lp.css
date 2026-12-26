@@ -603,12 +603,10 @@ html.ig-in #lp .lp-hero .lp-fine{visibility:hidden}
 /* '곧 착공하는 현장' 상자: 황금 일색을 덜고 에메랄드 녹색으로 */
 #lp .lp-call{border:1px solid rgba(52,211,153,.42)!important;background:radial-gradient(640px 220px at 0 0,rgba(16,185,129,.18),transparent 70%),radial-gradient(520px 200px at 100% 100%,rgba(16,185,129,.08),transparent 70%),rgba(8,16,14,.7)!important;box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 1px 0 rgba(110,231,183,.16)!important}
 #lp .lp-call .lp-ch{border-bottom-color:rgba(52,211,153,.16)!important}
-#lp .lp-rs span{color:#6ee7b7!important}
 #lp .lp-rs select{border-color:rgba(52,211,153,.55)!important;background:#0d1714 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236ee7b7' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 14px center/16px no-repeat!important}
 #lp .lp-rs select:focus-visible{outline-color:#34d399!important}
 #lp .lp-cl3 li+li{border-top-color:rgba(52,211,153,.10)!important}
 #lp .lp-cl3 li:hover,#lp .lp-cl3 li:focus-visible{background:rgba(52,211,153,.08)!important}
-#lp .lp-cl3 i{background:rgba(52,211,153,.12)!important;color:#a7f3d0!important}
-#lp .lp-cl3 i.hot{background:linear-gradient(180deg,#34d399,#059669)!important;color:#03140d!important;box-shadow:0 4px 14px rgba(16,185,129,.35)}
-#lp .lp-cl3 strong{color:#6ee7b7!important}
+#lp .lp-cl3 i{background:rgba(255,210,87,.12)!important;color:#ffd257!important}
 #lp .lp-cl3 li:hover em{border-color:#6ee7b7!important;color:#6ee7b7!important}
+#lp .lp-cl3 i.hot{background:linear-gradient(180deg,#ffd257,#f5a20a)!important;color:#141006!important;box-shadow:0 4px 14px rgba(245,162,10,.30)}

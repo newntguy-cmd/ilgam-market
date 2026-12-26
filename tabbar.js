@@ -13,7 +13,7 @@ try{var igDn=null;document.addEventListener('mousedown',function(e){igDn=[e.clie
   var st = document.createElement('style');
   st.textContent =
     'html.iggate main table tbody tr:not(.igpv):not(.igcard){filter:blur(6px);-webkit-user-select:none;user-select:none;cursor:pointer}' +
-    'html.iggate main table tbody tr:not(.igpv):not(.igcard) *{pointer-events:none}' +
+    'html.iggate main table tbody tr:not(.igpv):not(.igcard) *{cursor:pointer}' +
     '.igcard{display:none}html.iggate tr.igcard{display:table-row}tr.igcard td{padding:18px 0!important;border:0!important;background:none!important}' +
     'tr.igcard .iggt{display:block!important;position:static!important;height:auto!important}tr.igcard .iggt b{color:#fff!important}tr.igcard td{display:table-cell!important;height:auto!important;position:static!important}tr.igcard .iggt>button{position:static;transform:none;margin:0 auto;display:block}' +
     'html.iggate #board .row,html.iggate #board .crow{filter:blur(6px);-webkit-user-select:none;user-select:none;cursor:pointer}' +
@@ -46,7 +46,7 @@ try{var igDn=null;document.addEventListener('mousedown',function(e){igDn=[e.clie
   document.addEventListener('click', function (e) {
     if (!H.classList.contains('iggate')) return;
     var t = e.target && e.target.closest && e.target.closest('main table tbody tr:not(.igpv), .iggt, #board .row:not(.pv), #board .crow');
-    if (t) { e.preventDefault(); e.stopPropagation(); join(); }
+    if (t) { e.preventDefault(); e.stopPropagation(); if (window.igJoinRow && !(window.IGAUTH && window.IGAUTH.user)) window.igJoinRow(); else join(); }
   }, true);
   function wrap() {
     if (HOME || !H.classList.contains('iggate')) return;
@@ -57,7 +57,7 @@ try{var igDn=null;document.addEventListener('mousedown',function(e){igDn=[e.clie
       for (var j = 0; j < n; j++) { if (j < 10) rs[j].classList.add('igpv'); cols = Math.max(cols, rs[j].children.length); }
       var ref = rs[Math.min(10, n)] || null, body = (rs[0] && rs[0].parentNode) || tb.querySelector('tbody') || tb;
       var tr = document.createElement('tr'); tr.className = 'igcard'; var td = document.createElement('td'); td.colSpan = cols;
-      td.innerHTML = '<div class="iggt"><button type="button"><b></b><span>가입하면 7일, 연락처·내역서까지 일감 마스터 그대로</span><i>가입하기</i></button></div>';
+      td.innerHTML = '<div class="iggt"><button type="button"><b></b><span>가입 후 7일, 내역서 품목 · 착공 D-day · 아침 7:30 메일까지</span><i>가입하기</i></button></div>';
       td.querySelector('b').textContent = n > 10 ? '남은 ' + (n - 10).toLocaleString('ko-KR') + '건, 한눈에' : '연락처 · 내역서까지 한눈에';
       tr.appendChild(td); body.insertBefore(tr, ref);
     }
