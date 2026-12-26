@@ -694,7 +694,7 @@
   function cbx(on, fn) { var c = el('input', 'cb'); c.type = 'checkbox'; c.checked = !!on; c.addEventListener('click', function (e) { e.stopPropagation(); fn(c.checked); }); return c; }
   function gateRow(cols, n) {
     var tr = el('tr', 'igcard gate'), td = el('td'); td.colSpan = cols;
-    var w = el('div', 'gw'); w.appendChild(el('b', null, '남은 현장 ' + nf(n) + '곳, 한눈에')); w.appendChild(el('span', null, '가입하면 7일, 대표 전화 · 주소와 내역서 품목까지 일감 마스터 그대로'));
+    var w = el('div', 'gw'); w.appendChild(el('b', null, '남은 현장 ' + nf(n) + '곳, 한눈에')); w.appendChild(el('span', null, '가입하면 7일, 내역서 품목 · 착공 D-day · 아침 7:30 메일까지'));
     var b = el('button', 'wbtn pri', '가입하기'); b.type = 'button'; b.addEventListener('click', function () { openLogin('signup'); }); w.appendChild(b);
     td.appendChild(w); tr.appendChild(td); return tr;
   }
