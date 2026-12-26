@@ -40,7 +40,7 @@ try{var igDn=null;document.addEventListener('mousedown',function(e){igDn=[e.clie
     if (window.parent !== window) { try { parent.postMessage({ ig: 'join' }, location.origin); return; } catch (e) {} }
     if (nv()) { var A = window.IGAUTH; A.recheck().then(function (ok) { if (ok) { location.reload(); return; } A.resend().then(function () { alertNv('인증 메일을 다시 보냈습니다. 메일함(스팸함 포함)에서 링크를 눌러 주세요.'); }, function (e) { alertNv(e.message); }); }); return; }
     if (window.IGAUTH && window.IGAUTH.user) { H.classList.remove('iggate'); return; }
-    var hj = HOME && document.getElementById('hjoin'); if (hj && hj.offsetParent) { hj.click(); return; }
+    if (window.igSignup) { window.igSignup(); return; }
     location.href = '/?join=1';
   }
   document.addEventListener('click', function (e) {

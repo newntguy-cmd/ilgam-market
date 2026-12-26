@@ -175,6 +175,7 @@
   var mode = 'login';
   var PIT0 = null; function openLogin(m, row) { if (window.IGAUTH && window.IGAUTH.user) { location.href = 'pro.html#buy'; return; } setMode(m === 'signup' ? 'signup' : 'login'); var pt = document.querySelector('#lg .pitch'); if (pt) { if (PIT0 === null) PIT0 = pt.innerHTML; if (row) { pt.innerHTML = ''; pt.appendChild(el('b', null, '이 현장은 가입하면 바로 보입니다')); pt.appendChild(el('span', null, '가입 후 7일, 내역서 품목 · 착공 D-day · 아침 7:30 메일까지')); } else pt.innerHTML = PIT0; } $('lgErr').textContent = ''; var d = $('lg'); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); $('lgEm').focus(); }
   window.igJoinRow = function () { openLogin('signup', 1); };
+  window.igSignup = function () { openLogin('signup'); };
   function setMode(m) {
     mode = m;
     $('lgTitle').textContent = m === 'login' ? '로그인' : '가입하기';
@@ -1483,6 +1484,7 @@
   // 앱(안드로이드)에서는 파일이 기기 안에 들어 있으므로 데이터만 홈페이지에서 받아 옵니다.
   var DATA_URL = (location.hostname === 'localhost' || location.protocol === 'capacitor:') ? 'https://ilgammarket.co.kr/data/public.json' : 'data/public.json';
   renderGnb(); $('gnb').setAttribute('data-ok', '1');
+  if (!joinShown && /[?&]join=1/.test(location.search)) { var hasMe = false; try { hasMe = !!localStorage.getItem('ig_me'); } catch (e) {} if (!hasMe) { joinShown = true; openLogin('signup'); } }
   if (HT === 'join' || HT === 'login') { try { history.replaceState(null, '', location.pathname); } catch (e) {} openLogin(HT === 'join' ? 'signup' : 'login'); }
   var RECENT_URL = DATA_URL.replace('public.json', 'recent.json'), fullP = null, pendingRender = false;
   function loadFull() {

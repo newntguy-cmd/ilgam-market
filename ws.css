@@ -499,3 +499,6 @@ html body .ws .wcard{margin-top:18px!important}
 @media (max-width:760px){html body .ws .wseg button{padding:0 6px!important}}
 html body .ws .wcond .wdds.wdds{margin:0!important}
 html body .ws .wcond .wclr{height:46px!important}
+
+/* 가입창: 폰에서 끝까지 내려가게 */
+#lg[open]{display:flex!important;flex-direction:column}#lg>.lh{flex:none}#lg>form{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
