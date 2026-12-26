@@ -510,3 +510,6 @@ html body .ws .wcond .wclr{height:46px!important}
 #lg .cd button,#lg .cd button:active,#lg .cd button:hover{transform:none!important;box-shadow:none!important}#lg .cd button{width:100%;height:48px;padding:0 16px;border-radius:10px;border:1px solid var(--w-line);background:#fff;font:inherit;font-size:15px;font-weight:700;color:var(--w-ink);cursor:pointer;white-space:nowrap}
 #lg .cd button:disabled{opacity:.45;cursor:default}
 .grecaptcha-badge{visibility:hidden!important}
+
+/* 메뉴 NEW 표시: 어느 페이지에서나 같은 모양 */
+.gnb i.new{display:inline-block;margin-left:8px;padding:1px 6px;border-radius:3px;background:#c9a45c;color:#2d3134;font-size:11px;font-weight:700;font-style:normal;line-height:1.5;vertical-align:2px;letter-spacing:.02em}
