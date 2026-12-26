@@ -175,6 +175,9 @@
   var mode = 'login';
   var PIT0 = null; function openLogin(m, row) { if (window.IGAUTH && window.IGAUTH.user) { location.href = 'pro.html#buy'; return; } setMode(m === 'signup' ? 'signup' : 'login'); var pt = document.querySelector('#lg .pitch'); if (pt) { if (PIT0 === null) PIT0 = pt.innerHTML; if (row) { pt.innerHTML = ''; pt.appendChild(el('b', null, '이 현장은 가입하면 바로 보입니다')); pt.appendChild(el('span', null, '가입 후 7일, 내역서 품목 · 착공 D-day · 아침 7:30 메일까지')); } else pt.innerHTML = PIT0; } $('lgErr').textContent = ''; var d = $('lg'); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); $('lgEm').focus(); }
   function telOk(v) { var n = String(v || '').replace(/[^0-9]/g, ''); if (!/^010[2-9]\d{7}$/.test(n) && !/^01[16789][1-9]\d{6,7}$/.test(n)) return false; var r = n.slice(3), m = r.slice(0, r.length - 4), l = r.slice(-4); if (/^(\d)\1+$/.test(r)) return false; if (/^(\d)\1+$/.test(m) && /^(\d)\1+$/.test(l)) return false; if ('0123456789012345678'.indexOf(r) >= 0 || '9876543210987654321'.indexOf(r) >= 0) return false; if (m === l && /^(\d\d)\1$/.test(l)) return false; return true; }
+  var SN2 = '남궁 황보 제갈 선우 독고 사공 서문 동방 어금 망절 무본'.split(' '), SN1 = '김이박최정강조윤장임한오서신권황안송전홍유고문양손배백허남심노하곽성차주우구민류나진지엄채원천방공현함변염여추도소석선설마길연위표명기반왕금옥육인맹제모탁국어은편용예경봉사부가복태목형피두감음빈동온호범좌팽승간상갈시화견당묵백봉'.split('');
+  var NM_BAD = /^(홍길동|김철수|이영희|아무개|테스트|관리자|운영자|회원|고객|이름|사장|대표|실장|과장|부장|대리|팀장|담당자|직원|사용자|일감마켓|일감|익명|비공개|무명|성명|본인|나|저|모름|없음)$/;
+  function nameOk(v) { var s = String(v || '').replace(/\s+/g, ''); if (/^[A-Za-z][A-Za-z .'-]{1,29}$/.test(String(v || '').trim())) return !/^(test|admin|user|name|abc|asdf|qwer)/i.test(s); if (!/^[가-힣]{2,5}$/.test(s)) return false; if (NM_BAD.test(s) || /님$/.test(s)) return false; if (/^(.)\1+$/.test(s) || /(.)\1\1/.test(s)) return false; if (/[ㄱ-ㅎㅏ-ㅣ]/.test(s)) return false; if (/^[가나다라마바사아자차카타파하]{3,}$/.test(s) && '가나다라마바사아자차카타파하'.indexOf(s) >= 0) return false; return SN2.indexOf(s.slice(0, 2)) >= 0 || SN1.indexOf(s[0]) >= 0; }
   var SMS_ON = true; // 문자 인증: Firebase 결제(Blaze) 켜지면 true
   var SMS_TEL = '', SMS_OFF = !SMS_ON;
   function smsReset() { SMS_TEL = ''; var cd = $('lgCd'); if (cd) cd.hidden = !(SMS_ON && mode === 'signup'); var c = $('lgCode'); if (c) c.value = ''; var n = $('lgCdN'); if (n) n.textContent = ''; var re = $('lgRe'); if (re) { re.textContent = '인증번호 받기'; re.disabled = false; } }
@@ -203,6 +206,7 @@
     var btn = $('lgGo'); btn.disabled = true; $('lgErr').textContent = '';
     var _ws = document.querySelector('#lg .wsc button[aria-pressed="true"]'), _m = mode, _pf = mode === 'signup' && $('lgNm') ? { name: $('lgNm').value, phone: $('lgTel').value, mkt: !!($('agM') && $('agM').checked), how: _ws ? _ws.getAttribute('data-w') : '' } : null;
     if (_pf && !_pf.name.trim()) { $('lgErr').textContent = '이름을 적어 주세요.'; btn.disabled = false; return; }
+    if (_pf && !nameOk(_pf.name)) { $('lgErr').textContent = '실명을 적어 주세요.'; btn.disabled = false; return; }
     if (_pf && !telOk(_pf.phone)) { $('lgErr').textContent = '휴대폰 번호를 확인해 주세요.'; btn.disabled = false; return; }
     if (_pf && document.querySelector('#lg .wsc') && !_pf.how) { $('lgErr').textContent = '어디서 알고 오셨는지 하나만 골라 주세요.'; btn.disabled = false; return; }
     if (_pf && !($('agT').checked && $('agP').checked)) { $('lgErr').textContent = '필수 약관에 동의해 주세요.'; btn.disabled = false; return; }
