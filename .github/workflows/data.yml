@@ -79,6 +79,12 @@ jobs:
         run: python3 tools/make_recent.py
       - name: 첫 화면 품목 찾기 자료
         run: python3 tools/make_items.py || echo '품목 찾기 자료 건너뜀'
+      - name: 내역서 품목 원본 잠그기 (회원만 서버에서 받음)
+        env:
+          ADMIN_SECRET: ${{ secrets.ADMIN_SECRET }}
+        run: |
+          python3 -c "import cryptography" 2>/dev/null || python3 -m pip install -q --user --break-system-packages cryptography || python3 -m pip install -q --user cryptography
+          python3 tools/seal_data.py
       - name: 네이버 제출용 RSS(최근 낙찰 100건) 만들기
         run: python3 tools/gen_rss.py
         continue-on-error: true
@@ -117,7 +123,7 @@ jobs:
         run: |
           git config user.name "data-bot"
           git config user.email "data-bot@users.noreply.github.com"
-          git add -A data/bf data/nx data/sj data/sjstat.json data/public.json data/bids.json data/recent.json data/itm.json data/itm_demo.json data/itx.json data/about.json data/pv.json data/news.json data/newsb data/today.json news index.html c a o b sitemap.xml 'sitemap-*.xml' robots.txt rss.xml pro.html for
+          git add -A data/bf data/nx data/itm.json data/enc data/nxg data/itm_g.json data/sj data/sjstat.json data/public.json data/bids.json data/recent.json data/itm_demo.json data/itx.json data/about.json data/pv.json data/news.json data/newsb data/today.json news index.html c a o b sitemap.xml 'sitemap-*.xml' robots.txt rss.xml pro.html for
           git diff --cached --quiet || git commit -m "update data"
           git checkout -- . 2>/dev/null || true
           git pull --rebase -X theirs origin main
