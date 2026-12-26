@@ -174,6 +174,7 @@
   }
   var mode = 'login';
   var PIT0 = null; function openLogin(m, row) { if (window.IGAUTH && window.IGAUTH.user) { location.href = 'pro.html#buy'; return; } setMode(m === 'signup' ? 'signup' : 'login'); var pt = document.querySelector('#lg .pitch'); if (pt) { if (PIT0 === null) PIT0 = pt.innerHTML; if (row) { pt.innerHTML = ''; pt.appendChild(el('b', null, '이 현장은 가입하면 바로 보입니다')); pt.appendChild(el('span', null, '가입 후 7일, 내역서 품목 · 착공 D-day · 아침 7:30 메일까지')); } else pt.innerHTML = PIT0; } $('lgErr').textContent = ''; var d = $('lg'); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); $('lgEm').focus(); }
+  function telOk(v) { var n = String(v || '').replace(/[^0-9]/g, ''); if (!/^010[2-9]\d{7}$/.test(n) && !/^01[16789][1-9]\d{6,7}$/.test(n)) return false; var r = n.slice(3), m = r.slice(0, r.length - 4), l = r.slice(-4); if (/^(\d)\1+$/.test(r)) return false; if (/^(\d)\1+$/.test(m) && /^(\d)\1+$/.test(l)) return false; if ('0123456789012345678'.indexOf(r) >= 0 || '9876543210987654321'.indexOf(r) >= 0) return false; if (m === l && /^(\d\d)\1$/.test(l)) return false; return true; }
   window.igJoinRow = function () { openLogin('signup', 1); };
   window.igSignup = function () { openLogin('signup'); };
   function setMode(m) {
@@ -198,7 +199,7 @@
     var btn = $('lgGo'); btn.disabled = true; $('lgErr').textContent = '';
     var _ws = document.querySelector('#lg .wsc button[aria-pressed="true"]'), _m = mode, _pf = mode === 'signup' && $('lgNm') ? { name: $('lgNm').value, phone: $('lgTel').value, mkt: !!($('agM') && $('agM').checked), how: _ws ? _ws.getAttribute('data-w') : '' } : null;
     if (_pf && !_pf.name.trim()) { $('lgErr').textContent = '이름을 적어 주세요.'; btn.disabled = false; return; }
-    if (_pf && !/^01[016789]\d{7,8}$/.test(_pf.phone.replace(/[^0-9]/g, ''))) { $('lgErr').textContent = '휴대폰 번호를 확인해 주세요.'; btn.disabled = false; return; }
+    if (_pf && !telOk(_pf.phone)) { $('lgErr').textContent = '휴대폰 번호를 확인해 주세요.'; btn.disabled = false; return; }
     if (_pf && document.querySelector('#lg .wsc') && !_pf.how) { $('lgErr').textContent = '어디서 알고 오셨는지 하나만 골라 주세요.'; btn.disabled = false; return; }
     if (_pf && !($('agT').checked && $('agP').checked)) { $('lgErr').textContent = '필수 약관에 동의해 주세요.'; btn.disabled = false; return; }
     A[mode === 'login' ? 'login' : 'signup']($('lgEm').value.trim(), $('lgPw').value).then(function () {
@@ -247,7 +248,7 @@
       e.preventDefault(); var A = window.IGAUTH; if (!A || !A.profile) return;
       var pf = { name: $('pfNm').value.trim(), phone: $('pfTel').value.trim(), mkt: !!($('pfM') && $('pfM').checked) };
       if (!pf.name) { $('pfErr').textContent = '이름을 적어 주세요.'; return; }
-      if (!/^01[016789]\d{7,8}$/.test(pf.phone.replace(/[^0-9]/g, ''))) { $('pfErr').textContent = '휴대폰 번호를 확인해 주세요.'; return; }
+      if (!telOk(pf.phone)) { $('pfErr').textContent = '휴대폰 번호를 확인해 주세요.'; return; }
       sendJoin(pf, A.user && A.user.email); try { sessionStorage.setItem('ig_pf', '1'); localStorage.setItem('ig_pf', '1'); } catch (e) {}
       A.profile(pf).catch(function () {}); srv('/profile', pf).catch(function () {}); $('pf').close();
     });
