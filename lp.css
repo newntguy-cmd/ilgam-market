@@ -610,3 +610,5 @@ html.ig-in #lp .lp-hero .lp-fine{visibility:hidden}
 #lp .lp-cl3 i{background:rgba(255,210,87,.12)!important;color:#ffd257!important}
 #lp .lp-cl3 li:hover em{border-color:#6ee7b7!important;color:#6ee7b7!important}
 #lp .lp-cl3 i.hot{background:linear-gradient(180deg,#ffd257,#f5a20a)!important;color:#141006!important;box-shadow:0 4px 14px rgba(245,162,10,.30)}
+@media (max-width:600px){#lp .lp-end .lp-s1{font-size:min(21px,5.2vw);line-height:1.5;white-space:nowrap}}
+@media (max-width:600px){#lp #lpCallS{font-size:min(14px,3.7vw);white-space:nowrap}}
