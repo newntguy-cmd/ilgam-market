@@ -1,6 +1,6 @@
 // 일감마켓 로그인·관심 업체 동기화 (장터와 같은 계정을 씁니다)
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,sendPasswordResetEmail,sendEmailVerification}
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,sendPasswordResetEmail,sendEmailVerification,RecaptchaVerifier,signInWithPhoneNumber,linkWithCredential,EmailAuthProvider}
   from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import {getFirestore,doc,getDoc,setDoc,serverTimestamp}
   from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
@@ -20,7 +20,7 @@ const IGALIVE=()=>/(?:^|; )ig_alive=1/.test(document.cookie);const IGMARK=()=>{t
 
 // 2026-12-18부터 가입한 계정은 메일 인증을 마쳐야 자료가 열립니다(그 전 회원은 그대로).
 const NV_FROM=Date.UTC(2026,11,17,15,0,0);
-function needV(u){return !!u&&!u.emailVerified&&Date.parse(u.metadata&&u.metadata.creationTime||0)>=NV_FROM;}
+function needV(u){return !!u&&!u.emailVerified&&!u.phoneNumber&&Date.parse(u.metadata&&u.metadata.creationTime||0)>=NV_FROM;}
 const VURL={url:'https://ilgammarket.co.kr/?verified=1'};
 
 function msg(e){
@@ -30,6 +30,12 @@ function msg(e){
   if(c.includes('weak-password'))return '비밀번호는 6자 이상으로 해 주세요.';
   if(c.includes('invalid-credential')||c.includes('wrong-password')||c.includes('user-not-found'))return '이메일 또는 비밀번호가 맞지 않습니다.';
   if(c.includes('too-many-requests'))return '시도가 너무 많습니다. 잠시 뒤 다시 해 주세요.';
+  if(c.includes('invalid-verification-code'))return '인증번호가 맞지 않습니다. 다시 확인해 주세요.';
+  if(c.includes('code-expired'))return '인증번호 시간이 지났습니다. 다시 받아 주세요.';
+  if(c.includes('invalid-phone-number'))return '휴대폰 번호를 확인해 주세요.';
+  if(c.includes('quota-exceeded'))return '오늘 문자 발송이 많습니다. 잠시 뒤 다시 해 주세요.';
+  if(c.includes('credential-already-in-use')||c.includes('provider-already-linked'))return '이미 가입된 휴대폰 번호입니다. 로그인해 주세요.';
+  if(c.includes('captcha'))return '확인 절차가 끝나지 않았습니다. 다시 눌러 주세요.';
   if(c.includes('network'))return '인터넷 연결을 확인해 주세요.';
   return '처리하지 못했습니다. 잠시 뒤 다시 시도해 주세요.';
 }
@@ -37,6 +43,31 @@ const api={
   user:null, ready:false,
   async login(em,pw){IGMARK();try{await signInWithEmailAndPassword(auth,em,pw);}catch(e){throw new Error(msg(e));}},
   async signup(em,pw){IGMARK();try{const c=await createUserWithEmailAndPassword(auth,em,pw);try{await sendEmailVerification(c.user,VURL);}catch(e){}}catch(e){throw new Error(msg(e));}},
+  // 휴대폰 문자 인증: 번호로 인증번호를 보내고, 맞으면 그 번호 계정에 이메일·비밀번호를 붙여 하나의 계정으로 가입합니다.
+  _conf:null,_cap:null,
+  async sendCode(tel){
+    const n=String(tel||'').replace(/[^0-9]/g,'');const e164='+82'+n.replace(/^0/,'');
+    try{
+      if(this._cap){try{this._cap.clear();}catch(x){}const el=document.getElementById('lgCap');if(el)el.innerHTML='';}
+      this._cap=new RecaptchaVerifier(auth,'lgCap',{size:'invisible'});
+      this._conf=await signInWithPhoneNumber(auth,e164,this._cap);
+    }catch(e){try{this._cap&&this._cap.clear();}catch(x){}this._cap=null;const el=document.getElementById('lgCap');if(el)el.innerHTML='';const c=(e&&e.code)||'';const er=new Error(msg(e));if(/operation-not-allowed|billing|admin-restricted|unauthorized-domain/.test(c))er.off=true;throw er;}
+  },
+  async signupPhone(em,pw,code){
+    if(!this._conf)throw new Error('인증번호를 먼저 받아 주세요.');
+    IGMARK();
+    let u;
+    try{u=(await this._conf.confirm(String(code||'').replace(/[^0-9]/g,''))).user;}catch(e){throw new Error(msg(e));}
+    if(u.providerData.some(p=>p.providerId==='password')){await signOut(auth);throw new Error('이미 가입된 휴대폰 번호입니다. 로그인해 주세요.');}
+    try{await linkWithCredential(u,EmailAuthProvider.credential(em,pw));}
+    catch(e){try{await u.delete();}catch(x){try{await signOut(auth);}catch(y){}}throw new Error(msg(e));}
+    this._conf=null;
+    try{await u.reload();}catch(e){}
+    const cu=auth.currentUser;
+    try{localStorage.removeItem('ig_nv');}catch(e){}document.documentElement.classList.remove('iggate');
+    api.user=cu?{uid:cu.uid,email:cu.email,nv:false}:null;window.dispatchEvent(new CustomEvent('ig-auth'));
+    try{await sendEmailVerification(cu,VURL);}catch(e){}
+  },
   async resend(){const u=auth.currentUser;if(!u)return;try{await sendEmailVerification(u,VURL);}catch(e){throw new Error(msg(e));}},
   async recheck(){const u=auth.currentUser;if(!u)return false;await u.reload();return !needV(auth.currentUser);},
   async reset(em){try{await sendPasswordResetEmail(auth,em);}catch(e){throw new Error(msg(e));}},
@@ -65,6 +96,7 @@ onAuthStateChanged(auth,async u=>{
   const nv=needV(u);
   try{if(nv)localStorage.setItem('ig_nv','1');else localStorage.removeItem('ig_nv');}catch(e){}
   if(nv)document.documentElement.classList.add('iggate');
+  if(u&&!u.email){api.ready=true;return;}
   api.user=u?{uid:u.uid,email:u.email,nv:nv}:null; api.ready=true;
   window.dispatchEvent(new CustomEvent('ig-auth'));
 });
