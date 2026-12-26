@@ -1150,7 +1150,7 @@ setTimeout(function(){var f=L.firstElementChild;fill(f,pool[i++%pool.length]);L.
 (function(){var el=document.getElementById('lpToday');if(!el)return;function f(n){return Number(n||0).toLocaleString('ko-KR')}
 function show(d){if(!d||!d.ok)return;document.getElementById('lpTd').textContent=f(d.today);document.getElementById('lpTt').textContent=f(d.total);el.classList.add('on')}
 var c=null;try{c=JSON.parse(sessionStorage.getItem('ig_hit')||'null')}catch(e){}if(c){show(c);return}
-var v='';try{v=localStorage.getItem('ig_vid')||'';if(!v){v=(Date.now().toString(36)+Math.random().toString(36).slice(2,12));localStorage.setItem('ig_vid',v)}}catch(e){v=Math.random().toString(36).slice(2,14)}
+var v='';try{if(localStorage.getItem('ig_owner')||/inokhoney@/.test(localStorage.getItem('ig_me')||''))localStorage.setItem('ig_vid','owner');v=localStorage.getItem('ig_vid')||'';if(!v){v=(Date.now().toString(36)+Math.random().toString(36).slice(2,12));localStorage.setItem('ig_vid',v)}}catch(e){v=Math.random().toString(36).slice(2,14)}
 fetch('https://ilgam-pay.newntguy.workers.dev/hit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({v:v})}).then(function(r){return r.json()}).then(function(d){if(d&&d.ok){try{sessionStorage.setItem('ig_hit',JSON.stringify(d))}catch(e){}show(d)}}).catch(function(){})})();
 </script>
 </body>
