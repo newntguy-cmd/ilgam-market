@@ -51,7 +51,7 @@ const api={
       if(this._cap){try{this._cap.clear();}catch(x){}const el=document.getElementById('lgCap');if(el)el.innerHTML='';}
       this._cap=new RecaptchaVerifier(auth,'lgCap',{size:'invisible'});
       this._conf=await signInWithPhoneNumber(auth,e164,this._cap);
-    }catch(e){try{this._cap&&this._cap.clear();}catch(x){}this._cap=null;const el=document.getElementById('lgCap');if(el)el.innerHTML='';const c=(e&&e.code)||'';const er=new Error(msg(e));if(/operation-not-allowed|billing|admin-restricted|unauthorized-domain/.test(c))er.off=true;throw er;}
+    }catch(e){try{this._cap&&this._cap.clear();}catch(x){}this._cap=null;const el=document.getElementById('lgCap');if(el)el.innerHTML='';const c=(e&&e.code)||'';const er=new Error(msg(e));if(/operation-not-allowed|billing|admin-restricted|unauthorized-domain|quota-exceeded|too-many-requests/.test(c))er.off=true;throw er;}
   },
   async signupPhone(em,pw,code){
     if(!this._conf)throw new Error('인증번호를 먼저 받아 주세요.');
