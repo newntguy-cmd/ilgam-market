@@ -16,7 +16,7 @@ const app=initializeApp({
 const auth=getAuth(app), db=getFirestore(app);
 auth.languageCode='ko';
 // 브라우저를 껐다 켜면 로그아웃: 로그인할 때 '브라우저 열려 있는 동안만' 남는 표시를 남기고, 표시가 없으면 이어진 로그인을 끊습니다.
-const IGALIVE=()=>/(?:^|; )ig_alive=1/.test(document.cookie);const IGMARK=()=>{try{document.cookie='ig_alive=1; path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');}catch(e){}};
+const IGALIVE=()=>{let s=0;try{s=+localStorage.getItem('ig_seen')||0;}catch(e){}return /(?:^|; )ig_alive=1/.test(document.cookie)&&!(s&&Date.now()-s>120000);};const IGMARK=()=>{try{document.cookie='ig_alive=1; path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');localStorage.setItem('ig_seen',String(Date.now()));}catch(e){}};
 
 // 2026-12-18부터 가입한 계정은 메일 인증을 마쳐야 자료가 열립니다(그 전 회원은 그대로).
 const NV_FROM=Date.UTC(2026,11,17,15,0,0);

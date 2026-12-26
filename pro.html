@@ -228,7 +228,7 @@ fetch('https://ilgam-pay.newntguy.workers.dev/buy',{method:'POST',headers:{'Cont
 <script src="https://js.tosspayments.com/v2/standard" async></script><script src="/offer.js?v=5" defer></script>
 <script>try{if(localStorage.getItem("ig_me")){var g=document.getElementById("hgo");g.textContent="결제하기";g.setAttribute("href","#buy")}}catch(e){}</script>
 <script src="/pay.js?v=20261223a"></script>
-<script type="module" src="/auth.js?v=5"></script>
+<script type="module" src="/auth.js?v=6"></script>
 <script>
 (function(){
   function money(n){if(!n)return'-';var e=n/1e8;return e>=1?(e>=100?e.toFixed(0):e.toFixed(1))+'억':Math.round(n/1e4).toLocaleString('ko-KR')+'만';}
@@ -256,7 +256,7 @@ fetch('https://ilgam-pay.newntguy.workers.dev/buy',{method:'POST',headers:{'Cont
   }).catch(function(){var q=document.getElementById('st');if(q)q.hidden=true;var v=document.getElementById('pv');if(v)v.classList.add('x');var X=document.getElementById('xs');if(X)X.classList.add('x');});
 })();
 </script>
-<script src="/cs.js?v=28" defer></script><script src="/ga.js" defer></script><script src="/submenu.js?v=13" defer></script><script src="/acc.js?v=5" defer></script><script>(function(){fetch('https://ilgam-pay.newntguy.workers.dev/offer').then(function(r){return r.json()}).then(function(o){if(!o||!o.promo||document.documentElement.classList.contains('inapp'))return;
+<script src="/cs.js?v=29" defer></script><script src="/ga.js" defer></script><script src="/submenu.js?v=13" defer></script><script src="/acc.js?v=5" defer></script><script>(function(){fetch('https://ilgam-pay.newntguy.workers.dev/offer').then(function(r){return r.json()}).then(function(o){if(!o||!o.promo||document.documentElement.classList.contains('inapp'))return;
 var st=document.createElement('style');st.textContent='.xmas{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 18px;padding:16px 20px;border-radius:14px;background:linear-gradient(100deg,#2b2f33,#3d4248 60%,#4a3f25);border:1px solid #d9bf86;color:#fff;box-shadow:0 10px 28px rgba(45,49,52,.18)}.xmas b{font-size:18px;color:#f0d99b}.xmas span{font-size:16px;color:#ece4d6;word-break:keep-all}.xmas i{font-style:normal;margin-left:auto;padding:6px 12px;border-radius:999px;background:linear-gradient(180deg,#ecd08c,#c9a45c);color:#3d2c08;font-weight:800;font-size:14.5px}';document.head.appendChild(st);
 var d=document.createElement('div');d.className='xmas';d.innerHTML='<b>연말 혜택</b><span>12월 31일까지 12개월권을 결제하면 <b style="font-size:inherit">30일 더, 13개월</b> 이용해요.</span><i>~12.31</i>';
 var pl=document.querySelector('section.plan.pro');if(pl&&pl.parentNode)pl.parentNode.insertBefore(d,pl.previousElementSibling&&pl.previousElementSibling.classList.contains('plan')?pl.previousElementSibling:pl);

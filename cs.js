@@ -1,4 +1,4 @@
-try{if(!/(?:^|; )ig_alive=1/.test(document.cookie))localStorage.removeItem('ig_me');}catch(e){}
+try{var _s=+localStorage.getItem('ig_seen')||0;if(_s&&Date.now()-_s>120000)document.cookie='ig_alive=; path=/; max-age=0';if(!/(?:^|; )ig_alive=1/.test(document.cookie))localStorage.removeItem('ig_me');var _hb=function(){try{if(/(?:^|; )ig_alive=1/.test(document.cookie))localStorage.setItem('ig_seen',String(Date.now()))}catch(e){}};_hb();setInterval(_hb,20000);addEventListener('pagehide',_hb);document.addEventListener('visibilitychange',_hb);}catch(e){}
 /* 고객센터: 모든 페이지 공통 팝업. 메뉴의 '고객센터'를 누르면 지금 화면 위에 뜹니다. */
 (function () {
   if (/[?&]embed=1/.test(location.search)) return;

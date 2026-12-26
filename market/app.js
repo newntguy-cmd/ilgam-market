@@ -15,7 +15,7 @@ const firebaseConfig={
 };
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
-const IGALIVE=()=>/(?:^|; )ig_alive=1/.test(document.cookie);const IGMARK=()=>{try{document.cookie='ig_alive=1; path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');}catch(e){}};
+const IGALIVE=()=>{let s=0;try{s=+localStorage.getItem('ig_seen')||0;}catch(e){}return /(?:^|; )ig_alive=1/.test(document.cookie)&&!(s&&Date.now()-s>120000);};const IGMARK=()=>{try{document.cookie='ig_alive=1; path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');localStorage.setItem('ig_seen',String(Date.now()));}catch(e){}};
 const db=getFirestore(app);
 
 const $=id=>document.getElementById(id);
