@@ -32,7 +32,7 @@ def main():
     tr = ""
     for x in top:
         d = dd(x); hot = ' class="hot"' if d <= 3 else ""
-        todo = ('<span class="now">오늘 전화</span>' if d <= 3 else '<span>이번 주 전화</span>' if d <= 7 else '<span>미리 연락</span>')
+        todo = ('<span class="now">지금</span>' if d <= 3 else '<span>이번 주</span>' if d <= 7 else '<span>미리 준비</span>')
         tr += ('<tr class="igpv" tabindex="0" data-id="' + E(x["id"]) + '"><td class="lcs"><i%s>%s</i><b>%s</b></td><td class="lnm"><b>%s</b><span>%s</span></td>'
                '<td class="lrg">%s</td><td class="lco">%s</td><td class="ln lam">%s</td><td class="ltd">%s</td></tr>') % (
             hot, "오늘 착공" if d == 0 else "D-%d" % d, md(x["cs"]), E(x["nm"]), E(x.get("dm") or ""), E(x.get("rg") or "-"), E(x["co"]), money(x.get("amt")), todo)

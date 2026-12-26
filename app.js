@@ -956,7 +956,7 @@
       var c = el('td', 'lcs'); c.appendChild(el('i', x <= 3 ? 'hot' : null, x === 0 ? '오늘 착공' : 'D-' + x)); c.appendChild(el('b', null, md(r.cs))); tr.appendChild(c);
       var n = el('td', 'lnm'); n.appendChild(el('b', null, r.nm)); n.appendChild(el('span', null, r.dm || '')); tr.appendChild(n);
       tr.appendChild(el('td', 'lrg', r.rg || '-')); tr.appendChild(el('td', 'lco', r.co)); tr.appendChild(el('td', 'ln lam', money(r.amt)));
-      var t = el('td', 'ltd'); t.appendChild(el('span', x <= 3 ? 'now' : null, x <= 3 ? '오늘 전화' : x <= 7 ? '이번 주 전화' : '미리 연락')); tr.appendChild(t);
+      var t = el('td', 'ltd'); t.appendChild(el('span', x <= 3 ? 'now' : null, x <= 3 ? '지금' : x <= 7 ? '이번 주' : '미리 준비')); tr.appendChild(t);
       tr.addEventListener('click', function () { openRow(r); });
       tr.addEventListener('keydown', function (e) { if (e.key === 'Enter') openRow(r); });
       tb.appendChild(tr);
