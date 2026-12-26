@@ -58,7 +58,7 @@ def main():
     ml = "".join('<li><i%s>%s</i><div><b>%s</b><span>%s · %s</span></div><strong>%s</strong></li>' % (
         ' class="hot"' if r["d"] <= 3 else "", "오늘 착공" if r["d"] == 0 else "D-%d" % r["d"], E(r["nm"]), E(r["rg"]), E(r["co"]), r["amt"]) for r in CD[""]["r"])
     s = re.sub(r'(<ol id="lpMailL">).*?(</ol>)', lambda m: m.group(1) + ml + m.group(2), s, count=1, flags=re.S)
-    s = re.sub(r'(<div class="ms" id="lpMailS">)[^<]*(</div>)', lambda m: m.group(1) + "오늘 전화할 곳 %d곳 · %d월 %d일" % (len(CD[""]["r"]), today.month, today.day) + m.group(2), s, count=1)
+    s = re.sub(r'(<div class="ms" id="lpMailS">)[^<]*(</div>)', lambda m: m.group(1) + "곧 착공하는 현장 %d곳 · %d월 %d일" % (len(CD[""]["r"]), today.month, today.day) + m.group(2), s, count=1)
     s = re.sub(r'(<span id="lpCallS">)[^<]*(</span>)', lambda m: m.group(1) + "전국 · 착공 10일 안 낙찰 현장 {:,}곳 중 가까운 순".format(CD[""]["n"]) + m.group(2), s, count=1)
     js = json.dumps(CD, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     s = re.sub(r'<script type="application/json" id="lpCallD">.*?</script>', lambda m: '<script type="application/json" id="lpCallD">' + js + '</script>', s, count=1, flags=re.S)
