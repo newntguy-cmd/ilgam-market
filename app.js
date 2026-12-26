@@ -175,8 +175,9 @@
   var mode = 'login';
   var PIT0 = null; function openLogin(m, row) { if (window.IGAUTH && window.IGAUTH.user) { location.href = 'pro.html#buy'; return; } setMode(m === 'signup' ? 'signup' : 'login'); var pt = document.querySelector('#lg .pitch'); if (pt) { if (PIT0 === null) PIT0 = pt.innerHTML; if (row) { pt.innerHTML = ''; pt.appendChild(el('b', null, '이 현장은 가입하면 바로 보입니다')); pt.appendChild(el('span', null, '가입 후 7일, 내역서 품목 · 착공 D-day · 아침 7:30 메일까지')); } else pt.innerHTML = PIT0; } $('lgErr').textContent = ''; var d = $('lg'); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); $('lgEm').focus(); }
   function telOk(v) { var n = String(v || '').replace(/[^0-9]/g, ''); if (!/^010[2-9]\d{7}$/.test(n) && !/^01[16789][1-9]\d{6,7}$/.test(n)) return false; var r = n.slice(3), m = r.slice(0, r.length - 4), l = r.slice(-4); if (/^(\d)\1+$/.test(r)) return false; if (/^(\d)\1+$/.test(m) && /^(\d)\1+$/.test(l)) return false; if ('0123456789012345678'.indexOf(r) >= 0 || '9876543210987654321'.indexOf(r) >= 0) return false; if (m === l && /^(\d\d)\1$/.test(l)) return false; return true; }
-  var SMS_TEL = '', SMS_OFF = false;
-  function smsReset() { SMS_TEL = ''; var cd = $('lgCd'); if (cd) cd.hidden = true; var c = $('lgCode'); if (c) c.value = ''; }
+  var SMS_ON = false; // 문자 인증: Firebase 결제(Blaze) 켜지면 true
+  var SMS_TEL = '', SMS_OFF = !SMS_ON;
+  function smsReset() { SMS_TEL = ''; var cd = $('lgCd'); if (cd) cd.hidden = !(SMS_ON && mode === 'signup'); var c = $('lgCode'); if (c) c.value = ''; var n = $('lgCdN'); if (n) n.textContent = ''; var re = $('lgRe'); if (re) { re.textContent = '인증번호 받기'; re.disabled = false; } }
   window.igJoinRow = function () { openLogin('signup', 1); };
   window.igSignup = function () { openLogin('signup'); };
   function setMode(m) {
@@ -189,7 +190,7 @@
     var su = $('lgSu'); if (su) { su.hidden = m === 'login'; ['lgNm', 'lgTel'].forEach(function (k) { var x = $(k); if (x) x.required = m !== 'login'; }); }
   }
   document.querySelectorAll('#lg .wsc button').forEach(function (c) { c.addEventListener('click', function () { document.querySelectorAll('#lg .wsc button').forEach(function (o) { o.setAttribute('aria-pressed', String(o === c)); }); }); });
-  (function () { var re = $('lgRe'); if (!re) return; re.addEventListener('click', function () { var A = window.IGAUTH, tel = $('lgTel').value.replace(/[^0-9]/g, ''); if (!A || !A.sendCode || !telOk(tel)) return; re.disabled = true; A.sendCode(tel).then(function () { SMS_TEL = tel; $('lgErr').textContent = ''; $('lgCdN').textContent = '인증번호를 다시 보냈습니다 · ' + $('lgTel').value; }, function (er) { $('lgErr').textContent = er.message; }).then(function () { setTimeout(function () { re.disabled = false; }, 20000); }); }); var t = $('lgTel'); if (t) t.addEventListener('input', function () { if (SMS_TEL && t.value.replace(/[^0-9]/g, '') !== SMS_TEL) { smsReset(); $('lgGo').textContent = '가입하기'; } }); })();
+  (function () { var re = $('lgRe'); if (!re) return; re.addEventListener('click', function () { var A = window.IGAUTH, tel = $('lgTel').value.replace(/[^0-9]/g, ''); if (!A || !A.sendCode) return; if (!telOk(tel)) { $('lgErr').textContent = '휴대폰 번호를 확인해 주세요.'; return; } re.disabled = true; A.sendCode(tel).then(function () { SMS_TEL = tel; $('lgErr').textContent = ''; $('lgCdN').textContent = (re.textContent === '다시 받기' ? '다시 보냈습니다 · ' : '문자를 보냈습니다 · ') + $('lgTel').value; re.textContent = '다시 받기'; setTimeout(function () { re.disabled = false; }, 20000); }, function (er) { re.disabled = false; if (er && er.off) { SMS_OFF = true; $('lgCd').hidden = true; return; } $('lgErr').textContent = er.message; }); }); var t = $('lgTel'); if (t) t.addEventListener('input', function () { if (SMS_TEL && t.value.replace(/[^0-9]/g, '') !== SMS_TEL) { smsReset(); $('lgGo').textContent = '가입하기'; } }); })();
   $('lgSwap').addEventListener('click', function () { setMode(mode === 'login' ? 'signup' : 'login'); $('lgErr').textContent = ''; });
   $('lgClose').addEventListener('click', function () { $('lg').close(); });
   $('lgReset').addEventListener('click', function () {
@@ -211,8 +212,8 @@
       if ($('lgPw').value.length < 6) { $('lgErr').textContent = '비밀번호는 6자 이상으로 해 주세요.'; btn.disabled = false; return; }
       if (!A.sendCode) { $('lgErr').textContent = '잠시 뒤 다시 시도해 주세요.'; btn.disabled = false; return; }
       if (SMS_OFF) pr = A.signup($('lgEm').value.trim(), $('lgPw').value);
-      else if (cd.hidden || SMS_TEL !== tel) {
-        A.sendCode(tel).then(function () { btn.disabled = false; SMS_TEL = tel; cd.hidden = false; btn.textContent = '인증하고 가입하기'; $('lgErr').textContent = ''; $('lgCdN').textContent = '인증번호를 보냈습니다 · ' + _pf.phone; try { $('lgCode').focus({ preventScroll: true }); } catch (x) {} }, function (er) { if (er && er.off) { SMS_OFF = true; fin(A.signup($('lgEm').value.trim(), $('lgPw').value)); return; } $('lgErr').textContent = er.message; btn.disabled = false; });
+      else if (SMS_TEL !== tel) {
+        A.sendCode(tel).then(function () { btn.disabled = false; SMS_TEL = tel; cd.hidden = false; btn.textContent = '인증하고 가입하기'; $('lgErr').textContent = ''; $('lgCdN').textContent = '문자를 보냈습니다 · ' + _pf.phone; $('lgRe').textContent = '다시 받기'; try { $('lgCode').focus({ preventScroll: true }); } catch (x) {} }, function (er) { if (er && er.off) { SMS_OFF = true; fin(A.signup($('lgEm').value.trim(), $('lgPw').value)); return; } $('lgErr').textContent = er.message; btn.disabled = false; });
         return;
       }
       else {

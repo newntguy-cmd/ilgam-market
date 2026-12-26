@@ -503,10 +503,10 @@ html body .ws .wcond .wclr{height:46px!important}
 /* 가입창: 폰에서 끝까지 내려가게 */
 #lg[open]{display:flex!important;flex-direction:column}#lg>.lh{flex:none}#lg>form{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 /* 가입 문자 인증 */
-#lg .cd{display:grid;grid-template-columns:1fr auto;gap:8px 10px;align-items:end;margin:12px 0 4px}
-#lg .cd .cdn{grid-column:1/-1;margin:0;font-size:14px;font-weight:600;color:#047857}
+#lg .cd{display:grid;grid-template-columns:minmax(0,1fr) min(132px,42%);gap:8px 10px;align-items:end;margin:12px 0 4px}
+#lg .cd .cdn{grid-column:1/-1;order:3;margin:0;height:20px;line-height:20px;font-size:14px;font-weight:600;color:#047857;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #lg .cd label{margin:0}
 #lg .cd input{font-size:17px}#lg .cd input:not(:placeholder-shown){letter-spacing:.18em;font-size:18px;font-weight:700}
-#lg .cd button{height:48px;padding:0 16px;border-radius:10px;border:1px solid var(--w-line);background:#fff;font:inherit;font-size:15px;font-weight:700;color:var(--w-ink);cursor:pointer;white-space:nowrap}
+#lg .cd button,#lg .cd button:active,#lg .cd button:hover{transform:none!important;box-shadow:none!important}#lg .cd button{width:100%;height:48px;padding:0 16px;border-radius:10px;border:1px solid var(--w-line);background:#fff;font:inherit;font-size:15px;font-weight:700;color:var(--w-ink);cursor:pointer;white-space:nowrap}
 #lg .cd button:disabled{opacity:.45;cursor:default}
 .grecaptcha-badge{visibility:hidden!important}
