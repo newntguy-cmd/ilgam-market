@@ -141,6 +141,7 @@
   function emC() { try { return localStorage.getItem('ig_em') || ''; } catch (e) { return ''; } }
   function curEmail() { var A = window.IGAUTH; if (A && A.user) return A.user.email; if (A && A.ready) return ''; return emC(); }
   window.addEventListener('ig-auth', function () {
+    itmP = null; ITM = null; NXC = {}; if (S.tab === 'itm' || S.qi.length) loadITM();
     try { var A0 = window.IGAUTH; if (A0 && A0.user) localStorage.setItem('ig_em', A0.user.email || ''); else if (A0 && A0.ready) localStorage.removeItem('ig_em'); } catch (e) {}
     if (window.IGAUTH.user) loadMe(); else { try { localStorage.removeItem('ig_me'); } catch (e) {} document.documentElement.classList.add('iggate'); ME = null; CT = {}; CTLOCK = {}; CTNONE = {}; paintTier(); }
     render(); if (window.IGAUTH.user && S.items.length) cloudSync();
@@ -696,7 +697,12 @@
   function itN(r) { return (ITX && ITX[idk(r)]) || 0; }
   function itHits(r) { if (!S.qi.length || !ITM) return null; var L = ITM[idk(r)]; if (!L) return null; var h = L.filter(function (x) { return S.qi.some(function (w) { return x[0].indexOf(w) >= 0; }); }); return h.length ? h : null; }
   function loadITX() { if (!itxP) itxP = fetch(DATA_URL.replace('public.json', 'itx.json')).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { ITX = d.k || {}; KPIV.n7 = d.n7; return ITX; }, function () { itxP = null; ITX = ITX || {}; return ITX; }); return itxP; }
-  function loadITM() { if (!itmP) itmP = fetch(DATA_URL.replace('public.json', 'itm.json')).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { ITM = {}; (d.items || []).forEach(function (x) { if (x[6]) ITM[x[6]] = x[5]; }); render(); return ITM; }, function () { itmP = null; }); return itmP; }
+  function memData(path, pub) {  // 내역서 품목 원본: 회원은 서버에서 받고(로그인 확인), 비회원·실패 시에는 맛보기 공개 파일
+    var A = window.IGAUTH, pubGet = function () { return fetch(pub).then(function (r) { if (!r.ok) throw 0; return r.json(); }); };
+    if (isGuest() || !A || !A.user || !A.token) return pubGet();
+    return A.token().then(function (tk) { if (!tk) throw 0; return fetch(API + '/d/' + path, { headers: { 'Authorization': 'Bearer ' + tk } }); }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).catch(pubGet);
+  }
+  function loadITM() { if (!itmP) itmP = memData('itm', '/data/itm_g.json').then(function (d) { ITM = {}; (d.items || []).forEach(function (x) { if (x[6]) ITM[x[6]] = x[5]; }); render(); return ITM; }, function () { itmP = null; }); return itmP; }
   function nf(n) { return (n || 0).toLocaleString('ko-KR'); }
   function md(x) { return x ? (+x.slice(5, 7)) + '.' + (+x.slice(8, 10)) : ''; }
   function bzOf(r) { var bz = r.b || ''; if (!bz) bz = bizOf(r.co); return bz; }
@@ -1122,7 +1128,7 @@
     };
     var pBf = BFC[dg] ? Promise.resolve(BFC[dg]) : fetch('/data/bf/' + dg + '.json').then(function (x) { return x.ok ? x.json() : {}; }).catch(function () { return {}; }).then(function (m) { BFC[dg] = m; return m; });
     pBf.then(show);
-    var pNx = NXC[dg] ? Promise.resolve(NXC[dg]) : fetch('/data/nx/' + dg + '.json').then(function (x) { return x.ok ? x.json() : {}; }).catch(function () { return {}; }).then(function (m) { NXC[dg] = m; return m; });
+    var pNx = NXC[dg] ? Promise.resolve(NXC[dg]) : memData('nx/' + dg, '/data/nxg/' + dg + '.json').catch(function () { return {}; }).then(function (m) { NXC[dg] = m; return m; });
     pNx.then(showNx);
     var shown = false, go = function () { if (shown) return; shown = true; if (!d.open) d.show(); };
     Promise.all([pCt, pBf, pNx, pAn]).then(go, go); setTimeout(go, 1500);

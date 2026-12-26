@@ -123,7 +123,7 @@ jobs:
         run: |
           git config user.name "data-bot"
           git config user.email "data-bot@users.noreply.github.com"
-          git add -A data/bf data/nx data/itm.json data/enc data/nxg data/itm_g.json data/sj data/sjstat.json data/public.json data/bids.json data/recent.json data/itm_demo.json data/itx.json data/about.json data/pv.json data/news.json data/newsb data/today.json news index.html c a o b sitemap.xml 'sitemap-*.xml' robots.txt rss.xml pro.html for
+          git add -A data/bf data/enc data/nxg data/itm_g.json data/sj data/sjstat.json data/public.json data/bids.json data/recent.json data/itm_demo.json data/itx.json data/about.json data/pv.json data/news.json data/newsb data/today.json news index.html c a o b sitemap.xml 'sitemap-*.xml' robots.txt rss.xml pro.html for
           git diff --cached --quiet || git commit -m "update data"
           git checkout -- . 2>/dev/null || true
           git pull --rebase -X theirs origin main

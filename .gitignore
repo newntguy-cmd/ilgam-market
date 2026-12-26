@@ -1,1 +1,5 @@
 __pycache__/
+
+# 내역서 품목 원본은 올리지 않음 (data/enc 에 잠가서 올림)
+data/nx/
+data/itm.json

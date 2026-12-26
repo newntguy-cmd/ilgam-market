@@ -364,6 +364,19 @@ async function hit(req, env) {
   return J(req, { ok: true, today: m['d:' + day] || 0, total: m.total || 0 });
 }
 
+// 내역서 품목 원본(암호화 파일)을 로그인 회원에게만 풀어 줍니다. 열쇠는 ADMIN_SECRET에서 만듭니다(tools/seal_data.py와 같음).
+async function dataGet(req, env, url) {
+  const n = url.pathname.slice(3);
+  if (!/^(itm|nx\/\d{2})$/.test(n)) return J(req, { ok: false }, 404);
+  const r = await fetch('https://ilgammarket.co.kr/data/enc/' + n + '.bin', { cf: { cacheTtl: 300 } });
+  if (!r.ok) return J(req, { ok: false }, 404);
+  const b = new Uint8Array(await r.arrayBuffer());
+  const k = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', new TextEncoder().encode('ilgam-data:' + env.ADMIN_SECRET)), 'AES-GCM', false, ['decrypt']);
+  const p = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, k, b.slice(12));
+  const s = new Response(p).body.pipeThrough(new DecompressionStream('gzip'));
+  return new Response(s, { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'private, max-age=600', 'Vary': 'Authorization', ...cors(req) } });
+}
+
 export default {
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
@@ -374,6 +387,7 @@ export default {
     if (url.pathname === '/offer') return J(req, { ok: true, firstPrice: Date.now() < P30_PAY_END ? FIRST_30 : 0, listPrice: PLANS['30'].amount, promo: Date.now() < PROMO_END ? { plan: '365', plusDays: 30, until: '2026-12-31' } : null });
     if (url.pathname === '/buy' && req.method === 'POST') return buy(req, env);
     const me = await whoami(req);
+    if (me && url.pathname.startsWith('/d/')) return dataGet(req, env, url);   // 내역서 품목 원본: 로그인한 회원만
     if (!me) return J(req, { ok: false, message: '로그인이 필요합니다.' }, 401);
 
     if (url.pathname === '/reset-gift' && req.method === 'POST') {
