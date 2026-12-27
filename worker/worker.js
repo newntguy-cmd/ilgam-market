@@ -242,7 +242,14 @@ async function stats(env, adminIds) {
         until, pays: (byUid[r.uid] || []).map((o) => ({ at: o.at, plan: o.plan, amount: o.amount })), opens: op.n, admin: skip.has(r.uid) });
     }
   } catch (e) {}
-  return { ok: true, now, users: { total: users.length, today: cnt(d0), d7: cnt(d7), d30: cnt(d30), days }, pro: { active: pro, orders: paid, revenue, firstPrice: firstN }, gift: { limit: FREE_GIFT, opens: opens.n, users: opens.u }, buy: { total: buy.n, d7: buy7.n }, recent: recent.slice(0, 10), proUsers, members };
+  let visits = [];
+  try {
+    const vk = []; for (let i = 13; i >= 0; i--) vk.push(kst(now - i * 86400000));
+    const vr = (await env.DB.prepare("SELECT k, n FROM vcount WHERE k LIKE 'd:%' OR k LIKE 's:%'").all()).results || [];
+    const vm = {}; vr.forEach((x) => { vm[x.k] = x.n; });
+    visits = vk.map((day) => { const s = {}; vr.forEach((x) => { if (x.k.indexOf('s:' + day + ':') === 0) s[x.k.slice(day.length + 3)] = x.n; }); return { day, n: vm['d:' + day] || 0, src: s }; });
+  } catch (e) {}
+  return { ok: true, now, visits, users: { total: users.length, today: cnt(d0), d7: cnt(d7), d30: cnt(d30), days }, pro: { active: pro, orders: paid, revenue, firstPrice: firstN }, gift: { limit: FREE_GIFT, opens: opens.n, users: opens.u }, buy: { total: buy.n, d7: buy7.n }, recent: recent.slice(0, 10), proUsers, members };
 }
 
 // 관리자 전용: 매일 최신 연락처를 채워 넣습니다.
@@ -342,10 +349,11 @@ async function buy(req, env) {
 async function hit(req, env) {
   if (!env.DB) return J(req, { ok: false }, 500);
   const day = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
-  let vid = '';
-  try { vid = String(((await req.json()) || {}).v || '').replace(/[^a-z0-9]/gi, '').slice(0, 40); } catch (e) {}
+  let vid = '', src = '';
+  try { const b = (await req.json()) || {}; vid = String(b.v || '').replace(/[^a-z0-9]/gi, '').slice(0, 40); src = String(b.r || '').replace(/[^a-z]/g, '').slice(0, 12); } catch (e) {}
+  if (!['band', 'blog', 'cafe', 'search', 'ad', 'kakao', 'threads', 'app', 'direct', 'other'].includes(src)) src = 'other';
   const ua = req.headers.get('user-agent') || '';
-  const bot = /bot|crawl|spider|slurp|headless|preview|lighthouse/i.test(ua);
+  const bot = /bot|crawl|spider|slurp|headless|preview|lighthouse|yeti|daum|scrap|facebookexternalhit|bytespider|google-|bingpreview|petal|ahrefs|semrush/i.test(ua);
   await env.DB.batch([
     env.DB.prepare('CREATE TABLE IF NOT EXISTS visits(day TEXT NOT NULL, vid TEXT NOT NULL, PRIMARY KEY(day, vid))'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS vcount(k TEXT PRIMARY KEY, n INTEGER NOT NULL)'),
@@ -356,6 +364,7 @@ async function hit(req, env) {
       await env.DB.batch([
         env.DB.prepare("INSERT INTO vcount(k, n) VALUES(?, 1) ON CONFLICT(k) DO UPDATE SET n = n + 1").bind('d:' + day),
         env.DB.prepare("INSERT INTO vcount(k, n) VALUES('total', 1) ON CONFLICT(k) DO UPDATE SET n = n + 1"),
+        env.DB.prepare("INSERT INTO vcount(k, n) VALUES(?, 1) ON CONFLICT(k) DO UPDATE SET n = n + 1").bind('s:' + day + ':' + src),
       ]);
     }
   }
