@@ -9,13 +9,16 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "blog_cards")
 os.makedirs(OUT, exist_ok=True)
 # 12/1부터 녹색 테마가 기본(형님 지시). THEME=navy 로 예전 남색.
-THEME = os.environ.get("THEME", "green")
+THEME = os.environ.get("THEME", "ink")  # 12/27부터 사이트 첫 화면 색감(먹색+금색) 오마주가 기본. green·navy도 가능
 GREEN = {"#1f3f78": "#1f6b55", "#112a56": "#155240", "#0a1b3b": "#0b3328", "#0f2550": "#10443a",
          "#c7d0e2": "#c9ddd4", "#dfe5f1": "#dcebe4", "#1c2b4a": "#163a30", "180,190,210": "190,215,200"}
+INK = {"#1f3f78": "#1d222b", "#112a56": "#14171c", "#0a1b3b": "#0b0d11", "#0f2550": "#14171c",
+       "#c7d0e2": "#c9ced8", "#dfe5f1": "#e6e8ec", "#1c2b4a": "#14171c", "180,190,210": "201,206,216",
+       "#e8c883": "#ffd257", "#e6c883": "#ffd257", "#f0cf8a": "#ffd257", "#d9b46a": "#f5b92e", "#8a6a28": "#b8862b"}
 def tint(css):
-    if THEME != "green":
+    if THEME == "navy":
         return css
-    for k, v in GREEN.items():
+    for k, v in (INK if THEME == "ink" else GREEN).items():
         css = css.replace(k, v)
     return css
 d = json.load(open(os.path.join(ROOT, "data", "public.json"), encoding="utf-8"))
