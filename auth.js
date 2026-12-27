@@ -66,7 +66,6 @@ const api={
     const cu=auth.currentUser;
     try{localStorage.removeItem('ig_nv');}catch(e){}document.documentElement.classList.remove('iggate');
     api.user=cu?{uid:cu.uid,email:cu.email,nv:false}:null;window.dispatchEvent(new CustomEvent('ig-auth'));
-    try{await sendEmailVerification(cu,VURL);}catch(e){}
   },
   async resend(){const u=auth.currentUser;if(!u)return;try{await sendEmailVerification(u,VURL);}catch(e){throw new Error(msg(e));}},
   async recheck(){const u=auth.currentUser;if(!u)return false;await u.reload();return !needV(auth.currentUser);},
