@@ -153,7 +153,9 @@ try{var igDn=null;document.addEventListener('mousedown',function(e){igDn=[e.clie
     + '<h4>더 보기</h4><div class="ls"><a href="/#home" data-go="회사소개">회사소개</a><a href="/help.html">자주 묻는 질문</a><a href="/market/policy.html">약관·환불규정</a><a href="mailto:help@ilgammarket.co.kr">이메일 문의</a></div></div>'
     + '<div class="ft">' + (logged ? '<a class="p" href="/pro.html#buy">일감 마스터 결제하기</a>' : '<a href="/#login" data-login="1">로그인</a><a class="p" href="/#join" data-join="1">가입하기</a>') + '</div>';
   function close() { sheet.classList.remove('on'); document.documentElement.style.overflow = ''; }
-  mb.addEventListener('click', function () { sheet.classList.add('on'); document.documentElement.style.overflow = 'hidden'; });
+  function isIn() { try { if (window.IGAUTH && window.IGAUTH.user) return true; return !!localStorage.getItem('ig_me'); } catch (e) { return false; } }
+  function ftSync() { var f = sheet.querySelector('.ft'), on = isIn(); if (!f || f.getAttribute('data-in') === String(on)) return; f.setAttribute('data-in', String(on)); f.innerHTML = on ? '<a class="p" href="/pro.html#buy">일감 마스터 결제하기</a>' : '<a href="/#login" data-login="1">로그인</a><a class="p" href="/#join" data-join="1">가입하기</a>'; }
+  mb.addEventListener('click', function () { ftSync(); sheet.classList.add('on'); document.documentElement.style.overflow = 'hidden'; });
   sheet.querySelector('.x').addEventListener('click', close);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
   function gnbClick(label) { if (label === '회사소개') { var br = document.querySelector('.brand'); if (br && document.getElementById('gnb') && document.getElementById('gnb').getAttribute('data-ok')) { br.click(); window.scrollTo(0, 0); setTimeout(sync, 60); return true; } return false; } var b = document.querySelectorAll('header.top .gnb button, header.top .gnb a'); for (var i = 0; i < b.length; i++) if ((b[i].textContent || '').replace(/\s|\d/g, '') === label) { b[i].click(); window.scrollTo(0, 0); setTimeout(sync, 60); return true; } return false; }
