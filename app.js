@@ -231,11 +231,36 @@
     function fin(pr) {
     pr.then(function () {
       if (_pf) { window.__pfDone = true; try { localStorage.setItem('ig_pf', '1'); } catch (e) {} if (A.profile) A.profile(_pf).catch(function () {}); sendJoin(_pf, $('lgEm').value.trim()); _pf.src = srcCode(_pf.how); setTimeout(function () { srv('/profile', _pf).catch(function () {}); }, 1200); }
-      $('lg').close(); $('lgPw').value = ''; if (_m === 'signup' && window.igConv) window.igConv('signup');
+      $('lg').close(); $('lgPw').value = ''; if (_m === 'signup' && window.igConv) window.igConv('signup'); if (_m === 'signup') setTimeout(function () { igWelcome(_pf && _pf.name); }, 250);
     }, function (er) { $('lgErr').textContent = er.message; }).then(function () { btn.disabled = false; });
     }
   });
 
+
+  // ---- 가입 직후 환영 카드: 처음 할 일 세 가지를 바로 고르게 ----
+  function igWelcome(name) {
+    var old = document.getElementById('igWel'); if (old) old.remove();
+    var cs = '', it = '';
+    try { [].forEach.call(document.querySelectorAll('.wkpi button'), function (b) { var t = b.textContent; var n = (b.querySelector('b') || {}).textContent || ''; if (/이번 주 착공/.test(t)) cs = n.replace(/\s+/g, ''); if (/내역서 품목/.test(t)) it = n.replace(/\s+/g, ''); }); } catch (e) {}
+    var W = document.createElement('div'); W.id = 'igWel'; W.setAttribute('role', 'dialog'); W.setAttribute('aria-modal', 'true');
+    var nm = (name || '').replace(/[<>&"]/g, '');
+    W.innerHTML = '<style>#igWel{position:fixed;inset:0;z-index:2147483002;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(6,8,12,.74)}#igWel .p{width:min(460px,100%);background:#fbf8f2;border-top:4px solid #c9a45c;border-radius:16px;padding:30px 24px 18px;box-shadow:0 30px 70px rgba(0,0,0,.55);color:#14171c}#igWel .ok{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:#1f7a4d}#igWel .ok i{width:10px;height:10px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 5px rgba(34,197,94,.18)}#igWel h2{margin:12px 0 6px;font-size:25px;line-height:1.35;font-weight:800;letter-spacing:-.03em;word-break:keep-all}#igWel h2 em{font-style:normal;color:#b8862b}#igWel .s{margin:0 0 18px;font-size:16px;color:#4a4f57;word-break:keep-all}#igWel .a{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 10px;padding:16px 16px;border:1px solid #e8dfcc;border-radius:12px;background:#fff;text-align:left;font-family:inherit;cursor:pointer;color:#14171c;min-height:0}#igWel .a:hover{border-color:#c9a45c}#igWel .a b{display:block;font-size:18px;font-weight:800;letter-spacing:-.02em}#igWel .a span{display:block;margin-top:2px;font-size:14px;color:#6b6f76}#igWel .a em{flex:none;margin-left:auto;font-style:normal;font-size:22px;color:#b8862b}#igWel .a i.n{font-style:normal;flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#ffd257,#f5a20a);color:#3a2a06;font-weight:800;font-size:16px}#igWel .x{display:block;margin:6px auto 0;padding:10px 16px;background:none;border:0;color:#6b6f76;font:inherit;font-size:15px;cursor:pointer;min-height:0}</style>'
+      + '<div class="p"><span class="ok"><i></i>가입 완료</span><h2>' + (nm ? nm + '님, ' : '') + '오늘부터 <em>7일 동안</em><br>일감 마스터 전 기능이 열렸습니다</h2><p class="s">어디부터 볼지 고르세요.</p>'
+      + '<button type="button" class="a" data-go="sch"><i class="n">1</i><div><b>곧 착공하는 현장</b><span>' + (cs ? '이번 주 착공 ' + cs + ' · ' : '') + '착공일 빠른 순</span></div><em>›</em></button>'
+      + '<button type="button" class="a" data-go="itm"><i class="n">2</i><div><b>내가 파는 품목이 들어간 현장</b><span>' + (it ? it + ' · ' : '') + '내역서 품목으로 찾기</span></div><em>›</em></button>'
+      + '<button type="button" class="a" data-go="nt"><i class="n">3</i><div><b>아침 7:30 메일 받을 지역 정하기</b><span>내 지역 새 낙찰을 매일 아침 메일로</span></div><em>›</em></button>'
+      + '<button type="button" class="x">먼저 둘러볼게요</button></div>';
+    document.body.appendChild(W);
+    function close() { W.remove(); }
+    W.addEventListener('click', function (e) {
+      if (e.target === W || e.target.closest('.x')) return close();
+      var g = e.target.closest('[data-go]'); if (!g) return; close();
+      var t = document.querySelector('.gnb [data-tab="' + g.getAttribute('data-go') + '"]'); if (t) t.click();
+    });
+    document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', k); } });
+    try { W.querySelector('.a').focus({ preventScroll: true }); } catch (e) {}
+  }
+  window.igWelcome = igWelcome;
   function srcName() { try { var o = JSON.parse(localStorage.getItem('ig_src') || 'null'); if (!o) return '알 수 없음'; var m = { naver: '네이버 광고', google: '구글 광고' }; var lp = o.lp ? decodeURIComponent(o.lp) : ''; var pg = lp === '/' ? '첫 화면' : /^\/b\//.test(lp) ? '입찰공고 ' + lp : /^\/a\//.test(lp) ? '지역 낙찰 ' + lp : /^\/c\//.test(lp) ? '업체 페이지' : lp; var d = o.t ? new Date(o.t) : null; return (m[o.s] || o.s) + (o.k ? ' (검색어: ' + o.k + ')' : '') + (o.c ? ' · 광고 묶음: ' + o.c : '') + (pg ? ' · 처음 본 화면: ' + pg : '') + (d ? ' · 첫 방문 ' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2) : ''); } catch (e) { return '알 수 없음'; } }
   function srcCode(how) {   // 관리자 화면용 짧은 기록(서버 칸 80자): v2|유입|검색어|광고묶음|처음 본 화면|첫 방문(분)|본인 선택
     var o = null; try { o = JSON.parse(localStorage.getItem('ig_src') || 'null'); } catch (e) {}
