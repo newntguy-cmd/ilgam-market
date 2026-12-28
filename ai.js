@@ -159,8 +159,10 @@
     var nn = N.toLocaleString('ko-KR');
     if (P.intent === 'help') {
       A.n = 0; A.rows = []; A.kind = 'help';
-      A.head = '낙찰 현장·업체에 관한 건 무엇이든 찾아 드려요.';
-      A.lines = ['예) 이번 주 경기 전기공사 몇 건? · 서울 1억 미만 건축 현장 · 착공 2주 안 큰 현장 · OO건설 최근 낙찰 · OO교육청 발주 공사'];
+      if (/안녕|하이|헬로|hello|hi\b|ㅎㅇ|반가|처음/i.test(q)) { A.head = '안녕하세요, 일감마켓 AI 매니저입니다.'; A.lines = ['찾고 싶은 현장을 평소 말하듯 물어보시면 낙찰 기록에서 바로 골라 드려요. 아래 예시를 눌러 보셔도 됩니다.']; }
+      else if (/고마|감사|땡큐|thank|ㄳ|ㄱㅅ/i.test(q)) { A.head = '도움이 됐다니 다행입니다.'; A.lines = ['다음 영업처가 필요할 때 지역이나 공종만 말씀해 주세요.']; }
+      else if (/누구|뭐야|뭐해|뭘\s*할|할\s*수\s*있/.test(q)) { A.head = '관급공사 낙찰 기록을 대신 찾아 드리는 매니저입니다.'; A.lines = ['지역·공종·금액·착공일·업체·발주처를 섞어서 물어보셔도 한 번에 찾아 드려요.']; }
+      else { HELPN++; A.head = HELPN > 1 ? '이번에도 낙찰과 관련된 말을 찾지 못했어요.' : '그 말은 낙찰 기록에서 찾을 수 없었어요.'; A.lines = ['지역이나 공종을 하나만 넣어 주시면 바로 찾아 드려요. 예를 들면 \'경기 전기\', \'서울 학교 공사\'처럼요.']; }
       A.cond = []; return A;
     }
     if (!N) {
@@ -244,7 +246,7 @@
     + '#igai .ia-af{flex:none;display:flex;gap:8px;padding:12px;border-top:1px solid #ece3cf;background:#fff}'
     + '#igai .ia-af textarea{flex:1;min-width:0;height:48px;max-height:120px;padding:12px 14px;border:1.5px solid #e3d6b8;border-radius:10px;font:inherit;font-size:16px;line-height:1.4;resize:none;color:#14171c;background:#fff}#igai .ia-af textarea:focus{outline:none;border-color:#f5a20a}'
     + '#igai .ia-af button{flex:none;width:76px;height:48px;border:0;border-radius:10px;background:#f5a20a;color:#14171c;font:inherit;font-size:16px;font-weight:800;cursor:pointer}#igai .ia-af button:disabled{opacity:.5;cursor:default}'
-    + '#igai .ia-lf{flex:none;padding:0 14px 10px;background:#fff;font-size:12.5px;color:#7a8087;text-align:center}'
+    + '#igai .ia-lf{flex:none;padding:0 14px 12px;background:#fff;text-align:center;line-height:1.45}#igai .ia-lf b{display:block;font-size:13.5px;font-weight:700;color:#14171c}#igai .ia-lf b::before{content:"";display:inline-block;width:6px;height:6px;margin:0 7px 2px 0;border-radius:50%;background:#f5a20a;vertical-align:middle}#igai .ia-lf span{display:block;font-size:12px;color:#8a8f98}#igai .ia-hx{margin:12px 0 0}'
     + '#igai .ia-dots{display:inline-flex;gap:4px}#igai .ia-dots i{width:7px;height:7px;border-radius:50%;background:#c9a45c;opacity:.35}#igai .ia-dots i.ia-on{opacity:1}'
     + '@media (max-width:600px){#igai{right:8px;left:8px;bottom:8px;width:auto;height:calc(100vh - 16px)}}';
 
@@ -272,10 +274,10 @@
     intro();
   }
   function foot() {
-    if (!signedIn()) { lf.textContent = '조달청 나라장터 공공데이터 기준 · 가입하면 바로 쓸 수 있어요'; return; }
-    var l = leftToday();
-    lf.textContent = l === Infinity ? '조달청 나라장터 공공데이터 기준 · 일감 마스터는 제한 없이 물어볼 수 있어요' : '오늘 남은 질문 ' + l + '번 · 일감 마스터는 제한 없이 물어볼 수 있어요';
+    var l = signedIn() ? leftToday() : 0, a = !signedIn() ? '가입하면 바로 물어볼 수 있어요' : l === Infinity ? '일감 마스터 · 질문 횟수 걱정 없이 쓰는 중' : '오늘 남은 질문 ' + l + '번 · 일감 마스터는 횟수 걱정 없이';
+    lf.textContent = ''; lf.appendChild(el('b', null, a)); lf.appendChild(el('span', null, '조달청 나라장터 공공데이터 기준'));
   }
+  var HELPN = 0;
   var EX = ['이번 주 서울 전기공사 낙찰 몇 건이에요?', '경기 1억 미만 건축 현장 보여줘', '착공 2주 안 남은 큰 현장 알려줘', '이번 달 소방 낙찰 많이 받은 업체는?', '최근 7일 학교 공사 낙찰 정리해줘'];
   function intro() {
     var m = el('div', 'ia-m ia-bot'), bb = el('div', 'ia-bb');
@@ -326,13 +328,13 @@
     var mq = el('div', 'ia-m ia-me'); mq.appendChild(el('span', null, q)); body.appendChild(mq);
     ta.value = ''; ta.style.height = '48px';
     if (!signedIn()) { gate('가입하면 바로 답해 드려요', '일감마켓 낙찰 기록은 가입한 분께만 보여 드려요. 가입하면 7일 동안 일감 마스터 기능을 전부 써 볼 수 있어요.', '가입하기', join); return; }
-    if (!leftToday()) { gate('오늘 질문을 다 쓰셨어요', '가입만 한 계정은 하루 ' + FREE_DAY + '번까지 물어볼 수 있어요. 일감 마스터는 제한 없이 물어볼 수 있어요.', '일감 마스터 보기', function () { location.href = '/pro.html#buy'; }); return; }
+    if (!leftToday()) { gate('오늘 질문을 다 쓰셨어요', '가입만 한 계정은 하루 ' + FREE_DAY + '번까지 물어볼 수 있어요. 일감 마스터는 횟수 걱정 없이 물어볼 수 있어요.', '일감 마스터 보기', function () { location.href = '/pro.html#buy'; }); return; }
     busy = true; sendB.disabled = true;
     var m = el('div', 'ia-m ia-bot'), bb = el('div', 'ia-bb'), wt = el('span', 'ia-dots'); for (var i = 0; i < 3; i++) wt.appendChild(el('i')); bb.appendChild(wt); m.appendChild(bb); body.appendChild(m); show(mq);
     var k = 0, tm = setInterval(function () { var d = wt.children; for (var j = 0; j < 3; j++) d[j].className = j === k % 3 ? 'ia-on' : ''; k++; }, 300);
     load().then(function () {
       var A = answer(q);
-      return polish(A).then(function (txt) { return [A, txt]; });
+      return (A.kind === 'help' ? Promise.resolve(null) : polish(A)).then(function (txt) { return [A, txt]; });
     }).then(function (x) {
       var A = x[0], txt = x[1];
       clearInterval(tm); bb.textContent = '';
@@ -343,8 +345,9 @@
       bb.appendChild(ln);
       var cd = el('div', 'ia-cd'); A.cond.forEach(function (c) { cd.appendChild(el('span', null, c)); }); bb.appendChild(cd);
       rowsOf(A, bb);
+      if (A.kind === 'help') { var hx = el('div', 'ia-ex ia-hx'); EX.slice(HELPN % 3, HELPN % 3 + 3).forEach(function (t) { var b = el('button', null, t); b.type = 'button'; b.addEventListener('click', function () { ask(t); }); hx.appendChild(b); }); bb.appendChild(hx); }
       if (A.n) bb.appendChild(el('div', 'ia-src', '조달청 나라장터 공공데이터 · ' + md(MAXD) + '까지 낙찰 기준' + (A.rows.length && !A.cos ? ' · 현장을 누르면 자세히 보여요' : '')));
-      addUse(); foot(); show(mq);
+      if (A.kind !== 'help') addUse(); foot(); show(mq);
       try { if (window.gtag) window.gtag('event', 'ai_ask', { n: A.n }); } catch (e) {}
     }).catch(function () {
       clearInterval(tm); bb.textContent = ''; bb.appendChild(el('div', 'ia-hd', '자료를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 물어봐 주세요.'));
