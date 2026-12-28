@@ -519,3 +519,5 @@ html body .ws .wkpi button.wid::after{height:22px!important;line-height:16px!imp
 html body .ws .wkpi button:not(.wid)::before{content:"";display:block;order:-1;height:22px;margin:0 0 4px;flex:none}
 html body .ws .wkpi small{min-height:20px}
 }
+/* 12/28 숫자 칸: 누르면 어디로 가는지 보이게 */
+html body .ws .wkpi span::after{content:" ›";font-weight:700;color:#b8862b}

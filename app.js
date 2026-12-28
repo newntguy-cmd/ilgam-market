@@ -651,14 +651,15 @@
     w.appendChild(b);
     var pop = el('div', 'pop');
     items.forEach(function (it) {
-      var l = el('label'), c = el('input'); c.type = 'checkbox'; c.checked = !!it.on;
+      var l = el('label'), c = el('input'); c.type = key === 'pd' ? 'radio' : 'checkbox'; if (key === 'pd') c.name = 'igpd'; c.checked = !!it.on;
       c.addEventListener('change', function () { S.shown = PAGE; S.kpi = ''; onPick(it); render(); });
-      l.appendChild(c); l.appendChild(document.createTextNode(it.t)); l.appendChild(el('i', null, (it.n || 0).toLocaleString('ko-KR'))); pop.appendChild(l);
+      l.appendChild(c); l.appendChild(document.createTextNode(it.t)); if (it.n !== null) l.appendChild(el('i', null, (it.n || 0).toLocaleString('ko-KR'))); pop.appendChild(l);
     });
     w.appendChild(pop); box.appendChild(w);
   }
   var RO = ['서울', '경기', '인천', '강원', '충북', '충남', '대전', '세종', '전북', '광주·전남', '경북', '대구', '경남', '부산', '울산', '제주'];
   var CHK = '';
+  var PDO = [['last', '최근 하루'], ['d3', '최근 3일'], ['week', '최근 7일'], ['m1', '최근 한 달'], ['all', '최근 두 달']];
   function renderChips() {
     var box = $('regionChips'); if (!box) return;
     if (S.tab !== 'win' && S.tab !== 'sch' && S.tab !== 'itm' && S.tab !== 'co') return;
@@ -666,6 +667,8 @@
     if (ck === CHK && box.firstChild) return; CHK = ck;
     box.textContent = '';
     var ok = S.items.length > 0;
+    // 낙찰일: 언제 낙찰된 현장을 볼지 (지역·공종과 같은 모양의 칸)
+    if (S.tab !== 'sch') ddBox(box, 'pd', '낙찰일', PDO.map(function (x) { return { t: x[1], v: x[0], n: null, on: S.kpi !== 'today' && S.period === x[0] }; }), function (it) { S.period = it.v; FOPEN = ''; if (it.v === 'm1' || it.v === 'all') loadFull(); });
     var rb = ok ? filtered('region') : [], rc = count(rb, function (r) { return r.rg || '미분류'; });
     ddBox(box, 'rg', '지역', RO.map(function (g) { return { t: g, v: g, n: rc[g], on: S.regions.indexOf(g) >= 0 }; }), function (it) { S.regions = toggle(S.regions, it.v); });
     var kb = ok ? filtered('kind') : [], kc = count(kb, function (r) { return r.cat; });
@@ -856,10 +859,10 @@
     var box = $('wkpi'); if (!box) return;
     var day = FULLD ? S.items.filter(function (r) { return r.d === FULLD; }) : [], sum = 0; day.forEach(function (r) { sum += r.amt || 0; });
     var V = {
-      today: [(FULLD ? md(FULLD) + ' ' : '') + '하루 낙찰', FULLD ? day.length : null, '건', FULLD ? '합계 ' + money(sum) : '\u00a0'],
-      cs7: ['이번 주 착공', KPIV.cs7, '곳', '지금 찾아갈 현장'],
-      doc: ['내역서 품목이 있는 현장', KPIV.n7, '곳', '최근 7일 · 품목으로 찾기'],
-      all: ['두 달 낙찰', KPIV.n, '건', '관급공사 전체']
+      today: ['최근 낙찰' + (FULLD ? ' · ' + md(FULLD) : ''), FULLD ? day.length : null, '건', FULLD ? '합계 ' + money(sum) + ' · 목록 보기' : '\u00a0'],
+      cs7: ['이번 주 착공 현장', KPIV.cs7, '곳', '착공 일정 보기'],
+      doc: ['내역서 품목 있는 현장', KPIV.n7, '곳', '내 품목으로 찾기'],
+      all: ['두 달간 관급공사 낙찰', KPIV.n, '건', '전체 목록 보기']
     };
     var ON = { today: S.kpi === 'today' && S.tab === 'win', cs7: S.tab === 'sch' && S.csr.length === 1 && S.csr[0] === 1, doc: S.tab === 'itm' && S.period === 'week' && !S.qi.length, all: S.tab === 'win' && S.period === 'all' && !S.kpi };
     Array.prototype.forEach.call(box.children, function (b) {
@@ -1471,7 +1474,7 @@
   }
 
   try { renderGnb(); } catch (e) {}
-  function setDay() { var dc = {}; S.items.forEach(function (r) { if (r.d) dc[r.d] = (dc[r.d] || 0) + 1; }); FULLD = Object.keys(dc).sort().reverse().filter(function (k) { return dc[k] >= 200; })[0] || S.maxD; }
+  function setDay() { var dc = {}; S.items.forEach(function (r) { if (r.d) dc[r.d] = (dc[r.d] || 0) + 1; }); FULLD = Object.keys(dc).sort().reverse().filter(function (k) { return dc[k] >= 50; })[0] || S.maxD; }
   function boot(data) {
     S.items = data.items || []; S.items.forEach(function (r) { r.cat = catOf(r); if (r.ck && !r.cc) r.cc = r.co; }); S.corp = data.corp || {}; S.sample = !!data.sample; S.partial = !!data.partial;
     S.maxD = S.items.reduce(function (m, r) { return r.d && r.d > m ? r.d : m; }, ''); setDay();
@@ -1567,7 +1570,7 @@
       var d = dd[0];
       boot(d);
       // 60일 전체는 필요한 화면(기간 '전체 60일'·검색·관심업체 등)을 열 때 받습니다. 손가락이 닿기 시작하면 미리 받아 둡니다.
-      ['wper', 'fQ', 'wtabs', 'wkpi'].forEach(function (id) { var e = $(id); if (e) ['pointerdown', 'focus'].forEach(function (ev) { e.addEventListener(ev, loadFull, { once: true, passive: true }); }); });
+      ['wper', 'fQ', 'wtabs', 'wkpi', 'regionChips'].forEach(function (id) { var e = $(id); if (e) ['pointerdown', 'focus'].forEach(function (ev) { e.addEventListener(ev, loadFull, { once: true, passive: true }); }); });
       // 로그인한 분·관심업체를 담아 둔 분은 전체 자료를 미리 받아 둬서, 관심업체·검색을 눌렀을 때 기다림 없이 바로 뜨게 합니다
       if (curEmail() || wlCount()) setTimeout(loadFull, 800);
     }).catch(function () {

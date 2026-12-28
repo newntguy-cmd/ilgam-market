@@ -89,11 +89,11 @@ def main():
     R = json.load(open(os.path.join(ROOT, "data", "recent.json"), encoding="utf-8"))
     dc = {}
     for x in it: dc[x["d"]] = dc.get(x["d"], 0) + 1
-    full = ([k for k in sorted(dc, reverse=True) if dc[k] >= 200] or [max(dc)])[0]
+    full = ([k for k in sorted(dc, reverse=True) if dc[k] >= 50] or [max(dc)])[0]
     day = [x for x in it if x["d"] == full]; sm = sum(x.get("amt") or 0 for x in day)
     n7 = json.load(open(os.path.join(ROOT, "data", "itx.json"), encoding="utf-8")).get("n7")
-    V = {"today": (md(full) + " 하루 낙찰", len(day), "건", "합계 " + money(sm)), "cs7": ("이번 주 착공", R.get("cs7"), "곳", "지금 찾아갈 현장"),
-         "doc": ("내역서 품목이 있는 현장", n7, "곳", "최근 7일 · 품목으로 찾기"), "all": ("두 달 낙찰", R.get("n"), "건", "관급공사 전체")}
+    V = {"today": ("최근 낙찰 · " + md(full), len(day), "건", "합계 " + money(sm) + " · 목록 보기"), "cs7": ("이번 주 착공 현장", R.get("cs7"), "곳", "착공 일정 보기"),
+         "doc": ("내역서 품목 있는 현장", n7, "곳", "내 품목으로 찾기"), "all": ("두 달간 관급공사 낙찰", R.get("n"), "건", "전체 목록 보기")}
     for k, (a, v, u, sub) in V.items():
         if v is None: continue
         s = re.sub(r'(<button type="button" data-k="%s"[^>]*>)<small>[^<]*</small><b>.*?</b><span>[^<]*</span>' % k,
