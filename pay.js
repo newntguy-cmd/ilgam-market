@@ -59,7 +59,7 @@
     if(!window.TossPayments){say('결제창을 준비하는 중이에요. 잠시 뒤 한 번 더 눌러 주세요.');return;}
     var tp=window.TossPayments(P.CLIENT_KEY);
     if(/IlgamApp/.test(navigator.userAgent))return;
-    tp.payment({customerKey:A.user.uid}).requestPayment({
+    try{window.igEv&&window.igEv('pay')}catch(e){}tp.payment({customerKey:A.user.uid}).requestPayment({
       method:'CARD',amount:{currency:'KRW',value:pp(plan)},orderId:orderId,
       orderName:P.plans[plan].name+(pp(plan)<P.plans[plan].amount?' (오픈 프로모션)':''),customerEmail:A.user.email,
       successUrl:location.origin+'/pay-result.html',failUrl:location.origin+'/pay-result.html'

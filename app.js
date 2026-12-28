@@ -174,7 +174,7 @@
     clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('on'); }, 6000);
   }
   var mode = 'login';
-  var PIT0 = null; function openLogin(m, row) { if (window.IGAUTH && window.IGAUTH.user) { location.href = 'pro.html#buy'; return; } setMode(m === 'signup' ? 'signup' : 'login'); var pt = document.querySelector('#lg .pitch'); if (pt) { if (PIT0 === null) PIT0 = pt.innerHTML; if (row) { pt.innerHTML = ''; pt.appendChild(el('b', null, '이 현장은 가입하면 바로 보입니다')); pt.appendChild(el('span', null, '가입 후 7일, 내역서 품목 · 착공 D-day · 아침 7:30 메일까지')); } else pt.innerHTML = PIT0; } $('lgErr').textContent = ''; var d = $('lg'); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); $('lgEm').focus(); }
+  var PIT0 = null; function openLogin(m, row) { if (window.IGAUTH && window.IGAUTH.user) { location.href = 'pro.html#buy'; return; } setMode(m === 'signup' ? 'signup' : 'login'); if (m === 'signup') ev('open'); var pt = document.querySelector('#lg .pitch'); if (pt) { if (PIT0 === null) PIT0 = pt.innerHTML; if (row) { pt.innerHTML = ''; pt.appendChild(el('b', null, '이 현장은 가입하면 바로 보입니다')); pt.appendChild(el('span', null, '가입 후 7일, 내역서 품목 · 착공 D-day · 아침 7:30 메일까지')); } else pt.innerHTML = PIT0; } $('lgErr').textContent = ''; var d = $('lg'); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); $('lgEm').focus(); }
   function telOk(v) { var n = String(v || '').replace(/[^0-9]/g, ''); if (!/^010[2-9]\d{7}$/.test(n) && !/^01[16789][1-9]\d{6,7}$/.test(n)) return false; var r = n.slice(3), m = r.slice(0, r.length - 4), l = r.slice(-4); if (/^(\d)\1+$/.test(r)) return false; if (/^(\d)\1+$/.test(m) && /^(\d)\1+$/.test(l)) return false; if ('0123456789012345678'.indexOf(r) >= 0 || '9876543210987654321'.indexOf(r) >= 0) return false; if (m === l && /^(\d\d)\1$/.test(l)) return false; return true; }
   var SN2 = '남궁 황보 제갈 선우 독고 사공 서문 동방 어금 망절 무본'.split(' '), SN1 = '김이박최정강조윤장임한오서신권황안송전홍유고문양손배백허남심노하곽성차주우구민류나진지엄채원천방공현함변염여추도소석선설마길연위표명기반왕금옥육인맹제모탁국어은편용예경봉사부가복태목형피두감음빈동온호범좌팽승간상갈시화견당묵백봉'.split('');
   var NM_BAD = /^(홍길동|김철수|이영희|아무개|테스트|관리자|운영자|회원|고객|이름|사장|대표|실장|과장|부장|대리|팀장|담당자|직원|사용자|일감마켓|일감|익명|비공개|무명|성명|본인|나|저|모름|없음)$/;
@@ -182,7 +182,7 @@
   var SMS_ON = true; // 문자 인증: Firebase 결제(Blaze) 켜지면 true
   var SMS_TEL = '', SMS_OFF = !SMS_ON;
   function smsReset() { SMS_TEL = ''; var cd = $('lgCd'); if (cd) cd.hidden = !(SMS_ON && mode === 'signup'); var c = $('lgCode'); if (c) c.value = ''; var n = $('lgCdN'); if (n) n.textContent = ''; var re = $('lgRe'); if (re) { re.textContent = '인증번호 받기'; re.disabled = false; } }
-  window.igJoinRow = function () { openLogin('signup', 1); };
+  window.igJoinRow = function () { ev('blur'); openLogin('signup', 1); };
   window.igSignup = function () { openLogin('signup'); };
   function setMode(m) {
     mode = m; smsReset();
@@ -218,7 +218,7 @@
       if (!A.sendCode) { $('lgErr').textContent = '잠시 뒤 다시 시도해 주세요.'; btn.disabled = false; return; }
       if (SMS_OFF) pr = A.signup($('lgEm').value.trim(), $('lgPw').value);
       else if (SMS_TEL !== tel) {
-        A.sendCode(tel).then(function () { btn.disabled = false; SMS_TEL = tel; cd.hidden = false; btn.textContent = '인증하고 가입하기'; $('lgErr').textContent = ''; $('lgCdN').textContent = '문자를 보냈습니다 · ' + _pf.phone; $('lgRe').textContent = '다시 받기'; try { $('lgCode').focus({ preventScroll: true }); } catch (x) {} }, function (er) { if (er && er.off) { SMS_OFF = true; fin(A.signup($('lgEm').value.trim(), $('lgPw').value)); return; } $('lgErr').textContent = er.message; btn.disabled = false; });
+        A.sendCode(tel).then(function () { ev('sms'); btn.disabled = false; SMS_TEL = tel; cd.hidden = false; btn.textContent = '인증하고 가입하기'; $('lgErr').textContent = ''; $('lgCdN').textContent = '문자를 보냈습니다 · ' + _pf.phone; $('lgRe').textContent = '다시 받기'; try { $('lgCode').focus({ preventScroll: true }); } catch (x) {} }, function (er) { ev('smsfail'); if (er && er.off) { SMS_OFF = true; fin(A.signup($('lgEm').value.trim(), $('lgPw').value)); return; } $('lgErr').textContent = er.message; btn.disabled = false; });
         return;
       }
       else {
@@ -231,7 +231,7 @@
     function fin(pr) {
     pr.then(function () {
       if (_pf) { window.__pfDone = true; try { localStorage.setItem('ig_pf', '1'); } catch (e) {} if (A.profile) A.profile(_pf).catch(function () {}); sendJoin(_pf, $('lgEm').value.trim()); _pf.src = srcCode(_pf.how); setTimeout(function () { srv('/profile', _pf).catch(function () {}); }, 1200); }
-      $('lg').close(); $('lgPw').value = ''; if (_m === 'signup' && window.igConv) window.igConv('signup'); if (_m === 'signup') setTimeout(function () { igWelcome(_pf && _pf.name); }, 250);
+      $('lg').close(); $('lgPw').value = ''; if (_m === 'signup' && window.igConv) window.igConv('signup'); if (_m === 'signup') { ev('join'); setTimeout(function () { igWelcome(_pf && _pf.name); }, 250); }
     }, function (er) { $('lgErr').textContent = er.message; }).then(function () { btn.disabled = false; });
     }
   });
@@ -254,13 +254,14 @@
     function close() { W.remove(); }
     W.addEventListener('click', function (e) {
       if (e.target === W || e.target.closest('.x')) return close();
-      var g = e.target.closest('[data-go]'); if (!g) return; close();
+      var g = e.target.closest('[data-go]'); if (!g) return; ev('wel'); close();
       var t = document.querySelector('.gnb [data-tab="' + g.getAttribute('data-go') + '"]'); if (t) t.click();
     });
     document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', k); } });
     try { W.querySelector('.a').focus({ preventScroll: true }); } catch (e) {}
   }
   window.igWelcome = igWelcome;
+  function ev(n) { try { window.igEv && window.igEv(n); } catch (e) {} }
   function srcName() { try { var o = JSON.parse(localStorage.getItem('ig_src') || 'null'); if (!o) return '알 수 없음'; var m = { naver: '네이버 광고', google: '구글 광고' }; var lp = o.lp ? decodeURIComponent(o.lp) : ''; var pg = lp === '/' ? '첫 화면' : /^\/b\//.test(lp) ? '입찰공고 ' + lp : /^\/a\//.test(lp) ? '지역 낙찰 ' + lp : /^\/c\//.test(lp) ? '업체 페이지' : lp; var d = o.t ? new Date(o.t) : null; return (m[o.s] || o.s) + (o.k ? ' (검색어: ' + o.k + ')' : '') + (o.c ? ' · 광고 묶음: ' + o.c : '') + (pg ? ' · 처음 본 화면: ' + pg : '') + (d ? ' · 첫 방문 ' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2) : ''); } catch (e) { return '알 수 없음'; } }
   function srcCode(how) {   // 관리자 화면용 짧은 기록(서버 칸 80자): v2|유입|검색어|광고묶음|처음 본 화면|첫 방문(분)|본인 선택
     var o = null; try { o = JSON.parse(localStorage.getItem('ig_src') || 'null'); } catch (e) {}

@@ -314,3 +314,14 @@ try{var _s=+localStorage.getItem('ig_seen')||0;if(_s&&Date.now()-_s>120000)docum
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
   setTimeout(run, 1500);
 })();
+
+// 가입·결제까지 어디서 빠지는지 단계별로 셉니다(기기마다 하루 1번, 개인 정보 없음)
+window.igEv = function (e) {
+  try {
+    if (navigator.webdriver) return;
+    var v = localStorage.getItem('ig_vid') || ''; if (!v || v === 'owner' || localStorage.getItem('ig_owner')) return;
+    var k = 'ig_ev_' + e + '_' + new Date(Date.now() + 324e5).toISOString().slice(0, 10); if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1');
+    fetch('https://ilgam-pay.newntguy.workers.dev/ev', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ v: v, e: e }) }).catch(function () {});
+  } catch (x) {}
+};
+if (/\/pro\.html$/.test(location.pathname)) setTimeout(function () { window.igEv('pro'); }, 800);

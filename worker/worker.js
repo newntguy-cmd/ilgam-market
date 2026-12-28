@@ -245,9 +245,9 @@ async function stats(env, adminIds) {
   let visits = [];
   try {
     const vk = []; for (let i = 13; i >= 0; i--) vk.push(kst(now - i * 86400000));
-    const vr = (await env.DB.prepare("SELECT k, n FROM vcount WHERE k LIKE 'd:%' OR k LIKE 's:%'").all()).results || [];
+    const vr = (await env.DB.prepare("SELECT k, n FROM vcount WHERE k LIKE 'd:%' OR k LIKE 's:%' OR k LIKE 'e:%'").all()).results || [];
     const vm = {}; vr.forEach((x) => { vm[x.k] = x.n; });
-    visits = vk.map((day) => { const s = {}; vr.forEach((x) => { if (x.k.indexOf('s:' + day + ':') === 0) s[x.k.slice(day.length + 3)] = x.n; }); return { day, n: vm['d:' + day] || 0, src: s }; });
+    visits = vk.map((day) => { const s = {}; vr.forEach((x) => { if (x.k.indexOf('s:' + day + ':') === 0) s[x.k.slice(day.length + 3)] = x.n; }); const ev = {}; vr.forEach((x) => { if (x.k.indexOf('e:' + day + ':') === 0) ev[x.k.slice(day.length + 3)] = x.n; }); return { day, n: vm['d:' + day] || 0, src: s, ev }; });
   } catch (e) {}
   return { ok: true, now, visits, users: { total: users.length, today: cnt(d0), d7: cnt(d7), d30: cnt(d30), days }, pro: { active: pro, orders: paid, revenue, firstPrice: firstN }, gift: { limit: FREE_GIFT, opens: opens.n, users: opens.u }, buy: { total: buy.n, d7: buy7.n }, recent: recent.slice(0, 10), proUsers, members };
 }
@@ -346,6 +346,7 @@ async function buy(req, env) {
 
 
 // 방문자 수(투데이): 기기 하나당 하루 한 번만 셉니다. 개인 정보는 남기지 않습니다(무작위 기기 번호만).
+async function ev(req, env) { if (!env.DB) return J(req, { ok: false }, 500); const day = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); let vid = '', e = ''; try { const b = (await req.json()) || {}; vid = String(b.v || '').replace(/[^a-z0-9]/gi, '').slice(0, 40); e = String(b.e || '').replace(/[^a-z]/g, '').slice(0, 12); } catch (x) {} if (!['blur', 'open', 'sms', 'smsfail', 'join', 'wel', 'pro', 'pay'].includes(e) || vid.length < 8 || /bot|crawl|spider|headless/i.test(req.headers.get('user-agent') || '')) return J(req, { ok: true }); await env.DB.prepare('CREATE TABLE IF NOT EXISTS evseen(day TEXT NOT NULL, e TEXT NOT NULL, vid TEXT NOT NULL, PRIMARY KEY(day, e, vid))').run(); const r = await env.DB.prepare('INSERT OR IGNORE INTO evseen(day, e, vid) VALUES(?, ?, ?)').bind(day, e, vid).run(); if (r && r.meta && r.meta.changes) await env.DB.prepare("INSERT INTO vcount(k, n) VALUES(?, 1) ON CONFLICT(k) DO UPDATE SET n = n + 1").bind('e:' + day + ':' + e).run(); return J(req, { ok: true }); }
 async function hit(req, env) {
   if (!env.DB) return J(req, { ok: false }, 500);
   const day = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
@@ -392,7 +393,7 @@ export default {
     env = { ...env, PRO: env.PRO || env.PR0 }; // 이름 철자(O/0) 어느 쪽이든 동작
     const url = new URL(req.url);
     if (url.pathname.startsWith('/admin/')) { if (!env.DB) return J(req, { ok: false, message: 'DB 연결이 없습니다.' }, 500); return admin(req, env, url); }
-    if (url.pathname === '/hit' && req.method === 'POST') return hit(req, env);
+    if (url.pathname === '/hit' && req.method === 'POST') return hit(req, env); if (url.pathname === '/ev' && req.method === 'POST') return ev(req, env);
     if (url.pathname === '/offer') return J(req, { ok: true, firstPrice: Date.now() < P30_PAY_END ? FIRST_30 : 0, listPrice: PLANS['30'].amount, promo: Date.now() < PROMO_END ? { plan: '365', plusDays: 30, until: '2026-12-31' } : null });
     if (url.pathname === '/buy' && req.method === 'POST') return buy(req, env);
     const me = await whoami(req);
