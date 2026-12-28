@@ -287,3 +287,30 @@ try{var _s=+localStorage.getItem('ig_seen')||0;if(_s&&Date.now()-_s>120000)docum
 
 // 폰 '뒤로' 버튼 처리 (전체메뉴·팝업은 닫고, 앱에서는 첫 화면으로)
 (function () { if (window.__igBack) return; var t = document.createElement('script'); t.src = '/back.js?v=5'; t.defer = true; document.head.appendChild(t); })();
+
+// 비밀번호 칸 오른쪽 눈 모양: 눌러서 입력한 비밀번호 보기/숨기기
+(function () {
+  var EYE = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  var OFF = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.4 10.4 0 0 1 12 19C5 19 1 12 1 12a18.5 18.5 0 0 1 5.1-5.9M9.9 5.2A9.7 9.7 0 0 1 12 5c7 0 11 7 11 7a18.6 18.6 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2"/><path d="M1 1l22 22"/></svg>';
+  function css() {
+    if (document.getElementById('pwvcss')) return;
+    var s = document.createElement('style'); s.id = 'pwvcss';
+    s.textContent = '.pwv{position:relative;display:block;flex:1;min-width:0}.pwv>input{width:100%;padding-right:50px!important}.pwv>button{position:absolute;right:4px;top:50%;transform:translateY(-50%)!important;width:44px;height:44px;min-height:0!important;padding:0!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important;color:#6b6f76;cursor:pointer;display:flex;align-items:center;justify-content:center}.pwv>button:hover{color:#14171c}';
+    document.head.appendChild(s);
+  }
+  function wrap(inp) {
+    if (inp.__pwv) return; inp.__pwv = 1; css();
+    var w = document.createElement('span'); w.className = 'pwv';
+    inp.parentNode.insertBefore(w, inp); w.appendChild(inp);
+    var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', '비밀번호 보기'); b.innerHTML = EYE;
+    b.addEventListener('click', function () {
+      var on = inp.type === 'password'; inp.type = on ? 'text' : 'password';
+      b.innerHTML = on ? OFF : EYE; b.setAttribute('aria-label', on ? '비밀번호 숨기기' : '비밀번호 보기');
+      try { inp.focus({ preventScroll: true }); } catch (e) {}
+    });
+    w.appendChild(b);
+  }
+  function run() { [].forEach.call(document.querySelectorAll('input[type=password]'), wrap); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+  setTimeout(run, 1500);
+})();
