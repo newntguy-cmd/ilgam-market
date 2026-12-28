@@ -1172,3 +1172,20 @@ html body.pay footer .biz .bi{font-size:13px;color:#8a8f98}
 .buy .pstep strong{display:block;font-size:15px;font-weight:800;color:#14171c;letter-spacing:-.02em}
 .buy .pstep span{display:block;margin-top:3px;font-size:13px;line-height:1.45;color:#5b6270;word-break:keep-all}
 @media (max-width:760px){.buy .pstep{grid-template-columns:1fr 1fr}}
+
+/* 12/28 가입 안내창: 어두운 첫 화면과 겹치지 않게 밝은 카드로 (색감 이원화) */
+html body #bn{background:rgba(6,8,12,.74)!important}
+html body #bn .pn{background:#fbf8f2!important;border-top:4px solid #c9a45c;box-shadow:0 30px 70px rgba(0,0,0,.55)!important}
+html body #bn .bnL{background:#fbf8f2!important;color:#14171c!important;box-shadow:none!important}
+html body #bn .bnH b{color:#14171c!important}
+html body #bn .bnBig b{color:#b8862b!important;text-shadow:none!important}
+html body #bn .bnBig u{color:#b8862b!important}
+html body #bn .bnSub{color:#4a4f57!important}
+html body #bn .bnL h2{color:#14171c!important;text-shadow:none!important}
+html body #bn .bnL h2 em{color:#b8862b!important}
+html body #bn .bnL .ch div{background:#fff!important;box-shadow:0 0 0 1px rgba(20,23,28,.1)!important}
+html body #bn .bnL .ch b{color:#b8862b!important}
+html body #bn .bnL .ch span{color:#4a4f57!important}
+html body #bn .bnL p{color:#4a4f57!important}
+html body #bn .bnF{background:#f3eee3!important;border-top:1px solid #e6dcc8!important}
+html body #bn .x{background:rgba(20,23,28,.08)!important;color:#14171c!important}
