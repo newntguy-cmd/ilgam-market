@@ -92,8 +92,8 @@ def main():
     full = ([k for k in sorted(dc, reverse=True) if dc[k] >= 50] or [max(dc)])[0]
     day = [x for x in it if x["d"] == full]; sm = sum(x.get("amt") or 0 for x in day)
     n7 = json.load(open(os.path.join(ROOT, "data", "itx.json"), encoding="utf-8")).get("n7")
-    V = {"today": ("최근 낙찰 · " + md(full), len(day), "건", "합계 " + money(sm) + " · 목록 보기"), "cs7": ("이번 주 착공 현장", R.get("cs7"), "곳", "착공 일정 보기"),
-         "doc": ("내역서 품목 있는 현장", n7, "곳", "내 품목으로 찾기"), "all": ("두 달간 관급공사 낙찰", R.get("n"), "건", "전체 목록 보기")}
+    V = {"today": (md(full) + " 낙찰된 공사", len(day), "건", "합계 " + money(sm) + " · 업체·금액 보기"), "cs7": ("이번 주 착공하는 현장", R.get("cs7"), "곳", "착공 날짜순 보기"),
+         "doc": ("품목까지 보이는 현장", n7, "곳", "내 품목으로 찾기"), "all": ("두 달간 관급공사 낙찰", R.get("n"), "건", "지역·공종으로 찾기")}
     for k, (a, v, u, sub) in V.items():
         if v is None: continue
         s = re.sub(r'(<button type="button" data-k="%s"[^>]*>)<small>[^<]*</small><b>.*?</b><span>[^<]*</span>' % k,

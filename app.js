@@ -241,7 +241,7 @@
   function igWelcome(name) {
     var old = document.getElementById('igWel'); if (old) old.remove();
     var cs = '', it = '';
-    try { [].forEach.call(document.querySelectorAll('.wkpi button'), function (b) { var t = b.textContent; var n = (b.querySelector('b') || {}).textContent || ''; if (/이번 주 착공/.test(t)) cs = n.replace(/\s+/g, ''); if (/내역서 품목/.test(t)) it = n.replace(/\s+/g, ''); }); } catch (e) {}
+    try { [].forEach.call(document.querySelectorAll('.wkpi button'), function (b) { var k = b.getAttribute('data-k'); var n = (b.querySelector('b') || {}).textContent || ''; if (k === 'cs7') cs = n.replace(/\s+/g, ''); if (k === 'doc') it = n.replace(/\s+/g, ''); }); } catch (e) {}
     var W = document.createElement('div'); W.id = 'igWel'; W.setAttribute('role', 'dialog'); W.setAttribute('aria-modal', 'true');
     var nm = (name || '').replace(/[<>&"]/g, '');
     W.innerHTML = '<style>#igWel{position:fixed;inset:0;z-index:2147483002;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(6,8,12,.74)}#igWel .p{width:min(460px,100%);background:#fbf8f2;border-top:4px solid #c9a45c;border-radius:16px;padding:30px 24px 18px;box-shadow:0 30px 70px rgba(0,0,0,.55);color:#14171c}#igWel .ok{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:#1f7a4d}#igWel .ok i{width:10px;height:10px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 5px rgba(34,197,94,.18)}#igWel h2{margin:12px 0 6px;font-size:25px;line-height:1.35;font-weight:800;letter-spacing:-.03em;word-break:keep-all}#igWel h2 em{font-style:normal;color:#b8862b}#igWel .s{margin:0 0 18px;font-size:16px;color:#4a4f57;word-break:keep-all}#igWel .a{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 10px;padding:16px 16px;border:1px solid #e8dfcc;border-radius:12px;background:#fff;text-align:left;font-family:inherit;cursor:pointer;color:#14171c;min-height:0}#igWel .a:hover{border-color:#c9a45c}#igWel .a b{display:block;font-size:18px;font-weight:800;letter-spacing:-.02em}#igWel .a span{display:block;margin-top:2px;font-size:14px;color:#6b6f76}#igWel .a em{flex:none;margin-left:auto;font-style:normal;font-size:22px;color:#b8862b}#igWel .a i.n{font-style:normal;flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#ffd257,#f5a20a);color:#3a2a06;font-weight:800;font-size:16px}#igWel .x{display:block;margin:6px auto 0;padding:10px 16px;background:none;border:0;color:#6b6f76;font:inherit;font-size:15px;cursor:pointer;min-height:0}</style>'
@@ -859,10 +859,10 @@
     var box = $('wkpi'); if (!box) return;
     var day = FULLD ? S.items.filter(function (r) { return r.d === FULLD; }) : [], sum = 0; day.forEach(function (r) { sum += r.amt || 0; });
     var V = {
-      today: ['최근 낙찰' + (FULLD ? ' · ' + md(FULLD) : ''), FULLD ? day.length : null, '건', FULLD ? '합계 ' + money(sum) + ' · 목록 보기' : '\u00a0'],
-      cs7: ['이번 주 착공 현장', KPIV.cs7, '곳', '착공 일정 보기'],
-      doc: ['내역서 품목 있는 현장', KPIV.n7, '곳', '내 품목으로 찾기'],
-      all: ['두 달간 관급공사 낙찰', KPIV.n, '건', '전체 목록 보기']
+      today: [(FULLD ? md(FULLD) + ' ' : '최근 ') + '낙찰된 공사', FULLD ? day.length : null, '건', FULLD ? '합계 ' + money(sum) + ' · 업체·금액 보기' : '\u00a0'],
+      cs7: ['이번 주 착공하는 현장', KPIV.cs7, '곳', '착공 날짜순 보기'],
+      doc: ['품목까지 보이는 현장', KPIV.n7, '곳', '내 품목으로 찾기'],
+      all: ['두 달간 관급공사 낙찰', KPIV.n, '건', '지역·공종으로 찾기']
     };
     var ON = { today: S.kpi === 'today' && S.tab === 'win', cs7: S.tab === 'sch' && S.csr.length === 1 && S.csr[0] === 1, doc: S.tab === 'itm' && S.period === 'week' && !S.qi.length, all: S.tab === 'win' && S.period === 'all' && !S.kpi };
     Array.prototype.forEach.call(box.children, function (b) {
