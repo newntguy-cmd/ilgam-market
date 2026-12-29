@@ -1,5 +1,5 @@
 {
- "dailyBudget": 15000,
+ "dailyBudget": 10000,
  "bids": {
   "건설영업": 700,
   "관급공사": 1500,
@@ -51,7 +51,7 @@
   "낙찰현장": 400,
   "낙찰정보": 400
  },
- "groupBudget": 15000,
+ "groupBudget": 10000,
  "groupBid": 300,
  "mobileWeight": 160,
  "probe": [
