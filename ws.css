@@ -549,7 +549,7 @@ html body .ws .wkpi button b i{font-size:13.5px!important}
 /* 12/31 테두리 색감: 금빛 라인 + 표 머리 따뜻한 톤 */
 html body .ws .wkpi{border:1.5px solid #d4b26a!important;box-shadow:0 6px 22px rgba(34,50,90,.10)!important}
 html body .ws .wkpi>button{border-color:#d6dcea!important}
-html body .ws table thead th{background:#f3f5fa!important;border-bottom:2px solid #22325a!important;color:#14171c!important}
+html body .ws table thead th{background:#f3f5fa!important;border-bottom:2px solid #e0a21c!important;color:#14171c!important}
 html body .ws input[type=search]:focus,html body .ws input[type=text]:focus{border-color:#e0a21c!important;box-shadow:0 0 0 3px rgba(245,162,10,.18)!important}
 /* 12/31 바탕 아이보리: 메뉴는 더 밝게, 본문은 살짝 짙게 · 카드와 표는 흰색 유지 */
 html body:not(.ph) #res{background:#fbf8f0!important}
