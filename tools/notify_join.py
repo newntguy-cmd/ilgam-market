@@ -47,7 +47,7 @@ print(f"명단 {len(mem)}명, 새 가입 {0 if first else len(new)}명{' (기준
 if not first and new:
     try:
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import welcome_mail
-        own = lambda e: e.startswith("newntguy") or e.endswith("@ilgammarket.co.kr") or e == "inokhoney@naver.com"
+        own = lambda e: e.startswith("newntguy") or e.endswith("@ilgammarket.co.kr") or __import__("hashlib").sha256(e.encode()).hexdigest()[:16] == "f51083fd757de8db"
         with smtplib.SMTP("smtp.gmail.com", 587, timeout=30) as ws:
             ws.starttls(); ws.login(os.environ["SMTP_USER"], os.environ["SMTP_PASS"]); n = 0
             for e in new:

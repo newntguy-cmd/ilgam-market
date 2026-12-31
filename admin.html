@@ -46,7 +46,7 @@ html,body{max-width:100%;overflow-x:hidden}
 <script src="/back.js?v=5" defer></script><script type="module" src="/auth.js?v=7"></script>
 <script>
 (function(){
-var W='https://ilgam-pay.newntguy.workers.dev',$=function(i){return document.getElementById(i)};
+var FAM=function(e){return (function(s){var h=2166136261;s=unescape(encodeURIComponent(s));for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return ('0000000'+h.toString(16)).slice(-8)})(e)==='722f8832'};var W='https://ilgam-pay.newntguy.workers.dev',$=function(i){return document.getElementById(i)};
 function won(n){return Number(n).toLocaleString('ko-KR')+'원'}
 function kp(l,v,s,hot){return '<div'+(hot?' class="hot"':'')+'><small>'+l+'</small><b>'+v+'</b>'+(s?'<em>'+s+'</em>':'')+'</div>'}
 function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -71,7 +71,7 @@ function showM(m){var fd=function(ms){var t=new Date(ms);return t.getFullYear()+
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.id');if(!a)return;e.preventDefault();var m=(window.__mem||[])[+a.getAttribute('data-i')];if(m)showM(m)});
 function draw(d){
   var u=d.users,p=d.pro,max=Math.max.apply(null,u.days.map(function(x){return x.n}).concat([1]));
-  var MM=d.members||[],OWN=function(m){var e=(m.email||'').toLowerCase();return m.admin||e.indexOf('newntguy')===0||e==='inokhoney@naver.com'||/@ilgammarket\.co\.kr$/.test(e)};
+  var MM=d.members||[],OWN=function(m){var e=(m.email||'').toLowerCase();return m.admin||e.indexOf('newntguy')===0||FAM(e)||/@ilgammarket\.co\.kr$/.test(e)};
   var G=MM.filter(function(m){return !OWN(m)}),mine=MM.length-G.length,now=Date.now(),t0=new Date();t0.setHours(0,0,0,0);
   var gp=[];G.forEach(function(m){(m.pays||[]).forEach(function(o){gp.push(o)})});
   var gT=G.filter(function(m){return m.at>=t0.getTime()}).length,g7=G.filter(function(m){return m.at>=now-7*864e5}).length,g30=G.filter(function(m){return m.at>=now-30*864e5}).length;
@@ -88,7 +88,7 @@ function draw(d){
   var M=d.members||[];window.__mem=M;
   if(M.length){var fd=function(ms){var t=new Date(ms);return t.getFullYear()+'.'+(t.getMonth()+1)+'.'+t.getDate()};
     h+='<section class="box mem"><h2>가입자 명단 '+M.length+'명 <span style="font-size:13px;color:var(--mute);font-weight:400">아이디를 누르면 누구인지 보여요</span></h2><table><tr><th>가입일</th><th>이름</th><th>휴대폰</th><th>아이디</th><th>상태</th></tr>'
-    +M.map(function(m,i){var live=m.until>Date.now();return '<tr><td>'+fd(m.at)+'</td><td>'+esc(m.name||'-')+'</td><td>'+esc(m.phone?m.phone.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3'):'-')+'</td><td><a class="id" data-i="'+i+'">'+esc(m.email||m.uid.slice(0,8))+'</a>'+(OWN(m)&&!m.admin?' <span class="tg o">'+((m.email||'').toLowerCase()==='inokhoney@naver.com'?'형님 가족':'형님 계정')+'</span>':'')+'</td><td>'+(m.admin?'<span class="tg o">관리자</span> ':'')+(live?'<span class="tg p">결제 회원</span>':'<span class="tg f">무료</span>')+'</td></tr>'}).join('')+'</table></section>'}
+    +M.map(function(m,i){var live=m.until>Date.now();return '<tr><td>'+fd(m.at)+'</td><td>'+esc(m.name||'-')+'</td><td>'+esc(m.phone?m.phone.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3'):'-')+'</td><td><a class="id" data-i="'+i+'">'+esc(m.email||m.uid.slice(0,8))+'</a>'+(OWN(m)&&!m.admin?' <span class="tg o">'+(FAM((m.email||'').toLowerCase())?'형님 가족':'형님 계정')+'</span>':'')+'</td><td>'+(m.admin?'<span class="tg o">관리자</span> ':'')+(live?'<span class="tg p">결제 회원</span>':'<span class="tg f">무료</span>')+'</td></tr>'}).join('')+'</table></section>'}
   else h+='<section class="box mem"><h2>가입자 명단</h2><p style="font-size:14px;color:var(--mute)">결제 서버 반영 후부터 여기에 이름·회사·연락처와 함께 나와요.</p></section>';
   $('dash').innerHTML=h;$('dash').hidden=false;$('tools').hidden=false;
 }

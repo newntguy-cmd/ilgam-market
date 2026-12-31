@@ -61,7 +61,7 @@ hsh = lambda e: hashlib.sha256((SECRET + ":trial:" + e).encode()).hexdigest()
 seen = set(open(SEEN).read().split()) if os.path.exists(SEEN) else set()
 owner = set(open(".paid-seen/owner.txt").read().split()) if os.path.exists(".paid-seen/owner.txt") else set()
 own_h = lambda e: hashlib.sha256((SECRET + ":" + e).encode()).hexdigest()
-OWN = lambda e: e.startswith("newntguy") or e.endswith("@ilgammarket.co.kr") or e == "inokhoney@naver.com" or own_h(e) in owner
+OWN = lambda e: e.startswith("newntguy") or e.endswith("@ilgammarket.co.kr") or __import__("hashlib").sha256(e.encode()).hexdigest()[:16] == "f51083fd757de8db" or own_h(e) in owner
 
 items = json.load(open("data/recent.json", encoding="utf-8")).get("items", [])
 today = datetime.now(KST).date()

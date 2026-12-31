@@ -11,7 +11,7 @@ from email.utils import formataddr
 WORKER = "https://ilgam-pay.newntguy.workers.dev"; FROM = "help@ilgammarket.co.kr"; SITE = "https://ilgammarket.co.kr"
 KST = timezone(timedelta(hours=9)); now = datetime.now(KST)
 END = datetime(2026, 12, 31, 23, 59, tzinfo=KST)
-own = lambda e: e.startswith("newntguy") or e.endswith("@ilgammarket.co.kr") or e == "inokhoney@naver.com"
+own = lambda e: e.startswith("newntguy") or e.endswith("@ilgammarket.co.kr") or __import__("hashlib").sha256(e.encode()).hexdigest()[:16] == "f51083fd757de8db"
 
 SUBJ = "(광고) 12월 한정, 일감 마스터 30일 49,900원"
 
