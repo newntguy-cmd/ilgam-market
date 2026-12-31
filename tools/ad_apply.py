@@ -1,6 +1,14 @@
 """네이버 검색광고 조정(입찰가·키워드 추가·하루 예산)을 API로 반영합니다. 설정은 tools/ad_plan.json."""
 import base64, hashlib, hmac, json, os, sys, time, urllib.parse, urllib.request
 BASE = "https://api.searchad.naver.com"
+import builtins, atexit
+if os.environ.get("GITHUB_ACTIONS"):
+    # 공개 저장소라 실행 기록에 키워드·입찰가 같은 광고 정보를 남기지 않습니다. 줄 수만 남깁니다.
+    _P, _N = builtins.print, [0, 0]
+    def print(*a, **k):
+        _N[0] += 1
+        if any(w in " ".join(map(str, a)) for w in ("실패", "오류", "error", "Error")): _N[1] += 1
+    atexit.register(lambda: _P(f"광고 반영 끝: 기록 {_N[0]}줄, 실패 {_N[1]}건 (상세는 비공개)"))
 CID, LIC, SEC = (os.environ[k].strip() for k in ("NAVER_AD_CUSTOMER_ID", "NAVER_AD_ACCESS_LICENSE", "NAVER_AD_SECRET_KEY"))
 
 
