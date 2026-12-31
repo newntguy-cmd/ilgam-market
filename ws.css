@@ -2,7 +2,7 @@
    흰 바탕 · 일감 초록 · 왼쪽 세로 메뉴 · 숫자 카드 → 탭 → 찾기 → 조건 → 표.
    첫 화면(body.ph)에는 쓰지 않습니다. */
 :root{
-  --w-ink:#14171c;--w-ink2:#2b3038;--w-ink3:#646a73;--w-line:#d6d1c6;--w-line2:#e8e3d9;--w-soft:#f5f3ee;--w-side:#f8f7f4;
+  --w-ink:#14171c;--w-ink2:#2b3038;--w-ink3:#646a73;--w-line:#d9c08c;--w-line2:#efe2c4;--w-soft:#f5f3ee;--w-side:#f8f7f4;
   --w-brand:#14171c;--w-brand2:#000000;--w-bsoft:#fbf6e8;--w-bline:#ecdfb8;--w-amber:#b45309;
   --w-xs:13px;--w-s:14.5px;--w-m:16px;--w-l:18px;--w-xl:22px;--w-2xl:26px;
   --w-ctl:40px;--w-big:48px;--w-rc:10px;--w-card:14px;--w-pop:0 16px 40px rgba(15,23,42,.14);
@@ -403,10 +403,10 @@ html body:not(.ph) main.wrap #igbuy .p>.h{display:none!important}
 html body:not(.ph) main.wrap #igbuy .lead{font-size:18px!important;font-weight:700!important;color:#14171c!important;margin:0 0 18px!important}
 html body:not(.ph) main.wrap #igbuy label{font-size:15.5px!important;font-weight:700!important;color:#14171c!important}
 html body:not(.ph) main.wrap #igbuy label i{font-style:normal;color:#c27a0a!important;font-weight:700}
-html body:not(.ph) main.wrap #igbuy input[type=text],html body:not(.ph) main.wrap #igbuy input[type=tel],html body:not(.ph) main.wrap #igbuy textarea{height:52px;border:1px solid #d6d1c6!important;border-radius:12px!important;background:#fcfbf8!important;font-size:16.5px!important;padding:0 16px!important}
+html body:not(.ph) main.wrap #igbuy input[type=text],html body:not(.ph) main.wrap #igbuy input[type=tel],html body:not(.ph) main.wrap #igbuy textarea{height:52px;border:1px solid #d9c08c!important;border-radius:12px!important;background:#fcfbf8!important;font-size:16.5px!important;padding:0 16px!important}
 html body:not(.ph) main.wrap #igbuy textarea{height:110px;padding:14px 16px!important}
 html body:not(.ph) main.wrap #igbuy input:focus,html body:not(.ph) main.wrap #igbuy textarea:focus{outline:0!important;border-color:#f5a20a!important;background:#fff!important;box-shadow:0 0 0 4px rgba(245,162,10,.15)!important}
-html body:not(.ph) main.wrap #igbuy .cats span{min-height:48px;padding:0 22px!important;border-radius:999px!important;border:1px solid #d6d1c6!important;font-weight:700!important}
+html body:not(.ph) main.wrap #igbuy .cats span{min-height:48px;padding:0 22px!important;border-radius:999px!important;border:1px solid #d9c08c!important;font-weight:700!important}
 html body:not(.ph) main.wrap #igbuy .cats input:checked+span{background:linear-gradient(180deg,#ffd257,#f5a20a)!important;border-color:transparent!important;color:#141006!important}
 html body:not(.ph) main.wrap #igbuy .addp{border:1.5px dashed #ecdfb8!important;border-radius:14px!important;background:#fffaf0!important;color:#a8660a!important;font-weight:700}
 html body:not(.ph) main.wrap #igbuy button[type=submit]{height:56px!important;font-size:17px!important;border-radius:14px!important}
@@ -452,7 +452,7 @@ html body .ws .wcards .acct button.sw{flex:none!important;width:56px!important;m
 html body .ws .wcards .acct button.sw i{position:absolute!important;top:4px!important;left:4px!important;width:24px!important;height:24px!important;border-radius:50%!important;background:#fff!important;box-shadow:0 1px 3px rgba(20,23,28,.3)!important;transition:transform .2s}
 html body .ws .wcards .acct button.sw[aria-checked=true]{background:linear-gradient(180deg,#ffd257,#f5a20a)!important}
 html body .ws .wcards .acct button.sw[aria-checked=true] i{transform:translateX(24px)}
-html body .ws .wcards .acct button.lo{height:32px!important;min-height:32px!important;padding:0 14px!important;margin:12px 0 0!important;vertical-align:middle;border:1px solid #d6d1c6!important;background:#fff!important;color:#2b3038!important;border-radius:10px!important;font-size:14px!important;font-weight:600!important;text-decoration:none!important;box-shadow:none!important}
+html body .ws .wcards .acct button.lo{height:32px!important;min-height:32px!important;padding:0 14px!important;margin:12px 0 0!important;vertical-align:middle;border:1px solid #d9c08c!important;background:#fff!important;color:#2b3038!important;border-radius:10px!important;font-size:14px!important;font-weight:600!important;text-decoration:none!important;box-shadow:none!important}
 /* 아래쪽 바닥글: 밝은 바탕에 맞는 글자색 */
 html body footer .fsay{color:#14171c!important}
 html body footer .fsub,html body footer .disc,html body footer .copy,html body footer .d,html body footer .fcols span{color:#50555c!important}
@@ -492,7 +492,7 @@ html body .ws .wseg button{height:38px!important;padding:0 16px!important;border
 html body .ws .wseg button:hover{color:#14171c!important}
 html body .ws .wseg button.on{background:#fff!important;color:#14171c!important;font-weight:800!important;box-shadow:0 1px 3px rgba(20,23,28,.10),0 0 0 1px rgba(20,23,28,.04)!important}
 html body .ws .wdds{gap:10px!important;align-items:center!important}
-html body .ws .dd>button{height:46px!important;padding:0 14px 0 16px!important;border:1px solid #d6d1c6!important;border-radius:12px!important;font-size:15.5px!important;color:#454b55!important;gap:7px!important;box-shadow:0 1px 2px rgba(20,23,28,.04)}
+html body .ws .dd>button{height:46px!important;padding:0 14px 0 16px!important;border:1px solid #d9c08c!important;border-radius:12px!important;font-size:15.5px!important;color:#454b55!important;gap:7px!important;box-shadow:0 1px 2px rgba(20,23,28,.04)}
 html body .ws .dd>button b{color:#14171c;font-weight:800!important}
 html body .ws .dd>button:hover{border-color:#d8c48c!important}
 html body .ws .wcard{margin-top:18px!important}
@@ -546,3 +546,8 @@ html body .ws .wkpi button small{font-size:16.5px!important}
 html body .ws .wkpi button b{font-size:23px!important}
 html body .ws .wkpi button b i{font-size:13.5px!important}
 }
+/* 12/31 테두리 색감: 금빛 라인 + 표 머리 따뜻한 톤 */
+html body .ws .wkpi{border:1.5px solid #d4b26a!important;box-shadow:0 6px 22px rgba(168,102,10,.08)!important}
+html body .ws .wkpi>button{border-color:#ecdbb2!important}
+html body .ws table thead th{background:#fbf5e7!important;border-bottom:1.5px solid #d9c08c!important;color:#14171c!important}
+html body .ws input[type=search]:focus,html body .ws input[type=text]:focus{border-color:#e0a21c!important;box-shadow:0 0 0 3px rgba(245,162,10,.18)!important}
