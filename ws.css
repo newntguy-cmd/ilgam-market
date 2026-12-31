@@ -556,3 +556,12 @@ html body:not(.ph) #res{background:#fbf8f0!important}
 html body:has(#res .ws) .top{background:#fefcf7!important}
 html body .ws .wkpi{border-color:#22325a!important;border-width:2px!important}
 html body .ws .wkpi,html body .ws table,html body .ws .wtbl,html body .ws .wtab+*{background-color:#fff}
+/* 12/31 정렬해도 칸이 움직이지 않게: 칸 너비 고정 (PC) */
+@media (min-width:901px){
+html body .ws table.wt-aw,html body .ws table.wt-cs{table-layout:fixed!important;width:100%!important}
+.ws .wt-aw th:nth-child(2){width:74px}.ws .wt-aw th:nth-child(3){width:84px}.ws .wt-aw th:nth-child(5){width:78px}.ws .wt-aw th:nth-child(6){width:96px}.ws .wt-aw th:nth-child(7){width:86px}.ws .wt-aw th:nth-child(8){width:72px}.ws .wt-aw th:nth-child(9){width:168px}.ws .wt-aw th:nth-child(10){width:96px}
+.ws .wt-cs th:nth-child(2){width:90px}.ws .wt-cs th:nth-child(3){width:84px}.ws .wt-cs th:nth-child(5){width:78px}.ws .wt-cs th:nth-child(6){width:96px}.ws .wt-cs th:nth-child(7){width:190px}.ws .wt-cs th:nth-child(8){width:86px}
+html body .ws table.wt-co{table-layout:fixed!important;width:100%!important}
+.ws .wt-co th:nth-last-child(5){width:100px}.ws .wt-co th:nth-child(3){width:150px}.ws .wt-co th:nth-last-child(4){width:116px}.ws .wt-co th:nth-last-child(3){width:120px}.ws .wt-co th:nth-last-child(2){width:150px}.ws .wt-co th:nth-last-child(1){width:130px}
+.ws .wt-aw td,.ws .wt-cs td,.ws .wt-co td{overflow-wrap:anywhere}
+}

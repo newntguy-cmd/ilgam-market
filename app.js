@@ -774,6 +774,7 @@
     var gated = document.documentElement.classList.contains('iggate'), PV = 10, cs = S.tab === 'sch';
     var pg = list.slice(0, S.shown), t = el('table', 'wt'), th = el('thead'), hr = el('tr');
     var h0 = el('th'); var all = cbx(pg.length && pg.every(function (r) { return SEL[r.id]; }), function (on) { pg.forEach(function (r) { if (on) SEL[r.id] = 1; else delete SEL[r.id]; }); render(); }); all.title = '이 화면 전부 선택'; h0.appendChild(all); hr.appendChild(h0);
+    t.className = cs ? 'wt wt-cs' : 'wt wt-aw';
     if (cs) { thS(hr, '착공', 'cs'); thS(hr, '공종'); thS(hr, '현장명 · 발주처'); thS(hr, '지역'); thS(hr, '낙찰 금액', 'amt', 'tn'); thS(hr, '낙찰 업체'); thS(hr, '낙찰일', 'd'); }
     else { thS(hr, '낙찰일', 'd'); thS(hr, '공종'); thS(hr, '현장명 · 발주처'); thS(hr, '지역'); thS(hr, '낙찰 금액', 'amt', 'tn'); thS(hr, '투찰률', 'rate', 'tn'); thS(hr, '참여', 'np', 'tn'); thS(hr, '낙찰 업체'); thS(hr, '착공', 'cs'); }
     th.appendChild(hr); t.appendChild(th);
@@ -830,7 +831,7 @@
       board.appendChild(e0); return 0;
     }
     var gated = !wl && document.documentElement.classList.contains('iggate'), PV = 10;
-    var t = el('table', 'wt'), th = el('thead'), hr = el('tr');
+    var t = el('table', 'wt wt-co'), th = el('thead'), hr = el('tr');
     hr.appendChild(el('th')); thS(hr, '낙찰 업체'); thS(hr, '주요 지역'); if (wl) thS(hr, '새 낙찰', 'fresh', 'tn'); thS(hr, '낙찰 건수', 'n', 'tn'); thS(hr, '낙찰 합계', 'amt', 'tn'); thS(hr, '착공 앞둔 현장', 'cs', 'tn'); thS(hr, '최근 낙찰', 'last');
     th.appendChild(hr); t.appendChild(th);
     var tb = el('tbody'), ncol = hr.children.length;
