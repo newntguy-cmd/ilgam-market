@@ -680,7 +680,7 @@ body.ph .hero,body.ph #res{display:none}body:not(.ph) #home{display:none}
 </div></header>
 
 <!-- #0 -->
-<section class="lp-hero"><div class="lp-today" id="lpToday" aria-label="방문자 수"><span>TODAY <b id="lpTd">0</b></span><i></i><span>TOTAL <b id="lpTt">0</b></span></div><div class="lp-c">
+<section class="lp-hero"><div class="lp-today" id="lpToday" aria-label="일감마켓에 모인 낙찰"><span>모인 낙찰 <b id="lpTd">0</b>건</span><i></i><span>낙찰 업체 <b id="lpTt">0</b>곳</span></div><div class="lp-c">
   <h1><span class="lp-gl">관급공사 낙찰업체,</span><br>아직도 하나하나 찾으세요?</h1>
   <p>낙찰 업체 · 내역서 품목 · 착공 D-day, 혼자서는 놓치기 쉽습니다.<br>곧 착공할 현장부터, 매일 아침 일감마켓이 정리해 드립니다.</p>
   <div class="lp-bt"><a class="lp-p" href="#" data-act="free">7일 써 보기</a><a class="lp-s" href="#" data-act="tab:sch">착공 일정 전체 보기</a></div>
@@ -1148,7 +1148,7 @@ return;var busy=false;
 setInterval(function(){if(document.hidden||busy||pool.length<=R)return;busy=true;var h=L.children[0].offsetHeight+2;L.style.transition='transform .7s cubic-bezier(.4,0,.2,1)';L.style.transform='translateY(-'+h+'px)';
 setTimeout(function(){var f=L.firstElementChild;fill(f,pool[i++%pool.length]);L.style.transition='none';L.appendChild(f);L.style.transform='none';busy=false},720)},3200)}).catch(function(){document.documentElement.classList.remove('hfwait')})})();</script><script>
 (function(){var el=document.getElementById('lpToday');if(!el)return;function f(n){return Number(n||0).toLocaleString('ko-KR')}
-function show(d){if(!d||!d.ok)return;document.getElementById('lpTd').textContent=f(d.today);document.getElementById('lpTt').textContent=f(d.total);el.classList.add('on')}
+function show(d){}fetch('/data/about.json').then(function(r){return r.json()}).then(function(a){if(!a||!a.n)return;document.getElementById('lpTd').textContent=f(a.n);document.getElementById('lpTt').textContent=f(a.cos);el.classList.add('on')}).catch(function(){});
 var c=null;try{c=JSON.parse(sessionStorage.getItem('ig_hit')||'null')}catch(e){}if(c){show(c);return}
 var v='';try{if(localStorage.getItem('ig_owner')||((function(s){var h=2166136261;s=unescape(encodeURIComponent(s));for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return ('0000000'+h.toString(16)).slice(-8)})(((localStorage.getItem('ig_me')||'').match(/[\w.+-]+@[\w.-]+/)||[''])[0].toLowerCase())==='722f8832'))localStorage.setItem('ig_vid','owner');v=localStorage.getItem('ig_vid')||'';if(!v){v=(Date.now().toString(36)+Math.random().toString(36).slice(2,12));localStorage.setItem('ig_vid',v)}}catch(e){v=Math.random().toString(36).slice(2,14)}
 function src(){var r='direct';try{var q=location.search,f=document.referrer||'',ua=navigator.userAgent||'';if(/IlgamApp/.test(ua))r='app';else if(/[?&](n_media|n_query|n_ad_group|n_keyword|gclid|NaPm)=/i.test(q))r='ad';else if(/band\.us/i.test(f)||/\bBAND\b|band\.us|NAVER\(inapp;\s*band/i.test(ua))r='band';else if(/blog\.naver\.com/.test(f))r='blog';else if(/cafe\.naver\.com/.test(f))r='cafe';else if(/kakao/i.test(f)||/KAKAOTALK/i.test(ua))r='kakao';else if(/threads\.(net|com)|instagram\.com/.test(f)||/Barcelona|Instagram/.test(ua))r='threads';else if(/naver\.com|google\.|daum\.net|bing\.com|zum\.com/.test(f))r='search';else if(f&&f.indexOf(location.host)<0)r='other'}catch(e){}return r}
