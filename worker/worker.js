@@ -387,6 +387,71 @@ async function dataGet(req, env, url) {
   return new Response(s, { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'private, max-age=600', 'Vary': 'Authorization', ...cors(req) } });
 }
 
+
+// ---- 카카오·네이버 간편 로그인: 인가 코드로 이메일을 확인하고 Firebase 로그인 토큰을 만들어 줍니다 ----
+// 필요한 비밀값: FB_SA (Firebase 서비스 계정 JSON), KAKAO_SECRET(카카오 클라이언트 시크릿, 켠 경우만), NAVER_ID·NAVER_SECRET
+const KAKAO_REST = '83ea2c39f2a79d023633734464da481f';
+const FB_PROJECT = 'sanup-jangter';
+const SOC_REDIRECT = 'https://ilgammarket.co.kr/login-callback.html';
+const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const b64uStr = (str) => b64u(new TextEncoder().encode(str));
+async function saKey(sa) {
+  const pem = sa.private_key.replace(/-----[^-]+-----/g, '').replace(/\s+/g, '');
+  const der = Uint8Array.from(atob(pem), (c) => c.charCodeAt(0));
+  return crypto.subtle.importKey('pkcs8', der, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign']);
+}
+async function signJwt(sa, payload) {
+  const h = b64uStr(JSON.stringify({ alg: 'RS256', typ: 'JWT' })), b = b64uStr(JSON.stringify(payload));
+  const sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', await saKey(sa), new TextEncoder().encode(h + '.' + b));
+  return h + '.' + b + '.' + b64u(sig);
+}
+async function gToken(sa) {
+  const now = Math.floor(Date.now() / 1000);
+  const a = await signJwt(sa, { iss: sa.client_email, scope: 'https://www.googleapis.com/auth/identitytoolkit https://www.googleapis.com/auth/cloud-platform', aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 });
+  const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=' + a });
+  const j = await r.json(); if (!j.access_token) throw new Error('google token'); return j.access_token;
+}
+async function idt(at, path, body) {
+  const r = await fetch('https://identitytoolkit.googleapis.com/v1/projects/' + FB_PROJECT + path, { method: 'POST', headers: { Authorization: 'Bearer ' + at, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  return r.json();
+}
+async function socialProfile(env, pv, code, state) {
+  if (pv === 'kakao') {
+    let f = 'grant_type=authorization_code&client_id=' + KAKAO_REST + '&redirect_uri=' + encodeURIComponent(SOC_REDIRECT) + '&code=' + encodeURIComponent(code);
+    if (env.KAKAO_SECRET) f += '&client_secret=' + encodeURIComponent(env.KAKAO_SECRET);
+    const t = await (await fetch('https://kauth.kakao.com/oauth/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=utf-8' }, body: f })).json();
+    if (!t.access_token) return null;
+    const u = await (await fetch('https://kapi.kakao.com/v2/user/me', { headers: { Authorization: 'Bearer ' + t.access_token } })).json();
+    const a = u.kakao_account || {};
+    return { id: 'kakao:' + u.id, email: a.email && a.is_email_verified !== false ? String(a.email).toLowerCase() : '', name: (a.profile && a.profile.nickname) || '' };
+  }
+  if (pv === 'naver') {
+    if (!env.NAVER_ID || !env.NAVER_SECRET) return null;
+    const t = await (await fetch('https://nid.naver.com/oauth2.0/token?grant_type=authorization_code&client_id=' + encodeURIComponent(env.NAVER_ID) + '&client_secret=' + encodeURIComponent(env.NAVER_SECRET) + '&code=' + encodeURIComponent(code) + '&state=' + encodeURIComponent(state || ''))).json();
+    if (!t.access_token) return null;
+    const u = ((await (await fetch('https://openapi.naver.com/v1/nid/me', { headers: { Authorization: 'Bearer ' + t.access_token } })).json()).response) || {};
+    return { id: 'naver:' + u.id, email: u.email ? String(u.email).toLowerCase() : '', name: u.name || u.nickname || '' };
+  }
+  return null;
+}
+async function socialLogin(req, env) {
+  if (!env.FB_SA) return J(req, { ok: false, message: '간편 로그인 준비 중입니다.' }, 503);
+  let b = {}; try { b = await req.json(); } catch (e) {}
+  const pv = b.provider === 'naver' ? 'naver' : b.provider === 'kakao' ? 'kakao' : '';
+  if (!pv || !b.code) return J(req, { ok: false, message: '잘못된 요청입니다.' }, 400);
+  let p; try { p = await socialProfile(env, pv, String(b.code), String(b.state || '')); } catch (e) { p = null; }
+  if (!p) return J(req, { ok: false, message: '로그인 확인에 실패했습니다. 다시 시도해 주세요.' }, 400);
+  if (!p.email) return J(req, { ok: false, message: '이메일 제공에 동의해야 가입할 수 있습니다.' }, 400);
+  const sa = JSON.parse(env.FB_SA); const at = await gToken(sa);
+  const found = await idt(at, '/accounts:lookup', { email: [p.email] });
+  let uid, isNew = false;
+  if (found.users && found.users[0]) { uid = found.users[0].localId; if (!found.users[0].emailVerified) await idt(at, '/accounts:update', { localId: uid, emailVerified: true }); }
+  else { const c = await idt(at, '/accounts', { email: p.email, emailVerified: true, displayName: p.name.slice(0, 40) }); uid = c.localId; isNew = true; if (!uid) return J(req, { ok: false, message: '가입 처리에 실패했습니다.' }, 500); }
+  const now = Math.floor(Date.now() / 1000);
+  const token = await signJwt(sa, { iss: sa.client_email, sub: sa.client_email, aud: 'https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit', iat: now, exp: now + 3600, uid, claims: { via: pv } });
+  return J(req, { ok: true, token, isNew, name: p.name });
+}
+
 export default {
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
@@ -396,6 +461,7 @@ export default {
     if (url.pathname === '/hit' && req.method === 'POST') return hit(req, env); if (url.pathname === '/ev' && req.method === 'POST') return ev(req, env);
     if (url.pathname === '/offer') return J(req, { ok: true, firstPrice: Date.now() < P30_PAY_END ? FIRST_30 : 0, listPrice: PLANS['30'].amount, promo: Date.now() < PROMO_END ? { plan: '365', plusDays: 30, until: '2026-12-31' } : null });
     if (url.pathname === '/buy' && req.method === 'POST') return buy(req, env);
+    if (url.pathname === '/auth/social' && req.method === 'POST') return socialLogin(req, env);
     const me = await whoami(req);
     if (me && url.pathname.startsWith('/d/')) return dataGet(req, env, url);   // 내역서 품목 원본: 로그인한 회원만
     if (!me) return J(req, { ok: false, message: '로그인이 필요합니다.' }, 401);

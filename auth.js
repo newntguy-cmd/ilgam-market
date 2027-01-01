@@ -1,6 +1,6 @@
 // 일감마켓 로그인·관심 업체 동기화 (장터와 같은 계정을 씁니다)
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,sendPasswordResetEmail,sendEmailVerification,RecaptchaVerifier,signInWithPhoneNumber,linkWithCredential,EmailAuthProvider,GoogleAuthProvider,signInWithPopup,getAdditionalUserInfo}
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,sendPasswordResetEmail,sendEmailVerification,RecaptchaVerifier,signInWithPhoneNumber,linkWithCredential,EmailAuthProvider,GoogleAuthProvider,signInWithPopup,getAdditionalUserInfo,signInWithCustomToken}
   from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import {getFirestore,doc,getDoc,setDoc,serverTimestamp}
   from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
@@ -76,6 +76,7 @@ const api={
       if(/popup-blocked/.test(c))throw new Error('팝업이 막혀 있습니다. 브라우저에서 팝업을 허용해 주세요.');
       if(/account-exists-with-different-credential/.test(c))throw new Error('이미 이메일로 가입된 계정입니다. 이메일로 로그인해 주세요.');
       throw new Error(msg(e));}},
+  async custom(tk){IGMARK();try{await signInWithCustomToken(auth,tk);}catch(e){throw new Error(msg(e));}},
   async reset(em){try{await sendPasswordResetEmail(auth,em);}catch(e){throw new Error(msg(e));}},
   async logout(){await signOut(auth);},
   async token(){return auth.currentUser?auth.currentUser.getIdToken():null;},
