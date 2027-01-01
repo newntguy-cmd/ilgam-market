@@ -217,7 +217,7 @@
     g.disabled = true; $('lgErr').textContent = ''; ev('google');
     A.google().then(function (r) {
       $('lg').close(); $('lgPw').value = '';
-      if (r && r.isNew) { if (window.igConv) window.igConv('signup'); ev('join'); setTimeout(function () { igWelcome(''); }, 250); }
+      if (r && r.isNew) { try { sessionStorage.setItem('ig_soc_pf', JSON.stringify({ name: (window.IGAUTH.user && window.IGAUTH.user.displayName) || '', phone: '', isNew: true, via: 'google' })); } catch (e) {} if (window.igConv) window.igConv('signup'); ev('join'); setTimeout(function () { igWelcome(''); socPf(); }, 250); }
     }, function (er) { if (!er.quiet) $('lgErr').textContent = er.message; }).then(function () { g.disabled = false; });
   }); })();
   $('lgForm').addEventListener('submit', function (e) {
@@ -301,6 +301,25 @@
     function hy(el) { if (!el) return; el.addEventListener('input', function () { var d = el.value.replace(/[^0-9]/g, '').slice(0, 11); el.value = d.length < 4 ? d : d.length < 8 ? d.slice(0, 3) + '-' + d.slice(3) : d.slice(0, 3) + '-' + d.slice(3, d.length === 10 ? 6 : 7) + '-' + d.slice(d.length === 10 ? 6 : 7); }); }
     hy($('lgTel')); hy($('pfTel'));
   })();
+  // ---- 간편 로그인(카카오·네이버·구글)으로 새로 가입한 분: 이름·휴대폰을 회원 정보에 저장 ----
+  function socPf() {
+    var o = null; try { o = JSON.parse(sessionStorage.getItem('ig_soc_pf') || 'null'); } catch (e) {}
+    var A = window.IGAUTH; if (!o || !A || !A.user) return;
+    var ph = String(o.phone || '').replace(/[^0-9]/g, ''); if (ph.length === 11) ph = ph.slice(0, 3) + '-' + ph.slice(3, 7) + '-' + ph.slice(7); else if (ph.length === 10) ph = ph.slice(0, 3) + '-' + ph.slice(3, 6) + '-' + ph.slice(6);
+    var pf = { name: String(o.name || '').trim(), phone: ph, mkt: false, how: o.via || '' };
+    if (pf.name && telOk(pf.phone)) {
+      try { sessionStorage.removeItem('ig_soc_pf'); localStorage.setItem('ig_pf', '1'); } catch (e) {}
+      if (A.profile) A.profile(pf).catch(function () {}); pf.src = srcCode(pf.how); srv('/profile', pf).catch(function () {});
+      if (o.isNew) sendJoin(pf, A.user.email);
+      return;
+    }
+    if (!o.isNew) { try { sessionStorage.removeItem('ig_soc_pf'); } catch (e) {} return; }
+    var d = $('pf'); if (!d) return;
+    if ($('pfNm') && pf.name) $('pfNm').value = pf.name; if ($('pfTel') && pf.phone) $('pfTel').value = pf.phone;
+    window.__socNew = true;
+    setTimeout(function () { if (document.querySelector('dialog[open]')) { setTimeout(socPf, 1500); return; } if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }, 1200);
+  }
+  window.addEventListener('ig-auth', function () { setTimeout(socPf, 1500); });
   // ---- 기존 회원 정보 채우기: 이름이 비어 있으면 세션당 한 번만 묻습니다 ----
   function askProfile() {
     return;   // 기존 회원에게는 묻지 않습니다(형님 지시). 새 가입자만 가입 화면에서 받습니다.
@@ -322,7 +341,7 @@
       var pf = { name: $('pfNm').value.trim(), phone: $('pfTel').value.trim(), mkt: !!($('pfM') && $('pfM').checked) };
       if (!pf.name) { $('pfErr').textContent = '이름을 적어 주세요.'; return; }
       if (!telOk(pf.phone)) { $('pfErr').textContent = '휴대폰 번호를 확인해 주세요.'; return; }
-      sendJoin(pf, A.user && A.user.email); try { sessionStorage.setItem('ig_pf', '1'); localStorage.setItem('ig_pf', '1'); } catch (e) {}
+      sendJoin(pf, A.user && A.user.email); try { sessionStorage.setItem('ig_pf', '1'); localStorage.setItem('ig_pf', '1'); sessionStorage.removeItem('ig_soc_pf'); } catch (e) {} pf.src = srcCode(window.__socNew ? 'social' : ''); 
       A.profile(pf).catch(function () {}); srv('/profile', pf).catch(function () {}); $('pf').close();
     });
     window.addEventListener('ig-auth', function () { setTimeout(askProfile, 3000); });

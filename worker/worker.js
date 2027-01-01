@@ -423,14 +423,15 @@ async function socialProfile(env, pv, code, state) {
     if (!t.access_token) return null;
     const u = await (await fetch('https://kapi.kakao.com/v2/user/me', { headers: { Authorization: 'Bearer ' + t.access_token } })).json();
     const a = u.kakao_account || {};
-    return { id: 'kakao:' + u.id, email: a.email && a.is_email_verified !== false ? String(a.email).toLowerCase() : '', name: (a.profile && a.profile.nickname) || '' };
+    const kp = String(a.phone_number || '').replace(/^\+82\s*/, '0').replace(/[^0-9]/g, '');
+    return { id: 'kakao:' + u.id, email: a.email && a.is_email_verified !== false ? String(a.email).toLowerCase() : '', name: a.name || (a.profile && a.profile.nickname) || '', phone: kp };
   }
   if (pv === 'naver') {
     if (!env.NAVER_ID || !env.NAVER_SECRET) return null;
     const t = await (await fetch('https://nid.naver.com/oauth2.0/token?grant_type=authorization_code&client_id=' + encodeURIComponent(env.NAVER_ID) + '&client_secret=' + encodeURIComponent(env.NAVER_SECRET) + '&code=' + encodeURIComponent(code) + '&state=' + encodeURIComponent(state || ''))).json();
     if (!t.access_token) return null;
     const u = ((await (await fetch('https://openapi.naver.com/v1/nid/me', { headers: { Authorization: 'Bearer ' + t.access_token } })).json()).response) || {};
-    return { id: 'naver:' + u.id, email: u.email ? String(u.email).toLowerCase() : '', name: u.name || u.nickname || '' };
+    return { id: 'naver:' + u.id, email: u.email ? String(u.email).toLowerCase() : '', name: u.name || u.nickname || '', phone: String(u.mobile || '').replace(/[^0-9]/g, '') };
   }
   return null;
 }
@@ -449,7 +450,7 @@ async function socialLogin(req, env) {
   else { const c = await idt(at, '/accounts', { email: p.email, emailVerified: true, displayName: p.name.slice(0, 40) }); uid = c.localId; isNew = true; if (!uid) return J(req, { ok: false, message: '가입 처리에 실패했습니다.' }, 500); }
   const now = Math.floor(Date.now() / 1000);
   const token = await signJwt(sa, { iss: sa.client_email, sub: sa.client_email, aud: 'https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit', iat: now, exp: now + 3600, uid, claims: { via: pv } });
-  return J(req, { ok: true, token, isNew, name: p.name });
+  return J(req, { ok: true, token, isNew, name: p.name, phone: p.phone || '' });
 }
 
 export default {
