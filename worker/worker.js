@@ -491,7 +491,7 @@ export default {
       return J(req, await stats(env, ids));
     }
     if (url.pathname === '/status') return J(req, { ok: true, ...(await status(env, me.uid)) });
-    if (url.pathname === '/ai' && req.method === 'POST') return aiAnswer(req, env, me);
+    if (url.pathname === '/ai' && req.method === 'POST') return typeof aiAnswer === 'function' ? aiAnswer(req, env, me) : J(req, { ok: false, message: '준비 중입니다.' }, 503);
 
     if (url.pathname === '/me' || url.pathname === '/contacts') {
       if (!env.DB) return J(req, { ok: false, message: 'DB 연결이 없습니다.' }, 500);
