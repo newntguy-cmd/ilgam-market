@@ -204,7 +204,7 @@
   // 카카오·네이버 간편 로그인 (켜 둔 것만 버튼이 보입니다)
   (function () {
     var SOC = { kakao: { on: true, url: function (st) { return 'https://kauth.kakao.com/oauth/authorize?response_type=code&client_id=83ea2c39f2a79d023633734464da481f&redirect_uri=' + encodeURIComponent('https://ilgammarket.co.kr/login-callback.html') + '&state=' + st; } },
-                naver: { on: false, id: '', url: function (st) { return 'https://nid.naver.com/oauth2.0/authorize?response_type=code&client_id=' + SOC.naver.id + '&redirect_uri=' + encodeURIComponent('https://ilgammarket.co.kr/login-callback.html') + '&state=' + st; } } };
+                naver: { on: true, id: 'WuacDqEjR2mKy_YNWP5P', url: function (st) { return 'https://nid.naver.com/oauth2.0/authorize?response_type=code&client_id=' + SOC.naver.id + '&redirect_uri=' + encodeURIComponent('https://ilgammarket.co.kr/login-callback.html') + '&state=' + st; } } };
     function go(pv, pre) { var r = ''; try { var a = new Uint8Array(12); crypto.getRandomValues(a); r = Array.prototype.map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); } catch (e) { r = String(Math.random()).slice(2); } var st = pre + r; try { sessionStorage.setItem('ig_soc', st); sessionStorage.setItem('ig_soc_back', location.pathname + location.search.replace(/[?&]joined=[^&]*/, '')); } catch (e) {} ev(pv); location.href = SOC[pv].url(st); }
     var k = $('lgK'), n = $('lgN');
     if (k && SOC.kakao.on) { k.hidden = false; k.addEventListener('click', function () { go('kakao', 'k.'); }); }
