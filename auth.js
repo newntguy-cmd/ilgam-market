@@ -1,6 +1,6 @@
 // 일감마켓 로그인·관심 업체 동기화 (장터와 같은 계정을 씁니다)
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,sendPasswordResetEmail,sendEmailVerification,RecaptchaVerifier,signInWithPhoneNumber,linkWithCredential,EmailAuthProvider}
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,sendPasswordResetEmail,sendEmailVerification,RecaptchaVerifier,signInWithPhoneNumber,linkWithCredential,EmailAuthProvider,GoogleAuthProvider,signInWithPopup,getAdditionalUserInfo}
   from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import {getFirestore,doc,getDoc,setDoc,serverTimestamp}
   from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
@@ -69,6 +69,13 @@ const api={
   },
   async resend(){const u=auth.currentUser;if(!u)return;try{await sendEmailVerification(u,VURL);}catch(e){throw new Error(msg(e));}},
   async recheck(){const u=auth.currentUser;if(!u)return false;await u.reload();return !needV(auth.currentUser);},
+  // 구글 계정으로 한 번에 로그인·가입 (처음이면 자동 가입)
+  async google(){IGMARK();const pv=new GoogleAuthProvider();pv.setCustomParameters({prompt:'select_account'});
+    try{const r=await signInWithPopup(auth,pv);const i=getAdditionalUserInfo(r);return {isNew:!!(i&&i.isNewUser)};}
+    catch(e){const c=(e&&e.code)||'';if(/popup-closed|cancelled-popup/.test(c)){const x=new Error('');x.quiet=true;throw x;}
+      if(/popup-blocked/.test(c))throw new Error('팝업이 막혀 있습니다. 브라우저에서 팝업을 허용해 주세요.');
+      if(/account-exists-with-different-credential/.test(c))throw new Error('이미 이메일로 가입된 계정입니다. 이메일로 로그인해 주세요.');
+      throw new Error(msg(e));}},
   async reset(em){try{await sendPasswordResetEmail(auth,em);}catch(e){throw new Error(msg(e));}},
   async logout(){await signOut(auth);},
   async token(){return auth.currentUser?auth.currentUser.getIdToken():null;},

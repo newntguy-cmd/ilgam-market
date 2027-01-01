@@ -201,6 +201,14 @@
     var em = $('lgEm').value.trim(); if (!em) { $('lgErr').textContent = '위에 이메일을 먼저 적어 주세요.'; return; }
     window.IGAUTH.reset(em).then(function () { $('lgErr').textContent = '재설정 메일을 보냈어요. 메일함을 확인해 주세요.'; }, function (e) { $('lgErr').textContent = e.message; });
   });
+  (function () { var g = $('lgG'); if (!g) return; g.addEventListener('click', function () {
+    var A = window.IGAUTH; if (!A || !A.google) { $('lgErr').textContent = '잠시 뒤 다시 시도해 주세요.'; return; }
+    g.disabled = true; $('lgErr').textContent = ''; ev('google');
+    A.google().then(function (r) {
+      $('lg').close(); $('lgPw').value = '';
+      if (r && r.isNew) { if (window.igConv) window.igConv('signup'); ev('join'); setTimeout(function () { igWelcome(''); }, 250); }
+    }, function (er) { if (!er.quiet) $('lgErr').textContent = er.message; }).then(function () { g.disabled = false; });
+  }); })();
   $('lgForm').addEventListener('submit', function (e) {
     e.preventDefault();
     var A = window.IGAUTH; if (!A) { $('lgErr').textContent = '잠시 뒤 다시 시도해 주세요.'; return; }
