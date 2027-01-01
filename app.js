@@ -304,7 +304,15 @@
   // ---- 간편 로그인(카카오·네이버·구글)으로 새로 가입한 분: 이름·휴대폰을 회원 정보에 저장 ----
   function socPf() {
     var o = null; try { o = JSON.parse(sessionStorage.getItem('ig_soc_pf') || 'null'); } catch (e) {}
-    var A = window.IGAUTH; if (!o || !A || !A.user) return;
+    var A = window.IGAUTH; if (!A || !A.user) return;
+    if (!o) {   // 예전에 간편 로그인으로 가입해 이름·휴대폰이 빈 분: 세션당 한 번 입력 창
+      var u = A.user, pd = (u.providerData || []).map(function (x) { return x.providerId; });
+      var social = pd.indexOf('password') < 0 && (pd.length === 0 || pd.indexOf('google.com') >= 0);
+      if (!social || !ME || ME.hasProfile !== false) return;
+      try { if (sessionStorage.getItem('ig_pf_ask')) return; sessionStorage.setItem('ig_pf_ask', '1'); } catch (e) {}
+      o = { name: u.displayName || '', phone: '', isNew: true, via: 'social', old: true };
+    }
+    try { sessionStorage.setItem('ig_pf_ask', '1'); } catch (e) {}
     var ph = String(o.phone || '').replace(/[^0-9]/g, ''); if (ph.length === 11) ph = ph.slice(0, 3) + '-' + ph.slice(3, 7) + '-' + ph.slice(7); else if (ph.length === 10) ph = ph.slice(0, 3) + '-' + ph.slice(3, 6) + '-' + ph.slice(6);
     var pf = { name: String(o.name || '').trim(), phone: ph, mkt: false, how: o.via || '' };
     if (pf.name && telOk(pf.phone)) {
@@ -319,7 +327,7 @@
     window.__socNew = true;
     setTimeout(function () { if (document.querySelector('dialog[open]')) { setTimeout(socPf, 1500); return; } if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }, 1200);
   }
-  window.addEventListener('ig-auth', function () { setTimeout(socPf, 1500); });
+  window.addEventListener('ig-auth', function () { setTimeout(socPf, 1500); setTimeout(socPf, 4500); });
   // ---- 기존 회원 정보 채우기: 이름이 비어 있으면 세션당 한 번만 묻습니다 ----
   function askProfile() {
     return;   // 기존 회원에게는 묻지 않습니다(형님 지시). 새 가입자만 가입 화면에서 받습니다.
