@@ -571,7 +571,7 @@ function socBtns(err){
   mk('kk','카카오로 시작하기',()=>socGo('kakao'));
   mk('nv','네이버로 시작하기',()=>socGo('naver'));
   const g=mk('gg','Google로 시작하기',async()=>{g.disabled=true;try{IGMARK();const pv=new GoogleAuthProvider();pv.setCustomParameters({prompt:'select_account'});await signInWithPopup(auth,pv);toast('로그인했습니다');}catch(e){const c=(e&&e.code)||'';if(!/popup-closed|cancelled-popup/.test(c))err.textContent=/account-exists/.test(c)?'이미 이메일로 가입된 계정입니다. 아래 이메일 로그인을 이용해 주세요.':authMsg(e);}g.disabled=false;});
-  w.append(el('p','socf','처음이면 자동으로 가입됩니다 · 같은 이메일로 가입한 기존 회원은 그 계정으로 그대로 들어갑니다'));
+  w.append(el('p','socf','처음이면 자동으로 가입됩니다'));
   return w;
 }
 function renderAuth(v){

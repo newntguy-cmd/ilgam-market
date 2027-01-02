@@ -186,7 +186,7 @@
   window.igSignup = function () { openLogin('signup'); };
   function setMode(m) {
     mode = m; smsReset();
-    $('lgTitle').textContent = m === 'login' ? '로그인' : '가입하기';
+    $('lgTitle').textContent = '일감마켓 로그인';
     $('lgGo').textContent = m === 'login' ? '로그인' : '가입하기';
     $('lgSwap').textContent = m === 'login' ? '처음이세요? 가입하기' : '이미 계정이 있어요';
     $('lgPw').autocomplete = m === 'login' ? 'current-password' : 'new-password';
