@@ -655,15 +655,17 @@ function blockList(){
 async function delAccount(){
   showG(p=>{
     sheetHead(p,'회원 탈퇴');
-    p.append(el('div','tip','내가 쓴 글과 댓글, 차단 목록, 계정 정보가 모두 삭제되며 되돌릴 수 없습니다. 계속하려면 비밀번호를 입력해 주세요.'));
-    const f=el('div','f');f.append(field('비밀번호','password','dpw','',{autocomplete:'current-password'}));p.append(f);
+    const hasPw=(S.user.providerData||[]).some(x=>x.providerId==='password');
+    p.append(el('div','tip','내가 쓴 글과 댓글, 차단 목록, 계정 정보가 모두 삭제되며 되돌릴 수 없습니다. '+(hasPw?'계속하려면 비밀번호를 입력해 주세요.':'간편 로그인 회원은 비밀번호 없이 바로 탈퇴됩니다.')));
+    if(hasPw){const f=el('div','f');f.append(field('비밀번호','password','dpw','',{autocomplete:'current-password'}));p.append(f);}
     const err=el('div','err');
     const ok=btn('탈퇴하기','big danger',async()=>{
-      err.textContent='';const pw=$('dpw').value;if(!pw){err.textContent='비밀번호를 입력해 주세요.';return;}
+      err.textContent='';const pw=hasPw?$('dpw').value:'';if(hasPw&&!pw){err.textContent='비밀번호를 입력해 주세요.';return;}
       ok.disabled=true;ok.textContent='처리 중…';
       try{
         const u=S.user;
-        await reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,pw));
+        if(hasPw)await reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,pw));
+        else if(Date.now()-new Date(u.metadata.lastSignInTime).getTime()>4*60*1000)throw {code:'auth/requires-recent-login'};
         for(const col of ['posts','comments']){
           const s=await getDocs(query(collection(db,col),where('authorId','==',u.uid)));
           for(const d of s.docs){if(col==='posts')await delPhotos(d.id);await deleteDoc(d.ref);}
