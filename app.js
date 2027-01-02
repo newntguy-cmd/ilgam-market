@@ -201,6 +201,10 @@
     var em = $('lgEm').value.trim(); if (!em) { $('lgErr').textContent = '위에 이메일을 먼저 적어 주세요.'; return; }
     window.IGAUTH.reset(em).then(function () { $('lgErr').textContent = '재설정 메일을 보냈어요. 메일함을 확인해 주세요.'; }, function (e) { $('lgErr').textContent = e.message; });
   });
+  (function () { var t = $('lgMT'), m = $('lgMail'); if (!t || !m) return;
+    t.addEventListener('click', function () { m.hidden = !m.hidden; t.setAttribute('aria-expanded', String(!m.hidden)); t.textContent = m.hidden ? '이메일로 가입한 기존 회원이세요?' : '간편 로그인으로 돌아가기'; if (!m.hidden && $('lgEm')) $('lgEm').focus(); });
+    var d = $('lg'); if (d) d.addEventListener('close', function () { m.hidden = true; t.setAttribute('aria-expanded', 'false'); t.textContent = '이메일로 가입한 기존 회원이세요?'; });
+  })();
   // 카카오·네이버 간편 로그인 (켜 둔 것만 버튼이 보입니다)
   (function () {
     var SOC = { kakao: { on: true, url: function (st) { return 'https://kauth.kakao.com/oauth/authorize?response_type=code&client_id=83ea2c39f2a79d023633734464da481f&redirect_uri=' + encodeURIComponent('https://ilgammarket.co.kr/login-callback.html') + '&state=' + st; } },
