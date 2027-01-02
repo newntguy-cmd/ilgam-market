@@ -804,7 +804,7 @@ chips();fetch('/data/itm_demo.json').then(function(r){return r.json()}).then(fun
 })();
 </script>
 <script>
-(function(){if(!document.getElementById('lp'))return;if(document.documentElement.classList.contains('ig-in'))document.querySelectorAll('#lp [data-act=free]').forEach(function(a){a.textContent=a.textContent.indexOf('→')>-1?'낙찰정보 보기 →':'낙찰정보 보기'});var hp=document.querySelector('#lp .lp-hero a.lp-p'),hs=document.querySelector('#lp .lp-hero a.lp-s');if(document.documentElement.classList.contains('ig-in')&&hp&&hs){hp.textContent='착공 일정 전체 보기';hp.setAttribute('data-act','tab:sch');hs.textContent='낙찰정보 보기';hs.setAttribute('data-act','tab:win')}
+(function(){if(!document.getElementById('lp'))return;function lbl(){var on=document.documentElement.classList.contains('ig-in');document.querySelectorAll('#lp [data-act=free]').forEach(function(a){if(!a.dataset.l0)a.dataset.l0=a.textContent;var ar=a.dataset.l0.indexOf('→')>-1;a.textContent=on?(ar?'낙찰정보 보기 →':'낙찰정보 보기'):a.dataset.l0})}lbl();try{new MutationObserver(lbl).observe(document.documentElement,{attributes:true,attributeFilter:['class']})}catch(e){}var hp=document.querySelector('#lp .lp-hero a.lp-p'),hs=document.querySelector('#lp .lp-hero a.lp-s');if(document.documentElement.classList.contains('ig-in')&&hp&&hs){hp.textContent='착공 일정 전체 보기';hp.setAttribute('data-act','tab:sch');hs.textContent='낙찰정보 보기';hs.setAttribute('data-act','tab:win')}
 var h=document.getElementById('lpHd');function f(){h.classList.toggle('lp-on',scrollY>40)}addEventListener('scroll',f,{passive:true});f();
 var c=document.getElementById('lpCards'),d=document.querySelectorAll('#lpDots i');
 function go(n){c.scrollBy({left:n*(c.clientWidth/2+12),behavior:'auto'})}
