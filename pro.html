@@ -201,11 +201,12 @@ fetch('https://ilgam-pay.newntguy.workers.dev/buy',{method:'POST',headers:{'Cont
 <section class="buy" id="buy" aria-label="이용권 구매">
 <h2 style="font-size:18px;margin:0 0 4px">이용권 구매</h2>
 <p class="bsub">부가세 포함 금액이며, 결제 직후 바로 이용할 수 있고 자동으로 다시 결제되지 않아요.</p>
-<ol class="pstep" aria-label="결제 순서"><li><b>1</b><div><strong>로그인</strong><span>가입한 이메일로 로그인</span></div></li><li><b>2</b><div><strong>이용권 고르기</strong><span>12개월 · 30일 · 90일 · 180일</span></div></li><li><b>3</b><div><strong>카드 결제</strong><span>토스페이먼츠 카드 결제창</span></div></li><li><b>4</b><div><strong>바로 이용</strong><span>영수증은 ‘내 결제 내역’에서</span></div></li></ol>
+<ol class="pstep" aria-label="결제 순서"><li><b>1</b><div><strong>로그인</strong><span>카카오·네이버·구글로 시작</span></div></li><li><b>2</b><div><strong>이용권 고르기</strong><span>12개월 · 30일 · 90일 · 180일</span></div></li><li><b>3</b><div><strong>카드 결제</strong><span>토스페이먼츠 카드 결제창</span></div></li><li><b>4</b><div><strong>바로 이용</strong><span>영수증은 ‘내 결제 내역’에서</span></div></li></ol>
 <div id="bin" hidden>
-<p class="bsub">로그인하면 바로 결제할 수 있어요. 처음이시면 이메일과 비밀번호만으로 가입돼요.</p>
-<div class="brow"><input id="em" type="email" placeholder="이메일" autocomplete="email"><input id="pw" type="password" placeholder="비밀번호 (6자 이상)" autocomplete="current-password"></div>
-<div class="brow"><button type="button" class="btn go" id="lg">로그인</button><button type="button" class="btn ghost" id="su">가입하기</button></div>
+<p class="bsub">카카오·네이버·구글 계정으로 시작하면 바로 결제할 수 있어요. 같은 이메일로 가입한 기존 회원은 그 계정으로 그대로 들어갑니다.</p>
+<div class="socw"><button type="button" class="soc kk" data-soc="kakao">카카오로 시작하기</button><button type="button" class="soc nv" data-soc="naver">네이버로 시작하기</button><button type="button" class="soc gg" data-soc="google">Google로 시작하기</button><p class="socerr" id="socErr"></p><button type="button" class="mtog" id="mtog">이메일로 가입한 기존 회원이세요?</button></div>
+<div id="binMail" hidden><div class="brow"><input id="em" type="email" placeholder="이메일" autocomplete="email"><input id="pw" type="password" placeholder="비밀번호 (6자 이상)" autocomplete="current-password"></div>
+<div class="brow"><button type="button" class="btn go" id="lg">로그인</button><button type="button" class="btn ghost" id="su">가입하기</button></div></div>
 </div>
 <div id="bout" hidden>
 <p class="bsub"><b id="who"></b> 계정으로 결제해요. <button type="button" class="lnk" id="lo">다른 계정으로</button></p>
@@ -228,7 +229,7 @@ fetch('https://ilgam-pay.newntguy.workers.dev/buy',{method:'POST',headers:{'Cont
 <script src="https://js.tosspayments.com/v2/standard" async></script><script src="/offer.js?v=5" defer></script>
 <script>try{if(localStorage.getItem("ig_me")){var g=document.getElementById("hgo");g.textContent="결제하기";g.setAttribute("href","#buy")}}catch(e){}</script>
 <script src="/pay.js?v=20261228a"></script>
-<script type="module" src="/auth.js?v=7"></script>
+<script type="module" src="/auth.js?v=9"></script>
 <script>
 (function(){
   function money(n){if(!n)return'-';var e=n/1e8;return e>=1?(e>=100?e.toFixed(0):e.toFixed(1))+'억':Math.round(n/1e4).toLocaleString('ko-KR')+'만';}
@@ -262,4 +263,9 @@ var d=document.createElement('div');d.className='xmas';d.innerHTML='<b>연말 �
 var pl=document.querySelector('section.plan.pro');if(pl&&pl.parentNode)pl.parentNode.insertBefore(d,pl.previousElementSibling&&pl.previousElementSibling.classList.contains('plan')?pl.previousElementSibling:pl);
 var b=document.getElementById('b365');if(b)b.textContent='12개월 이용권 결제 · 연말 30일 더';
 var bb=document.getElementById('buy');if(bb){var c=d.cloneNode(true);bb.insertBefore(c,bb.children[1]||null)}}).catch(function(){})})();</script>
-</body></html>
+<style>.socw{display:grid;gap:10px;max-width:420px;margin:10px 0}.socw .soc{height:50px;border-radius:8px;font-size:16px;font-weight:700;border:1.5px solid #c9ccd1;background:#fff;color:#1f2329;cursor:pointer}.socw .kk{background:#FEE500;border-color:#FEE500;color:#191600}.socw .nv{background:#03C75A;border-color:#03C75A;color:#fff}.socw .mtog{border:0;background:none;color:#5b5f66;font-size:14px;text-decoration:underline;cursor:pointer;justify-self:start;padding:4px 0}.socw .socerr{margin:0;color:#a33;font-size:14px}.socw .socerr:empty{display:none}</style><script>(function(){var CB=encodeURIComponent('https://ilgammarket.co.kr/login-callback.html');function rnd(){try{var a=new Uint8Array(12);crypto.getRandomValues(a);return Array.prototype.map.call(a,function(x){return('0'+x.toString(16)).slice(-2)}).join('')}catch(e){return String(Math.random()).slice(2)}}
+document.querySelectorAll('[data-soc]').forEach(function(b){b.addEventListener('click',function(){var pv=b.dataset.soc,er=document.getElementById('socErr');er.textContent='';
+if(pv==='google'){var A=window.IGAUTH;if(!A||!A.google){er.textContent='잠시 뒤 다시 시도해 주세요.';return}b.disabled=true;A.google().then(function(r){if(r&&r.isNew){try{sessionStorage.setItem('ig_soc_pf',JSON.stringify({name:(A.user&&A.user.displayName)||'',phone:'',isNew:true,via:'google'}))}catch(e){}}},function(e){if(!e.quiet)er.textContent=e.message}).then(function(){b.disabled=false});return}
+var st=(pv==='kakao'?'k.':'n.')+rnd();try{sessionStorage.setItem('ig_soc',st);sessionStorage.setItem('ig_soc_back','/pro.html#buy')}catch(e){}
+location.href=pv==='kakao'?'https://kauth.kakao.com/oauth/authorize?response_type=code&client_id=83ea2c39f2a79d023633734464da481f&redirect_uri='+CB+'&state='+st:'https://nid.naver.com/oauth2.0/authorize?response_type=code&client_id=WuacDqEjR2mKy_YNWP5P&redirect_uri='+CB+'&state='+st})});
+var t=document.getElementById('mtog'),m=document.getElementById('binMail');if(t&&m)t.addEventListener('click',function(){m.hidden=!m.hidden;t.textContent=m.hidden?'이메일로 가입한 기존 회원이세요?':'간편 로그인만 보기'})})()</script></body></html>

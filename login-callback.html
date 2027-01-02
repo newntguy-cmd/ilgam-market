@@ -15,7 +15,7 @@ else{
     const r=await fetch('https://ilgam-pay.newntguy.workers.dev/auth/social',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({provider:pv,code,state:st})});
     const j=await r.json();
     if(!j.ok)fail(j.message||'잠시 뒤 다시 시도해 주세요.');
-    else{try{sessionStorage.setItem('ig_soc_pf',JSON.stringify({name:j.name||'',phone:j.phone||'',isNew:!!j.isNew,via:pv}))}catch(e){}await wait();await window.IGAUTH.custom(j.token);let back='/';try{back=sessionStorage.getItem('ig_soc_back')||'/';sessionStorage.removeItem('ig_soc_back');}catch(e){}if(!back.startsWith('/'))back='/';location.replace(back+(j.isNew?(back.includes('?')?'&':'?')+'joined='+pv:''));}
+    else{try{sessionStorage.setItem('ig_soc_pf',JSON.stringify({name:j.name||'',phone:j.phone||'',isNew:!!j.isNew,via:pv}))}catch(e){}await wait();await window.IGAUTH.custom(j.token);let back='/';try{back=sessionStorage.getItem('ig_soc_back')||'/';sessionStorage.removeItem('ig_soc_back');}catch(e){}if(!back.startsWith('/'))back='/';var h='';var hi=back.indexOf('#');if(hi>-1){h=back.slice(hi);back=back.slice(0,hi);}location.replace(back+(j.isNew?(back.includes('?')?'&':'?')+'joined='+pv:'')+h);}
   }catch(e){fail(e&&e.message?e.message:'인터넷 연결을 확인해 주세요.');}
 }
 </script></body></html>
