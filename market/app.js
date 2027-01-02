@@ -1,5 +1,5 @@
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,sendPasswordResetEmail,reauthenticateWithCredential,EmailAuthProvider,deleteUser}
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,sendPasswordResetEmail,reauthenticateWithCredential,EmailAuthProvider,deleteUser,GoogleAuthProvider,signInWithPopup}
   from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import {getFirestore,collection,doc,getDoc,getDocs,setDoc,addDoc,updateDoc,deleteDoc,query,where,orderBy,limit,serverTimestamp}
   from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
@@ -558,8 +558,27 @@ function renderMe(){
   const d=btn('회원 탈퇴','danger big',delAccount);v.append(d);
 }
 function mi(t,r,fn){const b=btn('',null,fn);b.append(el('span',null,t),el('span',null,r?r+'  ›':'›'));return b;}
+function socGo(pv){
+  let r='';try{const a=new Uint8Array(12);crypto.getRandomValues(a);r=[...a].map(x=>('0'+x.toString(16)).slice(-2)).join('');}catch(e){r=String(Math.random()).slice(2);}
+  const st=(pv==='kakao'?'k.':'n.')+r,cb=encodeURIComponent('https://ilgammarket.co.kr/login-callback.html');
+  try{sessionStorage.setItem('ig_soc',st);sessionStorage.setItem('ig_soc_back','/market/');}catch(e){}
+  location.href=pv==='kakao'?'https://kauth.kakao.com/oauth/authorize?response_type=code&client_id=83ea2c39f2a79d023633734464da481f&redirect_uri='+cb+'&state='+st
+    :'https://nid.naver.com/oauth2.0/authorize?response_type=code&client_id=WuacDqEjR2mKy_YNWP5P&redirect_uri='+cb+'&state='+st;
+}
+function socBtns(err){
+  const w=el('div','socw');
+  const mk=(cls,txt,fn)=>{const b=btn(txt,'soc '+cls,fn);w.append(b);return b;};
+  mk('kk','카카오로 시작하기',()=>socGo('kakao'));
+  mk('nv','네이버로 시작하기',()=>socGo('naver'));
+  const g=mk('gg','Google로 시작하기',async()=>{g.disabled=true;try{IGMARK();const pv=new GoogleAuthProvider();pv.setCustomParameters({prompt:'select_account'});await signInWithPopup(auth,pv);toast('로그인했습니다');}catch(e){const c=(e&&e.code)||'';if(!/popup-closed|cancelled-popup/.test(c))err.textContent=/account-exists/.test(c)?'이미 이메일로 가입된 계정입니다. 아래 이메일 로그인을 이용해 주세요.':authMsg(e);}g.disabled=false;});
+  w.append(el('p','socf','처음이면 자동으로 가입됩니다 · 같은 이메일로 가입한 기존 회원은 그 계정으로 그대로 들어갑니다'));
+  return w;
+}
 function renderAuth(v){
   const c=el('div','card form f');
+  const serr=el('div','err');c.append(socBtns(serr),serr);
+  const mt=btn(S.mailOpen?'간편 로그인만 보기':'이메일로 가입한 기존 회원이세요?','mtog',()=>{S.mailOpen=!S.mailOpen;renderMe();});c.append(mt);
+  if(!S.mailOpen){v.append(c);return;}
   const tabs=el('div','auth-tabs');
   [['login','로그인'],['signup','회원가입']].forEach(([k,l])=>{const b=btn(l,null,()=>{S.authMode=k;renderMe();});b.setAttribute('aria-pressed',String(S.authMode===k));tabs.append(b);});
   c.append(tabs);
